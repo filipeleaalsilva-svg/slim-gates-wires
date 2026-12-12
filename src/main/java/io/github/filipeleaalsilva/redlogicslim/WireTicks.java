@@ -96,6 +96,7 @@ public final class WireTicks {
             }
         }
         var changes = new WireSignal<>(view).settle(seeds);
+        long solveNs = System.nanoTime() - start;
         Map<BlockPos, FaceSnapshot> replacements = new HashMap<>();
         Set<FaceTile> dirty = new LinkedHashSet<>();
         changes.forEach((node, signal) -> {
@@ -128,15 +129,19 @@ public final class WireTicks {
                 }
             }
         });
+        long notifyNs = 0;
         int sent = 0;
         for (var entry : targets.entrySet()) {
             BlockPos dest = entry.getKey();
             if (!view.available(dest) || view.air(dest) || view.container(dest)) continue;
-            world.neighborChanged(dest, RedLogicSlim.CONTAINER, entry.getValue());
+            BlockPos from = entry.getValue();
+            long callStart = System.nanoTime();
+            world.neighborChanged(dest, RedLogicSlim.CONTAINER, from);
+            notifyNs += System.nanoTime() - callStart;
             sent++;
         }
         long elapsed = System.nanoTime() - start;
-        LogManager.getLogger(RedLogicSlim.ID).debug("dim={} tick={} signals={} external={} elapsedNs={}",
-                world.provider.getDimension(), world.getTotalWorldTime(), changes.size(), sent, elapsed);
+        LogManager.getLogger(RedLogicSlim.ID).debug("dim={} tick={} signals={} external={} elapsedNs={} solveNs={} notifyNs={}",
+                world.provider.getDimension(), world.getTotalWorldTime(), changes.size(), sent, elapsed, solveNs, notifyNs);
     }
 }
