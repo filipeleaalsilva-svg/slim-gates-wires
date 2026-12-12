@@ -1,0 +1,38 @@
+# RedLogic Slim
+
+Mod de circuitos para Minecraft 1.12.2. A Fase 1 oferece fio de liga vermelha em seis faces, curvas internas e externas, conexões retas, remoção por peça e integração com redstone vanilla. O container é próprio. Não exige ForgeMultipart, CodeChickenLib, MrTJPCore ou Project Red.
+
+## Instalação
+
+1. Prepare Minecraft 1.12.2 com Cleanroom 0.6.x e **Java 25**. A versão testada foi 0.6.13-alpha.
+2. Faça backup do mundo e feche o jogo e o servidor. Mantenha uma única versão do RedLogic Slim na pasta `mods` de cada instalação. Use `redlogicslim-0.1.0-alpha.9.jar` no cliente e no servidor.
+3. Abra o mundo. Procure o fio na aba Redstone ou use `/give @p redlogicslim:red_alloy_wire 64`. Com permissão de operador de nível 2 ou superior, mire no fio e execute `/redlogicslim signal` para consultar sinal interno, potência vanilla e face de apoio.
+
+## Como jogar
+
+Cerque um lingote de ferro com oito pós de redstone para produzir o composto. Funda o composto para obter um lingote de liga vermelha. Três lingotes em coluna rendem 12 fios. Uma pedra na fornalha rende duas placas. Aplique os fios sobre apoios sólidos e quebre apenas a face desejada. Uma fonte de nível 15 alimenta até 255 fios em sequência, incluindo o primeiro.
+
+## Limitações
+
+- A placa vermelha de teste é um placeholder. Portões funcionais e fios isolados estão fora desta versão.
+- A poeira fornece potência comum, inclusive nível 15. O mod processa as mudanças no fim do tick do mundo. Reações podem chegar na rodada seguinte.
+- Muitas lâmpadas mudando juntas podem causar picos de tempo no servidor. Não há orçamento de processamento por rodada.
+- Os ensaios com Fugue e Scalar usaram ambientes isolados. A combinação completa de mods do usuário permanece sem validação nesta versão.
+
+Consulte o [relatório](docs/phase1-report.md), o [roteiro manual](docs/tests-phase1.md) e o [inventário de recursos](ASSETS.md).
+
+## Compilar no Windows
+
+Instale um **JDK 25**. Na Fase 1, `gradle.properties` fixa a JVM do daemon do Gradle em `C:/Program Files/Eclipse Adoptium/jdk-25.0.5.10002-hotspot`. Se o JDK estiver em outro diretório, ajuste `org.gradle.java.home` para a raiz da instalação, sem `bin`. Use barras normais e deixe o valor sem aspas.
+
+Para iniciar também o wrapper com Java 25, configure `JAVA_HOME` na sessão do PowerShell e execute na raiz do projeto
+
+```powershell
+$env:JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot'
+.\gradlew.bat --version
+.\gradlew.bat build
+```
+
+Confira se `Launcher JVM` e `Daemon JVM` indicam o JDK 25. Sem `JAVA_HOME`, o wrapper procura `java` no `PATH`. O daemon continua usando `org.gradle.java.home`. Se o caminho fixado estiver incorreto, alterar só `JAVA_HOME` não resolve. Para substituir o caminho apenas nesta execução, use `.\gradlew.bat "-Dorg.gradle.java.home=$env:JAVA_HOME" build` com `JAVA_HOME` apontando para o JDK 25.
+
+O JAR reobfuscado fica em `build/libs/`. Use o arquivo sem o sufixo `-dev`. Consulte o [relatório da Fase 1](docs/phase1-report.md) para os testes de carregamento.

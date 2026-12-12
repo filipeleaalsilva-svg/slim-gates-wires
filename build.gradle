@@ -1,0 +1,45 @@
+plugins {
+    id 'java'
+    id 'com.gtnewhorizons.retrofuturagradle' version '2.0.3'
+}
+
+if (JavaVersion.current().majorVersion != '25') {
+    throw new GradleException('Run Gradle with JDK 25 (JAVA_HOME).')
+}
+
+group = 'io.github.filipeleaalsilva.redlogicslim'
+version = '0.1.0-alpha.9'
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+}
+
+test {
+    workingDir = temporaryDir
+}
+
+minecraft {
+    mcVersion.set('1.12.2')
+    mcpMappingChannel.set('stable')
+    mcpMappingVersion.set('39')
+}
+
+tasks.named('compileJava') {
+    options.release.set(25)
+    options.encoding = 'UTF-8'
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching(['mcmod.info', 'version.properties']) { expand version: project.version }
+}
+
+jar {
+    from 'NOTICE.md', 'LICENSE-ProjectRed.md'
+}
