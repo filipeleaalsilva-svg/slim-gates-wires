@@ -140,7 +140,7 @@ public final class FaceTile extends TileEntity {
             FacePart part = get(face);
             if (part != null) {
                 NBTTagCompound data = part.save();
-                if (part.type() == FacePart.RED_ALLOY) data.setByte("Signal", signals[face.getIndex()]);
+                if (part.wire()) data.setByte("Signal", signals[face.getIndex()]);
                 faces.setTag(face.getName(), data);
             }
         }
@@ -156,7 +156,7 @@ public final class FaceTile extends TileEntity {
         for (EnumFacing face : EnumFacing.values()) {
             FacePart part = FacePart.load(faces.getCompoundTag(face.getName()));
             slots[face.getIndex()] = part;
-            signals[face.getIndex()] = part != null && part.type() == FacePart.RED_ALLOY
+            signals[face.getIndex()] = part != null && part.wire()
                     ? faces.getCompoundTag(face.getName()).getByte("Signal") : 0;
             if (part != null) mask |= FaceRules.bit(face.getIndex());
         }
