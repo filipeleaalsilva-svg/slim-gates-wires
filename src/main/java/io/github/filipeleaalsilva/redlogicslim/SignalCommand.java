@@ -31,13 +31,16 @@ final class SignalCommand extends CommandBase {
                 && player.world.getTileEntity(hit.getBlockPos()) instanceof FaceTile tile) {
             EnumFacing face = EnumFacing.byIndex(hit.subHit);
             FacePart part = tile.get(face);
-            if (part != null && part.type() == FacePart.RED_ALLOY) {
+            if (part != null && part.wire()) {
                 int signal = tile.signal(face);
-                sender.sendMessage(new TextComponentString("Red Alloy | signal=" + signal
+                String type = part.type() == FacePart.INSULATED
+                        ? "insulated_wire color=" + FacePart.COLORS.get(part.color()) + " meta=" + part.color()
+                        : "red_alloy_wire color=none";
+                sender.sendMessage(new TextComponentString("type=" + type + " signal=" + signal
                         + " vanilla=" + WireSignal.level(signal) + " face=" + face.getName()));
                 return;
             }
         }
-        throw new CommandException("Mire em um fio Red Alloy.");
+        throw new CommandException("Mire em um fio Red Alloy ou isolado.");
     }
 }
