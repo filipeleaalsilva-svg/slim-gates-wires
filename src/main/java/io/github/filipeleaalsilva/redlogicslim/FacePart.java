@@ -20,6 +20,10 @@ public record FacePart(int type, int color, int rotation, int shape, long deadli
         return new FacePart(INSULATED, java.util.Objects.checkIndex(color, COLORS.size()), 0, 0, -1);
     }
 
+    public int conductionMask() {
+        return type == RED_ALLOY ? 0x1F : type == INSULATED ? 0xF : 0;
+    }
+
     public boolean wire() {
         return type == RED_ALLOY || type == INSULATED;
     }

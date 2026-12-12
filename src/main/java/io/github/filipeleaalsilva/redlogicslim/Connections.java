@@ -38,13 +38,14 @@ public final class Connections {
 
     private static void addWire(View world, List<Node> result, BlockPos pos, EnumFacing face) {
         FacePart part = world.part(pos, face);
-        if (part != null && part.type() == RED_ALLOY) result.add(new Node(pos, face));
+        if (part != null && part.wire()) result.add(new Node(pos, face));
     }
 
     private Connections() {}
 
     private static boolean accepts(FacePart self, FacePart other) {
-        return self.type() == RED_ALLOY || (self.type() == PLACEHOLDER && other.type() == RED_ALLOY);
+        if (self.type() == PLACEHOLDER) return other.wire();
+        return self.type() != INSULATED || other.type() != INSULATED || self.color() == other.color();
     }
 
     private static boolean compatible(FacePart a, FacePart b) {
@@ -53,7 +54,7 @@ public final class Connections {
 
     private static boolean open(View world, BlockPos pos, FacePart part, EnumFacing direction) {
         FacePart across = world.part(pos, direction);
-        return part.type() == PLACEHOLDER || across == null || across.type() == RED_ALLOY;
+        return part.type() == PLACEHOLDER || across == null || (across.conductionMask() & 0xF) == 0xF;
     }
 
     public static int resolve(View world, BlockPos pos, EnumFacing face) {
@@ -70,7 +71,7 @@ public final class Connections {
             EnumFacing back = d.getOpposite();
             FacePart straight = world.part(middle, face);
             if (compatible(self, straight) && open(world, middle, straight, back)
-                    || self.type() == RED_ALLOY && !world.container(middle) && world.redstone(middle, d)) {
+                    || self.wire() && !world.container(middle) && world.redstone(middle, d)) {
                 map |= STRAIGHT << r;
                 continue;
             }
@@ -82,7 +83,8 @@ public final class Connections {
             FacePart corner = world.part(diagonal, back);
             if (!compatible(self, corner) || !open(world, diagonal, corner, face.getOpposite())) continue;
             map |= CORNER << r;
-            if (self.type() == RED_ALLOY && (corner.type() == PLACEHOLDER || face.getIndex() < back.getIndex())) {
+            if (self.wire() && (corner.type() == PLACEHOLDER || self.type() < corner.type()
+                    || self.type() == corner.type() && face.getIndex() < back.getIndex())) {
                 map |= DRAW_CORNER << r;
             }
         }

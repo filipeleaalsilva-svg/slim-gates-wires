@@ -19,7 +19,7 @@ public class ConnectionsTest {
     private static final FacePart WIRE = FacePart.create(FacePart.RED_ALLOY);
     private static final FacePart GATE = FacePart.create(FacePart.PLACEHOLDER);
 
-    private static class Grid implements View {
+    static class Grid implements View {
         final Map<BlockPos, EnumMap<EnumFacing, FacePart>> slots = new HashMap<>();
         final Set<BlockPos> blocks = new HashSet<>();
         final Set<BlockPos> power = new HashSet<>();
@@ -144,5 +144,59 @@ public class ConnectionsTest {
         assertEquals(0x40, links(P, DOWN));
         world.power.clear();
         assertEquals(0, links(P, DOWN));
+    }
+
+    @Test public void insulatedMatrixAndGatePorts() {
+        for (int a = 0; a < 16; a++) {
+            world.put(P, DOWN, FacePart.insulated(a));
+            for (int b = 0; b < 16; b++) {
+                world.put(P.east(), DOWN, FacePart.insulated(b));
+                assertEquals(a == b ? 0x80 : 0, links(P, DOWN));
+                assertEquals(a == b ? 0x20 : 0, links(P.east(), DOWN));
+            }
+            world.put(P.east(), DOWN, GATE);
+            assertEquals(0x80, links(P, DOWN));
+            assertEquals(0x20, links(P.east(), DOWN));
+        }
+    }
+
+    @Test public void alloyBridgeAndRemoval() {
+        world.put(P.west(), DOWN, FacePart.insulated(1));
+        world.put(P, DOWN, WIRE);
+        world.put(P.east(), DOWN, FacePart.insulated(2));
+        assertEquals(0xA0, links(P, DOWN));
+        assertEquals(0x80, links(P.west(), DOWN));
+        assertEquals(0x20, links(P.east(), DOWN));
+        world.slots.remove(P);
+        assertEquals(0, links(P.west(), DOWN));
+        assertEquals(0, links(P.east(), DOWN));
+    }
+
+    @Test public void insulatedCornerThinnerWireOwnsBend() {
+        world.put(P, DOWN, FacePart.insulated(5));
+        BlockPos side = P.east().down();
+        world.put(side, WEST, FacePart.insulated(5));
+        assertEquals(8, links(P, DOWN));
+        assertEquals(8, resolve(world, P, DOWN) >>> 20);
+        world.put(side, WEST, FacePart.insulated(6));
+        assertEquals(0, links(P, DOWN));
+        assertEquals(0, links(side, WEST));
+        world.put(side, WEST, WIRE);
+        assertEquals(0, resolve(world, P, DOWN) >>> 20);
+        assertEquals(1, resolve(world, side, WEST) >>> 20);
+    }
+
+    @Test public void internalColorIsolationWithStraightOnSameEdge() {
+        FacePart red = FacePart.insulated(14);
+        world.put(P, DOWN, red);
+        world.put(P, EAST, FacePart.insulated(11));
+        world.put(P.east(), DOWN, red);
+        assertEquals(0xF, red.conductionMask());
+        assertEquals(0x1F, WIRE.conductionMask());
+        assertEquals(0x80, links(P, DOWN));
+        assertEquals(0, links(P, EAST));
+        world.put(P, EAST, red);
+        assertEquals(0x880, links(P, DOWN));
+        assertEquals(0x400, links(P, EAST));
     }
 }
