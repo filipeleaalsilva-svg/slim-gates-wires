@@ -1,6 +1,8 @@
 package io.github.filipeleaalsilva.redlogicslim.client;
 
 import io.github.filipeleaalsilva.redlogicslim.RedLogicSlim;
+import net.minecraft.client.Minecraft;
+import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
 import net.minecraft.item.Item;
 import net.minecraftforge.client.event.ModelRegistryEvent;
@@ -12,12 +14,17 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 @SideOnly(Side.CLIENT)
 @Mod.EventBusSubscriber(modid = RedLogicSlim.ID, value = Side.CLIENT)
-public final class ItemModels {
+public final class ClientEvents {
+    public static RayTraceResult currentHit() {
+        return Minecraft.getMinecraft().objectMouseOver;
+    }
+
     @SubscribeEvent
     public static void register(ModelRegistryEvent event) {
         registerModel(RedLogicSlim.RED_IRON_COMPOUND);
         registerModel(RedLogicSlim.RED_INGOT);
         registerModel(RedLogicSlim.PLATE);
+        registerModel(RedLogicSlim.PLACEHOLDER);
     }
 
     private static void registerModel(Item item) {

@@ -1,9 +1,11 @@
 package io.github.filipeleaalsilva.redlogicslim;
 
+import net.minecraft.block.Block;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.event.RegistryEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
@@ -16,6 +18,8 @@ import net.minecraftforge.oredict.OreDictionary;
 @Mod.EventBusSubscriber(modid = RedLogicSlim.ID)
 public final class RedLogicSlim {
     public static final String ID = "redlogicslim";
+    public static final FaceBlock CONTAINER = new FaceBlock();
+    public static final Item PLACEHOLDER = new FaceItem();
     public static final Item RED_IRON_COMPOUND = material("red_iron_compound");
     public static final Item RED_INGOT = material("red_ingot");
     public static final Item PLATE = material("plate");
@@ -26,8 +30,14 @@ public final class RedLogicSlim {
     }
 
     @SubscribeEvent
+    public static void registerBlocks(RegistryEvent.Register<Block> event) {
+        event.getRegistry().register(CONTAINER);
+        GameRegistry.registerTileEntity(FaceTile.class, new ResourceLocation(ID, "container"));
+    }
+
+    @SubscribeEvent
     public static void registerItems(RegistryEvent.Register<Item> event) {
-        event.getRegistry().registerAll(RED_IRON_COMPOUND, RED_INGOT, PLATE);
+        event.getRegistry().registerAll(RED_IRON_COMPOUND, RED_INGOT, PLATE, PLACEHOLDER);
         OreDictionary.registerOre("ingotRedAlloy", RED_INGOT);
     }
 

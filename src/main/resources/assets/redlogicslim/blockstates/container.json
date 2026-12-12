@@ -1,0 +1,10 @@
+{
+  "multipart": [
+    {"when":{"down":"true"},"apply":{"model":"redlogicslim:placeholder_down"}},
+    {"when":{"up":"true"},"apply":{"model":"redlogicslim:placeholder_up"}},
+    {"when":{"north":"true"},"apply":{"model":"redlogicslim:placeholder_north"}},
+    {"when":{"south":"true"},"apply":{"model":"redlogicslim:placeholder_south"}},
+    {"when":{"west":"true"},"apply":{"model":"redlogicslim:placeholder_west"}},
+    {"when":{"east":"true"},"apply":{"model":"redlogicslim:placeholder_east"}}
+  ]
+}
