@@ -21,6 +21,23 @@ public record FaceSnapshot(List<Slot> slots) {
 
     public record Slot(EnumFacing face, FacePart part, int connections, int signal) {}
 
+    // Low nibble weak, high nibble strong. Direction points from the wire to the receiver.
+    int power(EnumFacing direction) {
+        int weak = 0, strong = 0;
+        for (Slot slot : slots) {
+            if (slot.part.type() != FacePart.RED_ALLOY) continue;
+            int level = WireSignal.level(slot.signal);
+            if (slot.face == direction) strong = level;
+            boolean internal = false;
+            for (int r = 0; r < 4; r++) {
+                if (FaceRules.tangent(slot.face.getIndex(), r) == direction.getIndex()
+                        && (slot.connections & Connections.INTERNAL << r) != 0) internal = true;
+            }
+            if (!internal) weak = Math.max(weak, level);
+        }
+        return strong << 4 | weak;
+    }
+
     public int signal(int face) {
         for (Slot slot : slots) {
             if (slot.face().getIndex() == face) return slot.signal();

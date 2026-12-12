@@ -17,7 +17,21 @@ import java.util.ArrayList;
 public final class FaceTile extends TileEntity {
     private final FacePart[] slots = new FacePart[6];
     private final int[] connections = new int[6];
+    private final byte[] signals = new byte[6];
     private volatile int occupied;
+
+    public int signal(EnumFacing face) {
+        return Byte.toUnsignedInt(signals[face.getIndex()]);
+    }
+
+    void setSignal(EnumFacing face, int value) {
+        signals[face.getIndex()] = (byte) value;
+    }
+
+    void commitSignals() {
+        markDirty();
+        sync();
+    }
     private volatile FaceSnapshot snapshot = FaceSnapshot.EMPTY;
 
     public FaceSnapshot snapshot() {
@@ -28,7 +42,7 @@ public final class FaceTile extends TileEntity {
         var visible = new ArrayList<FaceSnapshot.Slot>(6);
         for (EnumFacing face : EnumFacing.values()) {
             FacePart part = get(face);
-            if (part != null) visible.add(new FaceSnapshot.Slot(face, part, connMap(face), 0));
+            if (part != null) visible.add(new FaceSnapshot.Slot(face, part, connMap(face), signal(face)));
         }
         snapshot = new FaceSnapshot(visible);
     }
@@ -57,6 +71,7 @@ public final class FaceTile extends TileEntity {
 
     @Override
     public void onChunkUnload() {
+        if (!world.isRemote) WireTicks.forget(world, pos);
         WireWorld.refresh(world, pos);
     }
 
@@ -69,7 +84,8 @@ public final class FaceTile extends TileEntity {
                 dirty = true;
             }
         }
-        if (dirty) sync();
+        WireTicks.enqueue(world, pos, snapshot, dirty);
+        if (dirty || Integer.bitCount(occupied) != snapshot.slots().size()) sync();
     }
 
     boolean insert(EnumFacing face, FacePart part) {
@@ -84,8 +100,11 @@ public final class FaceTile extends TileEntity {
     void remove(EnumFacing face, boolean drop) {
         FacePart part = get(face);
         if (world.isRemote || part == null) return;
+        WireTicks.enqueue(world, pos, snapshot, true);
         slots[face.getIndex()] = null;
+        setSignal(face, 0);
         occupied &= ~FaceRules.bit(face.getIndex());
+        WireTicks.forget(world, pos);
         if (drop) FaceBlock.spawnAsEntity(world, pos, part.stack());
         if (occupied == 0) {
             world.setBlockToAir(pos);
@@ -108,7 +127,11 @@ public final class FaceTile extends TileEntity {
         NBTTagCompound faces = new NBTTagCompound();
         for (EnumFacing face : EnumFacing.values()) {
             FacePart part = get(face);
-            if (part != null) faces.setTag(face.getName(), part.save());
+            if (part != null) {
+                NBTTagCompound data = part.save();
+                if (part.type() == FacePart.RED_ALLOY) data.setByte("Signal", signals[face.getIndex()]);
+                faces.setTag(face.getName(), data);
+            }
         }
         tag.setTag("Faces", faces);
         return tag;
@@ -122,9 +145,12 @@ public final class FaceTile extends TileEntity {
         for (EnumFacing face : EnumFacing.values()) {
             FacePart part = FacePart.load(faces.getCompoundTag(face.getName()));
             slots[face.getIndex()] = part;
+            signals[face.getIndex()] = part != null && part.type() == FacePart.RED_ALLOY
+                    ? faces.getCompoundTag(face.getName()).getByte("Signal") : 0;
             if (part != null) mask |= FaceRules.bit(face.getIndex());
         }
         occupied = mask;
+        publish();
     }
 
     @Override

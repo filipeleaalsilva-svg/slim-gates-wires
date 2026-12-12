@@ -3,6 +3,9 @@ package io.github.filipeleaalsilva.redlogicslim;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import static io.github.filipeleaalsilva.redlogicslim.FacePart.*;
 
 /** Reads only occupancy and block properties, never another slot's cached connections. */
@@ -16,6 +19,27 @@ public final class Connections {
 
     // Each constant marks the first direction in a group of four bits.
     public static final int CORNER = 1, STRAIGHT = 16, INTERNAL = 256, OPEN = 4096, DRAW_CORNER = 1 << 20;
+
+    record Node(BlockPos pos, EnumFacing face) {}
+
+    // Decode the resolved map, including simultaneous internal and external contacts.
+    static List<Node> wires(View world, Node node, int map) {
+        var result = new ArrayList<Node>(4);
+        for (int r = 0; r < 4; r++) {
+            EnumFacing dir = EnumFacing.byIndex(FaceRules.tangent(node.face.getIndex(), r));
+            if ((map & INTERNAL << r) != 0) addWire(world, result, node.pos, dir);
+            if ((map & STRAIGHT << r) != 0) addWire(world, result, node.pos.offset(dir), node.face);
+            else if ((map & CORNER << r) != 0) {
+                addWire(world, result, node.pos.offset(dir).offset(node.face), dir.getOpposite());
+            }
+        }
+        return result;
+    }
+
+    private static void addWire(View world, List<Node> result, BlockPos pos, EnumFacing face) {
+        FacePart part = world.part(pos, face);
+        if (part != null && part.type() == RED_ALLOY) result.add(new Node(pos, face));
+    }
 
     private Connections() {}
 

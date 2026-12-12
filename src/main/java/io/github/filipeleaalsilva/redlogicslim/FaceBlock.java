@@ -75,6 +75,24 @@ public final class FaceBlock extends Block {
                 tile == null ? FaceSnapshot.EMPTY : tile.snapshot());
     }
 
+    @Override public boolean canProvidePower(IBlockState state) { return true; }
+
+    private int output(IBlockAccess world, BlockPos pos, EnumFacing side) {
+        FaceTile tile = FaceTile.at(world, pos);
+        // Vanilla supplies the direction from the querying block toward this block.
+        return tile == null ? 0 : tile.snapshot().power(side.getOpposite());
+    }
+
+    @Override
+    public int getWeakPower(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing side) {
+        return output(world, pos, side) & 15;
+    }
+
+    @Override
+    public int getStrongPower(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing side) {
+        return output(world, pos, side) >>> 4;
+    }
+
     static boolean supported(World world, BlockPos pos, EnumFacing face, int type) {
         BlockPos support = pos.offset(face);
         if (!world.isBlockLoaded(support)) return false;
@@ -85,6 +103,9 @@ public final class FaceBlock extends Block {
 
     @Override
     public void breakBlock(World world, BlockPos pos, IBlockState state) {
+        if (!world.isRemote && world.getTileEntity(pos) instanceof FaceTile tile) {
+            WireTicks.enqueue(world, pos, tile.snapshot(), true);
+        }
         super.breakBlock(world, pos, state);
         // Whole-block replacement bypasses FaceTile.remove and vanilla only notifies axial neighbors.
         WireWorld.refresh(world, pos);

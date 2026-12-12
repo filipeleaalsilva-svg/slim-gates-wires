@@ -81,3 +81,37 @@ Build final com Java 25 e 14 testes JUnit passaram sem falhas ou testes ignorado
 No Cleanroom 0.6.13-alpha, o servidor dedicado verificou a receita de 12 fios pelo CraftingManager. O cliente de teste baseado na instância 1.12.2 entrou no dedicado. Um auxiliar temporário consultou o modelo registrado nas 1.536 combinações sintéticas, conferiu cores, textura, limites, reutilização de malhas e os 22 quads do item. Os auxiliares ficam fora do JAR. No mundo, o cliente recebeu a mudança da máscara ao bloquear o canto e o retorno ao valor inicial ao desobstruí-lo. Conferi nas capturas locais run/preview6/screenshots/wire1.png e wire2.png a reta junto ao placeholder, o canto externo, o anel fechado e a ligação interna do piso à parede.
 
 Falta validar manualmente o inventário, a colocação e a quebra com mira, os drops, faces opostas e teto, a recarga de recursos e o modpack completo. Ver docs/tests-phase1.md. A cor com sinal positivo foi exercitada apenas com dados sintéticos. GATE 1.6 aguardando aprovação antes da 1.5.
+
+## 1.5 — propagação do Red Alloy Wire
+
+GATE 1.4/1.6 aprovado pelo usuário. O artefato da etapa 1.5 usa alpha.7 para manter a sequência de versões após alpha.6.
+
+### Implementação e limites
+
+- WireTicks destaca a fila de cada mundo no fim do tick de servidor. Reações durante a entrega entram na rodada seguinte. WireSignal usa RISING, DROPPING, FORCE e FORCED sobre os contatos decodificados por Connections.wires. A queda e a retomada usam memória temporária. Só as diferenças finais entram nos bytes Signal de Faces, no FaceSnapshot e na sincronização com flag 2. O carregamento refaz conexões e agenda o recálculo do sinal persistido.
+- Cada slot recebe o máximo entre apoio, entradas vanilla retas e fios conectados com perda de 1. O bloco compara as saídas por direção, com forte no apoio e fraca salvo tangente interna. O cálculo inclui o estado anterior à troca de peça e o visto pelos contatos novos. A entrega agrupa destinos externos, inclusive ao redor do apoio. Em logs/debug.log, signals conta slots com mudança final e external conta chamadas diretas a neighborChanged, sem ar, containers próprios ou eventos subsequentes do vanilla.
+- A fila iterativa dispensa ITickable e recursão na rede. Com 255 na origem há sinal positivo até 254 ligações, zero na ligação 255. Não há teto artificial de peças nem orçamento de processamento por rodada. Redes grandes com várias fontes podem consumir mais tempo e memória no mesmo tick. As consultas da topologia se restringem aos chunks carregados.
+- Registrei primeiro a peculiaridade original de dustLimit em JUnit (15 → 14 → 1). Por decisão de tratar poeira como fonte comum, a implementação usa 15 → 255 → 15. Descarta retornos do container e limita a contribuição da poeira à alimentação independente encontrada em até 14 passos de poeira. Sem reflexão. Um índice por mundo acompanha avisos dos pontos de poeira amostrados, inclusive quando o estado POWER continua igual.
+
+### Resultados
+
+Build Java 25 e 24 testes JUnit passaram. Os dez de WireSignalTest cobrem a exceção antiga, conversão, alcance, ramificação, anel, concorrência, FORCE, potência por face, bloqueio de tangente e mudança de cor dentro de um nível.
+
+Em Cleanroom 0.6.13-alpha, o dedicado passou em 40 verificações por testforblock. O roteiro automatizado montou blocos e estados por comandos. Verifiquei a leitura de alavanca, placa de pressão, bloco de redstone, poeira, botão, tocha, repetidor e comparador. Testei também lâmpadas na ponta, no meio e sob o apoio, extensão de pistão, repetidor e comparador de saída, faces opostas, anel com duas fontes, retirada de fio aceso e retorno do sinal 255 após reiniciar o servidor. No anel, retirar a primeira fonte alterou um sinal sem avisos externos. Retirar a segunda alterou quatro sinais e gerou 12 avisos. Logs locais em run/server7/console.log e run/server7/logs/debug.log.
+
+O cliente baseado na instância 1.12.2 entrou no dedicado. O auxiliar leu o snapshot e a cor do modelo no mundo. A captura run/preview7/screenshots/levels.png mostra as linhas na ordem da tabela. O brilho corresponde à intensidade do vermelho da textura, sem emissão de luz ambiente.
+
+| Nível vanilla | Sinal no primeiro fio | Canal vermelho |
+|---|---|---|
+| 0 | 0 | 60 |
+| 1 | 17 | 68 |
+| 8 | 136 | 128 |
+| 15 | 255 | 187 |
+
+O cliente registrou também 253 → 255 → 253, com vermelho 186 → 187 → 186. Cada transição teve signals=1 e external=0. Ver run/preview7/console.log.
+
+Dois defeitos encontrados e corrigidos no ensaio foram o retorno de poeira que mantinha a linha ligada e as lâmpadas apagadas ao substituir todo o circuito por outro de potência idêntica no mesmo tick. O encerramento abrupto do auxiliar de cliente gerou Connection reset em um ensaio. A repetição final usou desconexão normal.
+
+Faltam a descarga parcial na divisa de chunks, interação manual em Sobrevivência, circuitos mistos complexos de poeira, teste simultâneo com dois jogadores e o modpack completo. Roteiro em docs/tests-phase1.md. A etapa 1.7 aguarda novo GATE.
+
+JAR redlogicslim-0.1.0-alpha.7.jar com 77.500 bytes, 26 classes major 69 e nenhum auxiliar de teste. SHA-256 igual no build, cliente e servidor, 6C599328211317BD0FD08F565CF49FABA4872C86A0D49204BA6CD2F1B28FC392.

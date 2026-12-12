@@ -1,6 +1,26 @@
 # Fase 1 — testes manuais
 
-## GATE 1.6 — validação visual do Red Alloy
+## GATE 1.5 — propagação
+
+Use `redlogicslim-0.1.0-alpha.7.jar` sozinho entre as versões do mod, em mundo de teste do Cleanroom 0.6.13-alpha com Java 25. Em Criativo, pegue o Red Alloy Wire na aba Redstone. Separe as montagens para evitar alimentação cruzada. Aguarde a estabilização de cada circuito e o atraso vanilla das lâmpadas.
+
+| Caso | Montagem e resultado esperado |
+|---|---|
+| Alavanca | Ligue uma alavanca ao primeiro de oito fios sobre pedra. A lâmpada na ponta deve acender e apagar. Repita com botão e tocha. |
+| Meio da linha | Encoste uma segunda lâmpada na lateral do quarto fio. As duas devem acompanhar a alavanca. Corte o quinto fio e confirme que só a ponta apaga. Recoloque-o. |
+| Pistão | Coloque um pistão ao lado da linha, apontado para o espaço livre. Confira extensão e retração. |
+| Repetidor e comparador | Encoste a entrada traseira de cada componente na linha, com as saídas voltadas para lâmpadas separadas. Alterne a fonte. Inverta cada componente e teste como entrada para o fio. |
+| Apoio | Coloque uma lâmpada diretamente **sob** a pedra que sustenta um fio no meio. Remova o fio aceso e confirme que a lâmpada apaga. Refaça no teto e na parede. |
+| Duas fontes | Faça um anel 3×3 com o centro vazio e duas alavancas em lados opostos. Ligue ambas, desligue uma e confira que a lâmpada permanece acesa. Desligue a última e verifique que não sobra sinal. |
+| Poeira | Ligue bloco de redstone → poeira → fio → lâmpada. Remova o bloco. A lâmpada deve apagar. Repita com uma trilha de poeira. |
+| Cor | Alimente quatro linhas com placas de pressão de ouro com 0, 1, 8 e 15 entidades separadas. O primeiro fio deve ficar progressivamente mais vermelho. Só a linha de nível zero deve permanecer apagada. |
+| Borda de chunk | Use F3+G e atravesse a borda com a linha. Corte e recoloque o fio na divisa. Afaste-se até descarregar a região, volte e alterne a fonte dos dois lados. |
+| Persistência | Salve e reabra com o fio aceso. Confira a cor e a lâmpada antes de tocar na alavanca. Desligue e confira que ambas voltam ao repouso. |
+| Dedicado | Use o mesmo JAR nos dois lados. Entre com o circuito já aceso e peça a outro jogador para alterar a fonte e quebrar uma ligação. Verifique o resultado sem reconectar. |
+
+Em `logs/debug.log` do servidor, procure `[redlogicslim]` e `external=`. Compare a quantidade de slots alterados (`signals`) e destinos externos avisados (`external`) no mesmo tick. O contador exclui o tráfego vanilla disparado pelos próprios receptores.
+
+## GATE 1.6 — histórico da validação visual aprovada
 
 Em um mundo de teste do Cleanroom 0.6.13-alpha com Java 25, use apenas a versão `redlogicslim-0.1.0-alpha.6.jar` do mod. Pegue o fio e a peça de teste na aba Redstone ou use os comandos abaixo.
 
