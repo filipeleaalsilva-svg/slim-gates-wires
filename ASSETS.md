@@ -1,4 +1,31 @@
-# Recursos distribuídos na Fase 1
+# Recursos distribuídos
+
+## Fase 2 — fios isolados
+
+O JAR da Fase 2 mantém os quatro PNGs da Fase 1 e acrescenta 32 PNGs de [Project Red](https://github.com/MrTJP/ProjectRed), sob [licença MIT](LICENSE-ProjectRed.md). Total de 36 PNGs e nenhum OBJ. Todos os arquivos abaixo foram comparados byte a byte, sem recoloração. Os ícones usam as mesmas texturas apagadas.
+
+Origem em `reference/projectred-1.12.x/resources/assets/projectred/textures/blocks/integration/insulated/`. Destino em `assets/redlogicslim/textures/blocks/insulated/`.
+
+| Meta da lã | Originais | Destinos |
+|---|---|---|
+| 0 | `whiteoff.png`, `whiteon.png` | `whiteoff.png`, `whiteon.png` |
+| 1 | `orangeoff.png`, `orangeon.png` | `orangeoff.png`, `orangeon.png` |
+| 2 | `magentaoff.png`, `magentaon.png` | `magentaoff.png`, `magentaon.png` |
+| 3 | `lightblueoff.png`, `lightblueon.png` | `light_blueoff.png`, `light_blueon.png` |
+| 4 | `yellowoff.png`, `yellowon.png` | `yellowoff.png`, `yellowon.png` |
+| 5 | `limeoff.png`, `limeon.png` | `limeoff.png`, `limeon.png` |
+| 6 | `pinkoff.png`, `pinkon.png` | `pinkoff.png`, `pinkon.png` |
+| 7 | `greyoff.png`, `greyon.png` | `grayoff.png`, `grayon.png` |
+| 8 | `lightgreyoff.png`, `lightgreyon.png` | `light_grayoff.png`, `light_grayon.png` |
+| 9 | `cyanoff.png`, `cyanon.png` | `cyanoff.png`, `cyanon.png` |
+| 10 | `purpleoff.png`, `purpleon.png` | `purpleoff.png`, `purpleon.png` |
+| 11 | `blueoff.png`, `blueon.png` | `blueoff.png`, `blueon.png` |
+| 12 | `brownoff.png`, `brownon.png` | `brownoff.png`, `brownon.png` |
+| 13 | `greenoff.png`, `greenon.png` | `greenoff.png`, `greenon.png` |
+| 14 | `redoff.png`, `redon.png` | `redoff.png`, `redon.png` |
+| 15 | `blackoff.png`, `blackon.png` | `blackoff.png`, `blackon.png` |
+
+## Fase 1 — recursos mantidos
 
 O JAR `redlogicslim-0.1.0-alpha.9.jar` contém quatro PNGs e nenhum OBJ. Os quatro arquivos vêm do [Project Red](https://github.com/MrTJP/ProjectRed), sob a [licença MIT](LICENSE-ProjectRed.md). Copyright (c) 2023 MrTJP, ChickenBones, covers1624. Consulte também [NOTICE.md](NOTICE.md).
 

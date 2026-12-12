@@ -2,3 +2,5 @@ Partes deste projeto (lógica, geometria e texturas) derivam do Project Red
 (https://github.com/MrTJP/ProjectRed), licença MIT.
 Copyright (c) 2023 MrTJP, ChickenBones, covers1624.
 O texto completo da licença está em LICENSE-ProjectRed.md.
+O inventário ASSETS.md inclui as 32 texturas dos fios isolados de Project Red,
+distribuídas sob a mesma licença MIT, sem alteração dos pixels.
