@@ -1,6 +1,11 @@
 package io.github.filipeleaalsilva.redlogicslim.client;
 
+import io.github.filipeleaalsilva.redlogicslim.FacePart;
 import io.github.filipeleaalsilva.redlogicslim.FaceSnapshot;
+import net.minecraft.client.renderer.block.model.ModelBakery;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.client.event.TextureStitchEvent;
 import io.github.filipeleaalsilva.redlogicslim.FaceTile;
 import io.github.filipeleaalsilva.redlogicslim.RedLogicSlim;
 import io.github.filipeleaalsilva.redlogicslim.WireAppearance;
@@ -32,6 +37,23 @@ public final class ClientEvents {
         registerModel(RedLogicSlim.PLATE);
         registerModel(RedLogicSlim.PLACEHOLDER);
         registerModel(RedLogicSlim.RED_ALLOY_WIRE);
+        ModelBakery.registerItemVariants(RedLogicSlim.INSULATED_WIRE);
+        ModelLoader.setCustomMeshDefinition(RedLogicSlim.INSULATED_WIRE, stack ->
+                insulatedItem(FacePart.validColor(stack.getMetadata()) ? stack.getMetadata() : 0));
+    }
+
+    private static ModelResourceLocation insulatedItem(int color) {
+        return new ModelResourceLocation(RedLogicSlim.ID + ":insulated_wire/" + FacePart.COLORS.get(color), "inventory");
+    }
+
+    private static ResourceLocation sprite(int index) {
+        return new ResourceLocation(RedLogicSlim.ID, "blocks/insulated/" + FacePart.COLORS.get(index / 2)
+                + (index % 2 == 0 ? "off" : "on"));
+    }
+
+    @SubscribeEvent
+    public static void stitch(TextureStitchEvent.Pre event) {
+        for (int i = 0; i < 32; i++) event.getMap().registerSprite(sprite(i));
     }
 
     private static void registerModel(Item item) {
@@ -47,8 +69,14 @@ public final class ClientEvents {
         var atlas = Minecraft.getMinecraft().getTextureMapBlocks();
         var wire = atlas.getAtlasSprite(RedLogicSlim.ID + ":blocks/redalloy");
         var plate = atlas.getAtlasSprite("minecraft:blocks/redstone_block");
-        models.putObject(block, new FaceModel(wire, plate, null));
-        models.putObject(item, new FaceModel(wire, plate, models.getObject(item)));
+        TextureAtlasSprite[] insulated = new TextureAtlasSprite[32];
+        for (int i = 0; i < insulated.length; i++) insulated[i] = atlas.getAtlasSprite(sprite(i).toString());
+        var parent = models.getObject(item);
+        models.putObject(block, new FaceModel(wire, plate, insulated, null, false));
+        models.putObject(item, new FaceModel(wire, plate, insulated, parent, false));
+        for (int i = 0; i < 16; i++) {
+            models.putObject(insulatedItem(i), new FaceModel(insulated[2 * i], plate, insulated, parent, true));
+        }
     }
 
     @SubscribeEvent
