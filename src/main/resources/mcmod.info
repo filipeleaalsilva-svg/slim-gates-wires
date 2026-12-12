@@ -1,0 +1,9 @@
+[
+  {
+    "modid": "redlogicslim",
+    "name": "RedLogic Slim",
+    "version": "${version}",
+    "mcversion": "1.12.2",
+    "dependencies": []
+  }
+]
