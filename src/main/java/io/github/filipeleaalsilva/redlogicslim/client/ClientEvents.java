@@ -25,6 +25,7 @@ public final class ClientEvents {
         registerModel(RedLogicSlim.RED_INGOT);
         registerModel(RedLogicSlim.PLATE);
         registerModel(RedLogicSlim.PLACEHOLDER);
+        registerModel(RedLogicSlim.RED_ALLOY_WIRE);
     }
 
     private static void registerModel(Item item) {

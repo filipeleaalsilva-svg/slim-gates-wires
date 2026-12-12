@@ -61,3 +61,13 @@ Após salvar e reiniciar, o servidor recuperou máscara 63 e prazo −1 na face 
 **Falhas encontradas.** No ensaio inicial, ajustar a rotação da cabeça do FakePlayer foi necessário para apontar ao norte. A leitura de SPacketUpdateTileEntity.getNbtCompound no dedicado gerou NoSuchMethodError no auxiliar, pois o método só existe no cliente. Marquei onDataPacket como exclusivo de cliente e validei o recebimento no cliente conectado. A primeira contagem de drops incluía sobras de execuções anteriores. O teste passou a comparar quantidades antes e depois.
 
 **Pendente no GATE.** Não validei visualmente o contorno, a legibilidade da face indicada com mão vazia ou a quebra manual com o mouse. Não executei o modpack Enigmatica completo nem um teste com dois jogadores humanos. Ver [roteiro manual](tests-phase1.md). A etapa 1.4 aguarda aprovação.
+
+## 1.4 — Red Alloy e topologia
+
+GATE 1.3 aprovado. As capturas do usuário mostram placas em piso, parede e teto, destaque de uma face e resposta east ao clique vazio. A ordem aprovada passa de 1.4 a 1.6 e adia a propagação.
+
+Mantive placeholder no tipo 0 e registrei red_alloy_wire no tipo 1. A receita usa três red_ingot próprios na vertical para 12 fios. O PNG em textures/blocks/redalloy.png confere byte a byte com resources/assets/projectred/textures/blocks/integration/redalloy.png da referência. A textura original e o aviso MIT acompanham o JAR.
+
+Connections.resolve é uma consulta pura em Connections.View. O placeholder representa um portão com quatro lados habilitados, permite apoio em vidro e aceita fios. Não liga a outro placeholder. As ligações internas são independentes, a reta tem prioridade externa e o fio desenha o canto com portão. Entre fios, o menor índice de face desenha a extensão. WireWorld consulta somente posições carregadas, testa a célula, seis vizinhas e doze diagonais de aresta. As máscaras são recalculadas no servidor e enviadas nos dados de sincronização, sem gravação no NBT persistente.
+
+Build e 11 testes JUnit passaram. O primeiro ensaio no dedicado mostrou uma diagonal obsoleta ao substituir o bloco inteiro por ar. Acrescentei atualização em breakBlock. No reteste em Cleanroom 0.6.13-alpha com Java 25, o auxiliar temporário registrou 25 verificações positivas com jogador simulado, incluindo bloqueio e reabertura, remoção diagonal, reta, interna, apoio removido, placeholder, corte e reposição no anel. Após reiniciar o dedicado, as máscaras da curva e do contato com o placeholder foram reconstruídas. Logs locais em run/server4/placement.log e run/server4/console.log. JAR intermediário redlogicslim-0.1.0-alpha.4.jar com 49.760 bytes. Validação de bancada e visual pendente nesta etapa.

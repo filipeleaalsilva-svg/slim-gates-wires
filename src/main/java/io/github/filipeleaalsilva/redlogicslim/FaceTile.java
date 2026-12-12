@@ -15,6 +15,7 @@ import javax.annotation.Nullable;
 
 public final class FaceTile extends TileEntity {
     private final FacePart[] slots = new FacePart[6];
+    private final int[] connections = new int[6];
     private volatile int occupied;
 
     @Nullable
@@ -30,11 +31,38 @@ public final class FaceTile extends TileEntity {
         return occupied;
     }
 
+    public int connMap(EnumFacing face) {
+        return connections[face.getIndex()];
+    }
+
+    @Override
+    public void onLoad() {
+        WireWorld.refresh(world, pos);
+    }
+
+    @Override
+    public void onChunkUnload() {
+        WireWorld.refresh(world, pos);
+    }
+
+    void reconnect(Connections.View view) {
+        boolean dirty = false;
+        for (EnumFacing face : EnumFacing.values()) {
+            int map = get(face) == null ? 0 : Connections.resolve(view, pos, face);
+            if (map != connMap(face)) {
+                connections[face.getIndex()] = map;
+                dirty = true;
+            }
+        }
+        if (dirty) sync();
+    }
+
     boolean insert(EnumFacing face, FacePart part) {
         if (world.isRemote || get(face) != null) return false;
         slots[face.getIndex()] = part;
         occupied |= FaceRules.bit(face.getIndex());
-        changed();
+        markDirty();
+        WireWorld.refresh(world, pos);
         return true;
     }
 
@@ -44,12 +72,15 @@ public final class FaceTile extends TileEntity {
         slots[face.getIndex()] = null;
         occupied &= ~FaceRules.bit(face.getIndex());
         if (drop) FaceBlock.spawnAsEntity(world, pos, part.stack());
-        if (occupied == 0) world.setBlockToAir(pos);
-        else changed();
+        if (occupied == 0) {
+            world.setBlockToAir(pos);
+        } else {
+            markDirty();
+            WireWorld.refresh(world, pos);
+        }
     }
 
-    private void changed() {
-        markDirty();
+    private void sync() {
         IBlockState state = world.getBlockState(pos);
         // PlayerChunkMapEntry deduplicates the position and requests the final packet at flush.
         world.notifyBlockUpdate(pos, state, state, 2);
@@ -82,7 +113,9 @@ public final class FaceTile extends TileEntity {
 
     @Override
     public NBTTagCompound getUpdateTag() {
-        return writeToNBT(new NBTTagCompound());
+        NBTTagCompound tag = writeToNBT(new NBTTagCompound());
+        tag.setIntArray("Connections", connections.clone());
+        return tag;
     }
 
     @Override
@@ -93,6 +126,8 @@ public final class FaceTile extends TileEntity {
     @Override
     public void handleUpdateTag(NBTTagCompound tag) {
         readFromNBT(tag);
+        int[] maps = tag.getIntArray("Connections");
+        if (maps.length == 6) System.arraycopy(maps, 0, connections, 0, 6);
         if (world != null) world.markBlockRangeForRenderUpdate(pos, pos);
     }
 

@@ -74,12 +74,19 @@ public final class FaceBlock extends Block {
         return state;
     }
 
-    static boolean supported(World world, BlockPos pos, EnumFacing face) {
+    static boolean supported(World world, BlockPos pos, EnumFacing face, int type) {
         BlockPos support = pos.offset(face);
         if (!world.isBlockLoaded(support)) return false;
         IBlockState state = world.getBlockState(support);
         return FaceRules.supports(state.getBlock().getRegistryName().toString(),
-                state.isSideSolid(world, support, face.getOpposite()), false);
+                state.isSideSolid(world, support, face.getOpposite()), type == FacePart.PLACEHOLDER);
+    }
+
+    @Override
+    public void breakBlock(World world, BlockPos pos, IBlockState state) {
+        super.breakBlock(world, pos, state);
+        // Whole-block replacement bypasses FaceTile.remove and vanilla only notifies axial neighbors.
+        WireWorld.refresh(world, pos);
     }
 
     @Override
@@ -88,10 +95,12 @@ public final class FaceBlock extends Block {
         FaceTile tile = FaceTile.at(world, pos);
         if (tile == null) return;
         for (EnumFacing face : EnumFacing.values()) {
-            if (tile.get(face) != null && world.isBlockLoaded(pos.offset(face)) && !supported(world, pos, face)) {
+            FacePart part = tile.get(face);
+            if (part != null && world.isBlockLoaded(pos.offset(face)) && !supported(world, pos, face, part.type())) {
                 tile.remove(face, true);
             }
         }
+        WireWorld.refresh(world, pos);
     }
 
     @Override

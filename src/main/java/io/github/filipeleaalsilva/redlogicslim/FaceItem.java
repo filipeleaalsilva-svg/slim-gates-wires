@@ -13,9 +13,12 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public final class FaceItem extends Item {
-    public FaceItem() {
-        setRegistryName(RedLogicSlim.ID, "placeholder");
-        setTranslationKey(RedLogicSlim.ID + ".placeholder");
+    private final int type;
+
+    public FaceItem(String name, int type) {
+        this.type = type;
+        setRegistryName(RedLogicSlim.ID, name);
+        setTranslationKey(RedLogicSlim.ID + "." + name);
         setCreativeTab(CreativeTabs.REDSTONE);
     }
 
@@ -23,7 +26,7 @@ public final class FaceItem extends Item {
     public EnumActionResult onItemUse(EntityPlayer player, World world, BlockPos clicked, EnumHand hand,
                                       EnumFacing normal, float x, float y, float z) {
         ItemStack stack = player.getHeldItem(hand);
-        if (stack.isEmpty() || stack.getMetadata() != FacePart.PLACEHOLDER) return EnumActionResult.FAIL;
+        if (stack.isEmpty()) return EnumActionResult.FAIL;
         float depth = switch (normal.getAxis()) {
             case X -> x;
             case Y -> y;
@@ -42,7 +45,7 @@ public final class FaceItem extends Item {
                 return EnumActionResult.FAIL;
             }
             FaceTile tile = FaceTile.at(world, pos);
-            if (tile == null || !tile.insert(normal.getOpposite(), FacePart.placeholder())) {
+            if (tile == null || !tile.insert(normal.getOpposite(), FacePart.create(type))) {
                 if (fresh && tile != null && tile.mask() == 0) world.setBlockToAir(pos);
                 return EnumActionResult.FAIL;
             }
@@ -56,7 +59,7 @@ public final class FaceItem extends Item {
         EnumFacing face = normal.getOpposite();
         if (world.isOutsideBuildHeight(pos) || !world.isBlockLoaded(pos) || !world.getWorldBorder().contains(pos)
                 || !world.isBlockModifiable(player, pos) || !player.canPlayerEdit(pos, normal, stack)
-                || !FaceBlock.supported(world, pos, face)
+                || !FaceBlock.supported(world, pos, face, type)
                 || !world.checkNoEntityCollision(FaceBlock.bounds(face).offset(pos))) return false;
         if (world.getBlockState(pos).getBlock() != RedLogicSlim.CONTAINER) {
             return world.mayPlace(RedLogicSlim.CONTAINER, pos, true, normal, player);

@@ -8,7 +8,7 @@ if (JavaVersion.current().majorVersion != '25') {
 }
 
 group = 'io.github.filipeleaalsilva.redlogicslim'
-version = '0.1.0-alpha.3'
+version = '0.1.0-alpha.4'
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
@@ -18,6 +18,10 @@ repositories {
 
 dependencies {
     testImplementation 'junit:junit:4.13.2'
+}
+
+test {
+    workingDir = temporaryDir
 }
 
 minecraft {
