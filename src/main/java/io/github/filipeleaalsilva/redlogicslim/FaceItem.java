@@ -9,6 +9,7 @@ import net.minecraft.util.EnumActionResult;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.SoundCategory;
+import net.minecraft.util.NonNullList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
@@ -17,16 +18,32 @@ public final class FaceItem extends Item {
 
     public FaceItem(String name, int type) {
         this.type = type;
+        setHasSubtypes(type == FacePart.INSULATED);
         setRegistryName(RedLogicSlim.ID, name);
         setTranslationKey(RedLogicSlim.ID + "." + name);
         setCreativeTab(CreativeTabs.REDSTONE);
     }
 
     @Override
+    public String getTranslationKey(ItemStack stack) {
+        if (type != FacePart.INSULATED || !FacePart.validColor(stack.getMetadata())) return getTranslationKey();
+        return getTranslationKey() + "." + FacePart.COLORS.get(stack.getMetadata());
+    }
+
+    @Override
+    public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> items) {
+        if (type != FacePart.INSULATED) {
+            super.getSubItems(tab, items);
+        } else if (isInCreativeTab(tab)) {
+            for (int i = 0; i < FacePart.COLORS.size(); i++) items.add(new ItemStack(this, 1, i));
+        }
+    }
+
+    @Override
     public EnumActionResult onItemUse(EntityPlayer player, World world, BlockPos clicked, EnumHand hand,
                                       EnumFacing normal, float x, float y, float z) {
         ItemStack stack = player.getHeldItem(hand);
-        if (stack.isEmpty()) return EnumActionResult.FAIL;
+        if (stack.isEmpty() || type == FacePart.INSULATED && !FacePart.validColor(stack.getMetadata())) return EnumActionResult.FAIL;
         float depth = switch (normal.getAxis()) {
             case X -> x;
             case Y -> y;
@@ -45,7 +62,8 @@ public final class FaceItem extends Item {
                 return EnumActionResult.FAIL;
             }
             FaceTile tile = FaceTile.at(world, pos);
-            if (tile == null || !tile.insert(normal.getOpposite(), FacePart.create(type))) {
+            FacePart part = type == FacePart.INSULATED ? FacePart.insulated(stack.getMetadata()) : FacePart.create(type);
+            if (tile == null || !tile.insert(normal.getOpposite(), part)) {
                 if (fresh && tile != null && tile.mask() == 0) world.setBlockToAir(pos);
                 return EnumActionResult.FAIL;
             }
@@ -60,11 +78,11 @@ public final class FaceItem extends Item {
         if (world.isOutsideBuildHeight(pos) || !world.isBlockLoaded(pos) || !world.getWorldBorder().contains(pos)
                 || !world.isBlockModifiable(player, pos) || !player.canPlayerEdit(pos, normal, stack)
                 || !FaceBlock.supported(world, pos, face, type)
-                || !world.checkNoEntityCollision(FaceBlock.bounds(face).offset(pos))) return false;
+                || !world.checkNoEntityCollision(FaceBounds.selection(face, type).offset(pos))) return false;
         if (world.getBlockState(pos).getBlock() != RedLogicSlim.CONTAINER) {
             return world.mayPlace(RedLogicSlim.CONTAINER, pos, true, normal, player);
         }
         FaceTile tile = FaceTile.at(world, pos);
-        return tile != null && tile.get(face) == null;
+        return tile != null && tile.canInsert(face, type);
     }
 }

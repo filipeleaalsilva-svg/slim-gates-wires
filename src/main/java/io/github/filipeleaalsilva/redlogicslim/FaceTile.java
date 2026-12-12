@@ -88,8 +88,19 @@ public final class FaceTile extends TileEntity {
         if (dirty || Integer.bitCount(occupied) != snapshot.slots().size()) sync();
     }
 
+    boolean canInsert(EnumFacing face, int type) {
+        if (get(face) != null) return false;
+        for (EnumFacing other : EnumFacing.values()) {
+            FacePart part = get(other);
+            if (part != null && FaceBounds.occlusion(other, part.type()).intersects(FaceBounds.occlusion(face, type))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     boolean insert(EnumFacing face, FacePart part) {
-        if (world.isRemote || get(face) != null) return false;
+        if (world.isRemote || !canInsert(face, part.type())) return false;
         slots[face.getIndex()] = part;
         occupied |= FaceRules.bit(face.getIndex());
         markDirty();

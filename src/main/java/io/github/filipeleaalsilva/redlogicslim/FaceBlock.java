@@ -29,26 +29,10 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import java.util.List;
 
 public final class FaceBlock extends Block {
-    private static final AxisAlignedBB[] BOUNDS = new AxisAlignedBB[6];
-
-    static {
-        for (EnumFacing face : EnumFacing.values()) {
-            int x = face.getXOffset(), y = face.getYOffset(), z = face.getZOffset();
-            double inset = 14.0 / 16;
-            BOUNDS[face.getIndex()] = new AxisAlignedBB(
-                    x > 0 ? inset : 0, y > 0 ? inset : 0, z > 0 ? inset : 0,
-                    x < 0 ? 1 - inset : 1, y < 0 ? 1 - inset : 1, z < 0 ? 1 - inset : 1).shrink(0.005);
-        }
-    }
-
     public FaceBlock() {
         super(Material.CIRCUITS);
         setRegistryName(RedLogicSlim.ID, "container");
         setHardness(0.5F);
-    }
-
-    static AxisAlignedBB bounds(EnumFacing face) {
-        return BOUNDS[face.getIndex()];
     }
 
     @Override public boolean isFullCube(IBlockState state) { return false; }
@@ -131,7 +115,7 @@ public final class FaceBlock extends Block {
         FaceTile tile = FaceTile.at(world, pos);
         if (tile == null) return;
         for (EnumFacing face : EnumFacing.values()) {
-            if (tile.get(face) != null) addCollisionBoxToList(pos, entityBox, boxes, bounds(face));
+            if (tile.get(face) != null) addCollisionBoxToList(pos, entityBox, boxes, FaceBounds.selection(face, tile.get(face).type()));
         }
     }
 
@@ -143,7 +127,7 @@ public final class FaceBlock extends Block {
         double distance = Double.POSITIVE_INFINITY;
         for (EnumFacing face : EnumFacing.values()) {
             if (tile.get(face) == null) continue;
-            RayTraceResult hit = rayTrace(pos, start, end, bounds(face));
+            RayTraceResult hit = rayTrace(pos, start, end, FaceBounds.selection(face, tile.get(face).type()));
             if (hit == null) continue;
             double d = start.squareDistanceTo(hit.hitVec);
             if (d < distance) {
@@ -172,7 +156,9 @@ public final class FaceBlock extends Block {
     public AxisAlignedBB getSelectedBoundingBox(IBlockState state, World world, BlockPos pos) {
         RayTraceResult hit = ClientEvents.currentHit();
         if (hit != null && pos.equals(hit.getBlockPos()) && hit.subHit >= 0 && hit.subHit < 6) {
-            return BOUNDS[hit.subHit].offset(pos);
+            FaceTile tile = FaceTile.at(world, pos);
+            EnumFacing face = EnumFacing.byIndex(hit.subHit);
+            if (tile != null && tile.get(face) != null) return FaceBounds.selection(face, tile.get(face).type()).offset(pos);
         }
         return new AxisAlignedBB(pos, pos);
     }
