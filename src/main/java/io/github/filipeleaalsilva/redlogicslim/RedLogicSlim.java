@@ -9,6 +9,7 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.event.RegistryEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
+import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.registry.GameRegistry;
 import net.minecraftforge.oredict.OreDictionary;
@@ -40,6 +41,11 @@ public final class RedLogicSlim {
     public static void registerItems(RegistryEvent.Register<Item> event) {
         event.getRegistry().registerAll(RED_IRON_COMPOUND, RED_INGOT, PLATE, PLACEHOLDER, RED_ALLOY_WIRE);
         OreDictionary.registerOre("ingotRedAlloy", RED_INGOT);
+    }
+
+    @Mod.EventHandler
+    public void serverStarting(FMLServerStartingEvent event) {
+        event.registerServerCommand(new SignalCommand());
     }
 
     @Mod.EventHandler

@@ -155,10 +155,14 @@ public final class FaceBlock extends Block {
         return nearest;
     }
 
-    private EnumFacing target(World world, BlockPos pos, EntityPlayer player) {
+    static RayTraceResult aimedBlock(World world, EntityPlayer player) {
         Vec3d start = player.getPositionEyes(1);
         double reach = player.getEntityAttribute(EntityPlayer.REACH_DISTANCE).getAttributeValue();
-        RayTraceResult hit = world.rayTraceBlocks(start, start.add(player.getLook(1).scale(reach)));
+        return world.rayTraceBlocks(start, start.add(player.getLook(1).scale(reach)));
+    }
+
+    private EnumFacing target(World world, BlockPos pos, EntityPlayer player) {
+        RayTraceResult hit = aimedBlock(world, player);
         return hit != null && pos.equals(hit.getBlockPos()) && hit.subHit >= 0 && hit.subHit < 6
                 ? EnumFacing.byIndex(hit.subHit) : null;
     }

@@ -80,6 +80,7 @@ public final class WireTicks {
     }
 
     private void flush(World world) {
+        long start = System.nanoTime();
         WireWorld view = new WireWorld(world);
         Map<Node, Mode> seeds = new LinkedHashMap<>();
         for (BlockPos pos : before.keySet()) {
@@ -134,9 +135,8 @@ public final class WireTicks {
             world.neighborChanged(dest, RedLogicSlim.CONTAINER, entry.getValue());
             sent++;
         }
-        if (!changes.isEmpty() || sent > 0) {
-            LogManager.getLogger(RedLogicSlim.ID).debug("dim={} tick={} signals={} external={}",
-                    world.provider.getDimension(), world.getTotalWorldTime(), changes.size(), sent);
-        }
+        long elapsed = System.nanoTime() - start;
+        LogManager.getLogger(RedLogicSlim.ID).debug("dim={} tick={} signals={} external={} elapsedNs={}",
+                world.provider.getDimension(), world.getTotalWorldTime(), changes.size(), sent, elapsed);
     }
 }
