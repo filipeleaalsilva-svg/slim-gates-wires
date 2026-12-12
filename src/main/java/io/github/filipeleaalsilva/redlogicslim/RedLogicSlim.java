@@ -1,41 +1,39 @@
 package io.github.filipeleaalsilva.redlogicslim;
 
-import net.minecraft.block.Block;
-import net.minecraft.block.material.Material;
 import net.minecraft.creativetab.CreativeTabs;
+import net.minecraft.init.Blocks;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemBlock;
+import net.minecraft.item.ItemStack;
 import net.minecraftforge.event.RegistryEvent;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.common.event.FMLLoadCompleteEvent;
+import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
-import org.apache.logging.log4j.LogManager;
+import net.minecraftforge.fml.common.registry.GameRegistry;
+import net.minecraftforge.oredict.OreDictionary;
 
 @Mod(modid = RedLogicSlim.ID, name = "RedLogic Slim", useMetadata = true,
         acceptedMinecraftVersions = "[1.12.2]")
 @Mod.EventBusSubscriber(modid = RedLogicSlim.ID)
 public final class RedLogicSlim {
     public static final String ID = "redlogicslim";
-    public static final Block TEST_BLOCK = new Block(Material.ROCK)
-            .setTranslationKey(ID + ".test_block").setCreativeTab(CreativeTabs.REDSTONE)
-            .setHardness(1.0F).setRegistryName(ID, "test_block");
-    public static final Item TEST_ITEM = new Item()
-            .setTranslationKey(ID + ".test_item").setCreativeTab(CreativeTabs.REDSTONE)
-            .setRegistryName(ID, "test_item");
+    public static final Item RED_IRON_COMPOUND = material("red_iron_compound");
+    public static final Item RED_INGOT = material("red_ingot");
+    public static final Item PLATE = material("plate");
 
-    @SubscribeEvent
-    public static void registerBlocks(RegistryEvent.Register<Block> event) {
-        event.getRegistry().register(TEST_BLOCK);
+    private static Item material(String name) {
+        return new Item().setRegistryName(ID, name).setTranslationKey(ID + "." + name)
+                .setCreativeTab(CreativeTabs.REDSTONE);
     }
 
     @SubscribeEvent
     public static void registerItems(RegistryEvent.Register<Item> event) {
-        event.getRegistry().registerAll(
-                new ItemBlock(TEST_BLOCK).setRegistryName(TEST_BLOCK.getRegistryName()), TEST_ITEM);
+        event.getRegistry().registerAll(RED_IRON_COMPOUND, RED_INGOT, PLATE);
+        OreDictionary.registerOre("ingotRedAlloy", RED_INGOT);
     }
 
     @Mod.EventHandler
-    public void loaded(FMLLoadCompleteEvent event) {
-        LogManager.getLogger(ID).info("Loaded {} and {}", TEST_BLOCK.getRegistryName(), TEST_ITEM.getRegistryName());
+    public void init(FMLInitializationEvent event) {
+        GameRegistry.addSmelting(RED_IRON_COMPOUND, new ItemStack(RED_INGOT), 0F);
+        GameRegistry.addSmelting(Blocks.STONE, new ItemStack(PLATE, 2), 0F);
     }
 }

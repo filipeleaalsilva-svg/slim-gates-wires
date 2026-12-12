@@ -12,11 +12,12 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 @SideOnly(Side.CLIENT)
 @Mod.EventBusSubscriber(modid = RedLogicSlim.ID, value = Side.CLIENT)
-public final class TestModels {
+public final class ItemModels {
     @SubscribeEvent
     public static void register(ModelRegistryEvent event) {
-        registerModel(Item.getItemFromBlock(RedLogicSlim.TEST_BLOCK));
-        registerModel(RedLogicSlim.TEST_ITEM);
+        registerModel(RedLogicSlim.RED_IRON_COMPOUND);
+        registerModel(RedLogicSlim.RED_INGOT);
+        registerModel(RedLogicSlim.PLATE);
     }
 
     private static void registerModel(Item item) {

@@ -1,2 +1,3 @@
-tile.redlogicslim.test_block.name=Test Block
-item.redlogicslim.test_item.name=Test Item
+item.redlogicslim.red_iron_compound.name=Red Iron Compound
+item.redlogicslim.red_ingot.name=Red Alloy Ingot
+item.redlogicslim.plate.name=Circuit Plate
