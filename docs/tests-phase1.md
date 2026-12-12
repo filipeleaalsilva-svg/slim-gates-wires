@@ -1,5 +1,16 @@
 # Fase 1 — testes manuais
 
+## GATE 1.7 — comando e verificação final
+
+Use `redlogicslim-0.1.0-alpha.9.jar` no lugar das versões históricas abaixo. No dedicado, confira Fugue e Scalar no log de inicialização.
+
+1. Sobre pedra, monte alavanca, quatro fios e lâmpada em linha. Sem OP, mire no terceiro fio e execute `/redlogicslim signal`. O servidor deve negar o comando.
+2. Com OP de nível 2 ou superior, repita. Confira `signal=0 vanilla=0 face=down`. Ligue a alavanca e confira `signal=253 vanilla=15 face=down` e a lâmpada acesa. Desligue e espere a lâmpada apagar.
+3. Mire em cada uma de duas faces na mesma célula. Confira a face de apoio individual. Mire na placa de teste e confira que o comando pede um fio.
+4. Em `logs/debug.log`, localize as linhas de `redlogicslim` com `elapsedNs`. Divida os tempos por 1.000.000 para obter milissegundos. O campo `solveNs` mede o cálculo e `notifyNs` soma as chamadas externas. As linhas só aparecem quando há uma rodada pendente.
+
+Os ensaios de carga com lâmpadas devem ser reproduzidos em mundo descartável. Consulte [metodologia, medições e ressalvas](phase1-report.md).
+
 ## GATE 1.5 — propagação
 
 Use `redlogicslim-0.1.0-alpha.7.jar` sozinho entre as versões do mod, em mundo de teste do Cleanroom 0.6.13-alpha com Java 25. Em Criativo, pegue o Red Alloy Wire na aba Redstone. Separe as montagens para evitar alimentação cruzada. Aguarde a estabilização de cada circuito e o atraso vanilla das lâmpadas.
