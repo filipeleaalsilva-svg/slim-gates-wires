@@ -1,1 +1,1 @@
-{"parent":"minecraft:item/generated","textures":{"layer0":"redlogicslim:blocks/redalloy"}}
+{"parent":"minecraft:block/cube_all","textures":{"all":"redlogicslim:blocks/redalloy"}}

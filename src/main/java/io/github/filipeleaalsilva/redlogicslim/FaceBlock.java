@@ -3,7 +3,7 @@ package io.github.filipeleaalsilva.redlogicslim;
 import io.github.filipeleaalsilva.redlogicslim.client.ClientEvents;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
-import net.minecraft.block.properties.PropertyBool;
+import net.minecraft.block.properties.IProperty;
 import net.minecraft.block.state.BlockFaceShape;
 import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
@@ -20,18 +20,19 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.text.TextComponentString;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
+import net.minecraftforge.common.property.ExtendedBlockState;
+import net.minecraftforge.common.property.IExtendedBlockState;
+import net.minecraftforge.common.property.IUnlistedProperty;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 import java.util.List;
 
 public final class FaceBlock extends Block {
-    private static final PropertyBool[] VISIBLE = new PropertyBool[6];
     private static final AxisAlignedBB[] BOUNDS = new AxisAlignedBB[6];
 
     static {
         for (EnumFacing face : EnumFacing.values()) {
-            VISIBLE[face.getIndex()] = PropertyBool.create(face.getName());
             int x = face.getXOffset(), y = face.getYOffset(), z = face.getZOffset();
             double inset = 14.0 / 16;
             BOUNDS[face.getIndex()] = new AxisAlignedBB(
@@ -63,15 +64,15 @@ public final class FaceBlock extends Block {
 
     @Override
     protected BlockStateContainer createBlockState() {
-        return new BlockStateContainer(this, VISIBLE);
+        return new ExtendedBlockState(this, new IProperty<?>[0],
+                new IUnlistedProperty<?>[]{FaceSnapshot.PROPERTY});
     }
 
     @Override
-    public IBlockState getActualState(IBlockState state, IBlockAccess world, BlockPos pos) {
+    public IBlockState getExtendedState(IBlockState state, IBlockAccess world, BlockPos pos) {
         FaceTile tile = FaceTile.at(world, pos);
-        int mask = tile == null ? 0 : tile.mask();
-        for (int i = 0; i < 6; i++) state = state.withProperty(VISIBLE[i], (mask & FaceRules.bit(i)) != 0);
-        return state;
+        return ((IExtendedBlockState) state).withProperty(FaceSnapshot.PROPERTY,
+                tile == null ? FaceSnapshot.EMPTY : tile.snapshot());
     }
 
     static boolean supported(World world, BlockPos pos, EnumFacing face, int type) {

@@ -12,11 +12,26 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
 
 public final class FaceTile extends TileEntity {
     private final FacePart[] slots = new FacePart[6];
     private final int[] connections = new int[6];
     private volatile int occupied;
+    private volatile FaceSnapshot snapshot = FaceSnapshot.EMPTY;
+
+    public FaceSnapshot snapshot() {
+        return snapshot;
+    }
+
+    private void publish() {
+        var visible = new ArrayList<FaceSnapshot.Slot>(6);
+        for (EnumFacing face : EnumFacing.values()) {
+            FacePart part = get(face);
+            if (part != null) visible.add(new FaceSnapshot.Slot(face, part, connMap(face), 0));
+        }
+        snapshot = new FaceSnapshot(visible);
+    }
 
     @Nullable
     static FaceTile at(IBlockAccess world, BlockPos pos) {
@@ -81,6 +96,7 @@ public final class FaceTile extends TileEntity {
     }
 
     private void sync() {
+        publish();
         IBlockState state = world.getBlockState(pos);
         // PlayerChunkMapEntry deduplicates the position and requests the final packet at flush.
         world.notifyBlockUpdate(pos, state, state, 2);
@@ -128,6 +144,7 @@ public final class FaceTile extends TileEntity {
         readFromNBT(tag);
         int[] maps = tag.getIntArray("Connections");
         if (maps.length == 6) System.arraycopy(maps, 0, connections, 0, 6);
+        publish();
         if (world != null) world.markBlockRangeForRenderUpdate(pos, pos);
     }
 

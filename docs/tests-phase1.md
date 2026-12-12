@@ -1,4 +1,29 @@
-# GATE 1.3 — teste manual
+# Fase 1 — testes manuais
+
+## GATE 1.6 — validação visual do Red Alloy
+
+Em um mundo de teste do Cleanroom 0.6.13-alpha com Java 25, use apenas a versão `redlogicslim-0.1.0-alpha.6.jar` do mod. Pegue o fio e a peça de teste na aba Redstone ou use os comandos abaixo.
+
+```text
+/give @p redlogicslim:red_alloy_wire 64
+/give @p redlogicslim:placeholder 8
+```
+
+O item deve aparecer como cruz vermelha em 3D. No mundo, espere um fio vermelho escuro de 2/16 de bloco de largura e altura. **O sinal fica em zero** mesmo junto a uma alavanca ligada. O destaque continua cobrindo a face para facilitar a seleção.
+
+| Caso | Montagem | O que observar |
+|---|---|---|
+| Reta | Alinhe quatro fios sobre pedras. Repita na parede e no teto. | As partes centrais se unem sem frestas. Nas pontas sobra um trecho curto. |
+| Canto externo | Numa pedra suspensa, ponha um fio no topo e outro na face leste. | A curva contorna a quina. Preencha o ar logo acima do fio lateral com pedra. A curva deve sumir dos dois lados e voltar ao tirar a pedra. |
+| Canto interno | Monte um L de piso e parede. Clique nas duas superfícies voltadas para a mesma célula de ar. | Dois fios na mesma célula se encontram na dobra, sem atravessar o suporte. |
+| Anel | Cubra um piso 2×2 com quatro fios. | Cada centro tem duas saídas em ângulo reto. Não deve aparecer ligação diagonal pelo meio do quadrado. |
+| Faces opostas | Deixe um bloco de ar entre piso e teto. Aplique um fio na face superior do piso e outro na inferior do teto, na mesma célula. | Dois segmentos separados, sem ponte vertical. Ao mirar cada um com a mão vazia, confira down e up. |
+| Portão placeholder | Sobre um piso plano, coloque a placa de teste ao lado de um fio. | O braço chega à borda da placa. Ela continua vermelha e não muda de estado. |
+| Quebra e reposição | Quebre uma peça do anel e uma do canto interno, depois recoloque. | Os vizinhos perdem apenas os braços afetados. A outra face permanece e a ligação volta sem recarregar. Em Sobrevivência confira o drop do fio. |
+
+Observe as quinas de vários ângulos para detectar faces piscando ou duplicadas. Reabra o mundo e repita em servidor dedicado com o mesmo JAR, entrando após a montagem. Compare a geometria antes e depois de F3+T. Na bancada, três lingotes de liga vermelha em coluna devem render 12 fios.
+
+## GATE 1.3 — regressão do container
 
 Use um mundo descartável do Cleanroom 0.6.13-alpha com Java 25 e o JAR `redlogicslim-0.1.0-alpha.3.jar`. Em Criativo, procure **Peça de teste de face** na aba Redstone ou use `/give @p redlogicslim:placeholder 16`. A peça é uma placa vermelha sem lógica elétrica.
 
