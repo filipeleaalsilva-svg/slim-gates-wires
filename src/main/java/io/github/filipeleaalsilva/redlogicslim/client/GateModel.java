@@ -81,8 +81,16 @@ final class GateModel {
     }
 
     List<BakedQuad> mesh(GateLogic gate, EnumFacing face, int rotation, int shape, int state) {
+        if (gate == GateLogic.RANDOMIZER || gate == GateLogic.TIMER
+                || gate == GateLogic.SEQUENCER || gate == GateLogic.COUNTER)
+            return plateMesh(Frame.of(face,rotation));
         int variant = gate == GateLogic.REPEATER || gate == GateLogic.RS_LATCH ? shape : 0;
         return cache.computeIfAbsent(new Key(gate, face, rotation, variant, lights(gate, shape, state)), this::assemble);
+    }
+
+    private List<BakedQuad> plateMesh(Frame frame) {
+        return components.computeIfAbsent(new Component(frame, plate, base),
+                c -> plate.stream().map(q -> bake(frame, base, q, .0002f)).toList());
     }
 
     private List<BakedQuad> assemble(Key key) {
@@ -90,8 +98,7 @@ final class GateModel {
         Frame frame = key.gate == GateLogic.RS_LATCH && (key.variant & 1) != 0 ? regular.reflected() : regular;
         Lights lights = key.lights;
         var result = new ArrayList<BakedQuad>();
-        result.addAll(components.computeIfAbsent(new Component(frame, plate, base),
-                c -> plate.stream().map(q -> bake(frame, base, q, .0002f)).toList()));
+        result.addAll(plateMesh(frame));
         if (key.gate == GateLogic.TOGGLE_LATCH) {
             var handle = (lights.torches() & 1) != 0 ? leverOn : leverOff;
             result.addAll(components.computeIfAbsent(new Component(frame, handle, lever),

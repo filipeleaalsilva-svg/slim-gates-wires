@@ -96,9 +96,7 @@ public final class FaceTile extends TileEntity {
     @Override
     public void onChunkUnload() {
         cancelGates();
-        if (!world.isRemote) for (FacePart part : slots) {
-            if (part != null && part.gate() == GateLogic.TIMER && part.deadline() >= 0) markDirty();
-        }
+        // The chunk has already been saved. markDirty() here would load it again.
         if (!world.isRemote) WireTicks.forget(world, pos);
         WireWorld.refresh(world, pos);
     }
@@ -136,9 +134,14 @@ public final class FaceTile extends TileEntity {
         if (part.gate() != null) {
             WireWorld view = new WireWorld(world);
             int sample = view.sample(new Connections.Node(pos, face), part, connMap(face));
-            FacePart initial = part.withState(part.gate().setup(part.shape(), sample));
-            slots[face.getIndex()] = initial;
-            expire(face, initial);
+            FacePart initial = part.withState(part.gate().initialize(part.shape(), sample,
+                    world.getTotalWorldTime(), world.getWorldTime(), () -> world.rand.nextInt(8)));
+            if (initial.deadline() == 0) {
+                slots[face.getIndex()] = initial;
+                expire(face, initial);
+            } else {
+                replaceGate(face, initial);
+            }
             sampleGate(view, face, null);
         }
         return true;
@@ -189,8 +192,25 @@ public final class FaceTile extends TileEntity {
             part = part.withState(old.logicState().mirrorLatch(world.getTotalWorldTime()));
         WireTicks.enqueue(world, pos, snapshot, true);
         WireTicks.orientationChanged(world, pos, face);
+        if (sneaking && part.gate() == GateLogic.SEQUENCER)
+            part = part.resume(world.getTotalWorldTime(),world.getWorldTime(),-1);
         replaceGate(face, part);
         WireWorld.refresh(world, pos);
+    }
+
+    FacePart edit(EnumFacing face, String field, int request) {
+        FacePart old = get(face);
+        long now = world.getTotalWorldTime();
+        var next = old.gate().edit(old.shape(),old.logicState(),field,request,now,world.getWorldTime());
+        if (next.equals(old.logicState())) return old;
+        // Direct value editing exists only in the debug command. Publish like an input edge.
+        if (field.equals("valor")) next = new GateLogic.State(next.bits(), next.due(now), next.settings());
+        FacePart part = old.withState(next);
+        if (old.state() != part.state()) WireTicks.enqueue(world, pos, snapshot, false);
+        replaceGate(face, part);
+        if (old.state() != part.state()) WireWorld.refresh(world,pos);
+        if (part.gate() == GateLogic.COUNTER) click();
+        return part;
     }
 
     private void replaceGate(EnumFacing face, FacePart next) {
@@ -206,6 +226,10 @@ public final class FaceTile extends TileEntity {
         FacePart next = part.withState(part.gate().fire(part.shape(), part.logicState(),
                 world.getTotalWorldTime(), world.getWorldTime(), () -> world.rand.nextInt(8), world.rand::nextBoolean));
         WireTicks.enqueue(world, pos, snapshot, false);
+        if (part.gate() == GateLogic.COUNTER && GateLogic.counterOutput(part.settings()) != part.state())
+            WireTicks.counterChanged(world,pos,face,part.rotation());
+        if ((part.gate() == GateLogic.TIMER && next.state() >= 16)
+                || (part.gate() == GateLogic.SEQUENCER && part.state() != next.state())) click();
         replaceGate(face, next);
         if ((part.state() >>> 4) != (next.state() >>> 4) || part.deadline() == 0) {
             WireWorld.refresh(world, pos);
@@ -220,11 +244,14 @@ public final class FaceTile extends TileEntity {
 
     private void sampleGate(WireWorld view, EnumFacing face, WireTicks batch) {
         FacePart part = get(face);
+        if (part.gate() == GateLogic.SEQUENCER) return;
         if (part.gate() == GateLogic.REPEATER && part.deadline() >= 0) return;
         int sample = view.sample(new Connections.Node(pos, face), part, connMap(face));
         var state = part.logicState();
-        var next = part.gate().change(part.shape(), state, sample, world.getTotalWorldTime());
+        var next = part.gate().sample(part.shape(), state, sample, world.getTotalWorldTime(),
+                () -> world.rand.nextInt(8));
         if (state.equals(next)) return;
+        if (part.gate() == GateLogic.COUNTER && next.settings().value() != state.settings().value()) click();
         if (part.gate() == GateLogic.TOGGLE_LATCH && state.memory() != next.memory()) click();
         if (batch != null && (state.bits() >> 4) != (next.bits() >> 4)) {
             batch.immediate(view, new Connections.Node(pos, face), snapshot, connMap(face));

@@ -76,6 +76,11 @@ public final class WireTicks {
         pending.computeIfAbsent(world, w -> new WireTicks()).notifySides.merge(pos, mask, (a, b) -> a | b);
     }
 
+    static void counterChanged(World world, BlockPos pos, EnumFacing face, int rotation) {
+        int front = FaceRules.tangent(face.getIndex(), FaceRules.absolute(0,rotation));
+        pending.get(world).notifySides.merge(pos, 3 << (front & ~1), (a,b) -> a | b);
+    }
+
     private final Set<BlockPos> forced = new HashSet<>();
 
     static void enqueue(World world, BlockPos pos, FaceSnapshot snapshot, boolean force) {

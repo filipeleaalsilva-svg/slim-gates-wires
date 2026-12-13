@@ -91,7 +91,7 @@ public final class ClientEvents {
         var parent = models.getObject(item);
         var gates = new GateModel();
         var base = atlas.getAtlasSprite(RedLogicSlim.ID + ":" + GateModel.ROOT + "base");
-        for (GateLogic gate : java.util.EnumSet.range(GateLogic.OR, GateLogic.TOGGLE_LATCH)) {
+        for (GateLogic gate : GateLogic.values()) {
             int state = switch (gate) {
                 default -> 0;
                 case RS_LATCH -> 0x60;

@@ -38,7 +38,7 @@ public final class FaceItem extends Item {
         if (type == FacePart.PLACEHOLDER) return;
         if (type == FacePart.GATE) {
             if (isInCreativeTab(tab)) {
-                for (GateLogic gate : java.util.EnumSet.range(GateLogic.OR, GateLogic.TOGGLE_LATCH)) items.add(new ItemStack(this, 1, gate.id));
+                for (GateLogic gate : GateLogic.values()) items.add(new ItemStack(this, 1, gate.id));
             }
         } else if (type != FacePart.INSULATED) {
             super.getSubItems(tab, items);
