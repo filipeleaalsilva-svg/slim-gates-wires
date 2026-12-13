@@ -1,0 +1,11 @@
+{
+  "type": "forge:ore_shaped",
+  "pattern": ["WCW", "QWQ", "PWP"],
+  "key": {
+    "W": { "item": "redlogicslim:conductive_plate" },
+    "C": { "item": "redlogicslim:cathode" },
+    "Q": { "type": "forge:ore_dict", "ore": "gemQuartz" },
+    "P": { "item": "redlogicslim:plate" }
+  },
+  "result": { "item": "redlogicslim:gate", "data": 26, "count": 1 }
+}

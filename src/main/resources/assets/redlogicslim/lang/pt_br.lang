@@ -37,6 +37,7 @@ item.redlogicslim.gate.randomizer.name=Aleatorizador
 item.redlogicslim.gate.timer.name=Temporizador
 item.redlogicslim.gate.sequencer.name=Sequenciador
 item.redlogicslim.gate.counter.name=Contador
+item.redlogicslim.gate.comparator.name=Comparador
 
 redlogicslim.gui.maximum=Máximo  %s
 redlogicslim.gui.increment=Incremento  %s

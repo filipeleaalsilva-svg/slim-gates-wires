@@ -6,12 +6,12 @@ import java.util.function.IntSupplier;
 public enum GateLogic {
     OR(0), NOR(1), NOT(2), AND(3), NAND(4),
     PULSE(9), REPEATER(10), RS_LATCH(12), TOGGLE_LATCH(13),
-    RANDOMIZER(11), TIMER(17), SEQUENCER(18), COUNTER(19);
+    RANDOMIZER(11), TIMER(17), SEQUENCER(18), COUNTER(19), COMPARATOR(26);
 
     public final int id;
     GateLogic(int id) { this.id = id; }
 
-    private static final GateLogic[] BY_ID = new GateLogic[20];
+    private static final GateLogic[] BY_ID = new GateLogic[27];
     static { for (var gate : values()) BY_ID[gate.id] = gate; }
     public static GateLogic byId(int id) { return id >= 0 && id < BY_ID.length ? BY_ID[id] : null; }
     private static final int[] DELAYS = {2,4,6,8,16,32,64,128,256};
@@ -26,7 +26,7 @@ public enum GateLogic {
     public int shapes() {
         return switch (this) {
             case PULSE, TOGGLE_LATCH, TIMER -> 1;
-            case SEQUENCER, COUNTER -> 2;
+            case SEQUENCER, COUNTER, COMPARATOR -> 2;
             case REPEATER -> DELAYS.length;
             case RS_LATCH -> 4;
             default -> 7;
@@ -35,7 +35,7 @@ public enum GateLogic {
 
     int cycle(int shape) {
         return switch (this) {
-            case PULSE, REPEATER, RS_LATCH, TOGGLE_LATCH, TIMER, SEQUENCER, COUNTER -> (shape + 1) % shapes();
+            case PULSE, REPEATER, RS_LATCH, TOGGLE_LATCH, TIMER, SEQUENCER, COUNTER, COMPARATOR -> (shape + 1) % shapes();
             default -> nextShape(shape);
         };
     }
@@ -46,7 +46,7 @@ public enum GateLogic {
         return switch (this) {
             case NOT, PULSE, REPEATER, RANDOMIZER -> 4;
             case SEQUENCER -> 0;
-            case TIMER -> 14;
+            case TIMER, COMPARATOR -> 14;
             case RS_LATCH, TOGGLE_LATCH, COUNTER -> 10;
             default -> (~shape << 1) & 14;
         };
@@ -72,7 +72,7 @@ public enum GateLogic {
             case NOR, NOT -> active == 0;
             case AND -> active == mask;
             case NAND -> active != mask;
-            case PULSE -> false;
+            case PULSE, COMPARATOR -> false;
             default -> throw new IllegalStateException("Gate requires additional state");
         };
         return high ? outputs(shape) : 0;
