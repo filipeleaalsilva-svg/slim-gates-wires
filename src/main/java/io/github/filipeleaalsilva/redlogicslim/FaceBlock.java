@@ -115,6 +115,32 @@ public final class FaceBlock extends Block {
     }
 
     @Override
+    public boolean getWeakChanges(IBlockAccess world, BlockPos pos) {
+        FaceTile tile = FaceTile.at(world,pos);
+        if (tile == null) return false;
+        for (var slot : tile.snapshot().slots())
+            if (slot.part().gate() == GateLogic.COMPARATOR) return true;
+        return false;
+    }
+
+    @Override
+    public void onNeighborChange(IBlockAccess access, BlockPos pos, BlockPos neighbor) {
+        if (!(access instanceof World world) || world.isRemote || !world.isBlockLoaded(pos)) return;
+        FaceTile tile = FaceTile.at(world,pos);
+        if (tile == null) return;
+        for (var slot : tile.snapshot().slots()) {
+            FacePart part = slot.part();
+            if (part.gate() != GateLogic.COMPARATOR) continue;
+            int r = FaceRules.absolute(2,part.rotation());
+            EnumFacing rear = EnumFacing.byIndex(FaceRules.tangent(slot.face().getIndex(),r));
+            if (pos.offset(rear).equals(neighbor) || pos.offset(rear,2).equals(neighbor)) {
+                WireTicks.enqueue(world,pos,tile.snapshot(),false);
+                return;
+            }
+        }
+    }
+
+    @Override
     public void neighborChanged(IBlockState state, World world, BlockPos pos, Block neighbor, BlockPos from) {
         if (world.isRemote) return;
         FaceTile tile = FaceTile.at(world, pos);

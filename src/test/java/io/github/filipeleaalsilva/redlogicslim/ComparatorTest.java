@@ -69,4 +69,18 @@ public class ComparatorTest {
             }
         }
     }
+
+    @Test public void analogPowerIsDirectionalAndScaledForTheWire() {
+        for (EnumFacing face : EnumFacing.values()) for (int r=0;r<4;r++) for (int n=0;n<=15;n++) {
+            var part = FacePart.gate(26,r).withState(fire(0,sample(0,new State(0,-1),n<<8,0)));
+            var snapshot = new FaceSnapshot(java.util.List.of(new FaceSnapshot.Slot(face,part,0,0)));
+            int front = FaceRules.tangent(face.getIndex(),FaceRules.absolute(0,r));
+            for (EnumFacing d : EnumFacing.values()) {
+                int expected = front == d.getIndex() ? n : 0;
+                assertEquals(expected*17,snapshot.power(d));
+                assertEquals(expected*17,WireSignal.vanilla(part.gateOutput(face.getIndex(),d.getIndex())));
+            }
+        }
+        for (int s=0;s<256;s++) assertEquals((s+16)/17, WireSignal.level(s));
+    }
 }

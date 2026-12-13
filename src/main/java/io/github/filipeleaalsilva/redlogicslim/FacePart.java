@@ -46,6 +46,7 @@ public record FacePart(int type, int color, int rotation, int shape, long deadli
     int gateOutput(int face, int direction) {
         if (gate == null) return 0;
         int bit = GateLogic.port(face, rotation, direction);
+        if (gate == GateLogic.COMPARATOR) return bit == 1 ? memory & 15 : 0;
         return ((state >>> 4) & gate.outputs(shape) & bit) != 0 ? 15 : 0;
     }
 

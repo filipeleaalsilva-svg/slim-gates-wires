@@ -272,7 +272,8 @@ public final class FaceTile extends TileEntity {
         if ((part.gate() == GateLogic.TIMER && next.state() >= 16)
                 || (part.gate() == GateLogic.SEQUENCER && part.state() != next.state())) click();
         replaceGate(face, next);
-        if ((part.state() >>> 4) != (next.state() >>> 4) || part.deadline() == 0) {
+        boolean analogChanged = part.gate() == GateLogic.COMPARATOR && (part.memory() & 15) != (next.memory() & 15);
+        if (analogChanged || (part.state() >>> 4) != (next.state() >>> 4) || part.deadline() == 0) {
             WireWorld.refresh(world, pos);
         }
     }

@@ -51,6 +51,8 @@ final class SignalCommand extends CommandBase {
                         + " in=" + (part.state() & 15) + " out=" + (part.state() >>> 4)
                         + switch (part.gate()) {
                             case REPEATER -> " index=" + part.shape() + " delay=" + part.gate().delay(part.shape());
+                            case COMPARATOR -> " A=" + GateLogic.rear(part.memory()) + " B=" + GateLogic.sides(part.memory())
+                                    + " analog=" + (part.memory() & 15);
                             case TIMER -> " max=" + (cfg.max()+2) + " pointer_max=" + cfg.max()
                                     + " elapsed=" + GateLogic.elapsed(part.logicState(), player.world.getTotalWorldTime());
                             case SEQUENCER -> " max=" + cfg.max() + " day=" + player.world.getWorldTime();
