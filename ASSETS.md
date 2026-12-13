@@ -1,5 +1,16 @@
 # Recursos distribuídos
 
+## Fase 3A — materiais e ferramenta
+
+Quatro PNGs do Project Red sob a [licença MIT](LICENSE-ProjectRed.md), idênticos aos originais de `reference/projectred-1.12.x/resources/assets/projectred/textures/items/base/`. No JAR ficam em `assets/redlogicslim/textures/items/`, sem renomear nem recolorir.
+
+- `conductive_plate.png`
+- `anode.png`
+- `cathode.png`
+- `screwdriver.png`
+
+Total de 40 PNGs e zero OBJ. A placa provisória reutiliza recursos já disponíveis.
+
 ## Fase 2 — fios isolados
 
 O JAR da Fase 2 mantém os quatro PNGs da Fase 1 e acrescenta 32 PNGs de [Project Red](https://github.com/MrTJP/ProjectRed), sob [licença MIT](LICENSE-ProjectRed.md). Total de 36 PNGs e nenhum OBJ. Todos os arquivos abaixo foram comparados byte a byte, sem recoloração. Os ícones usam as mesmas texturas apagadas.

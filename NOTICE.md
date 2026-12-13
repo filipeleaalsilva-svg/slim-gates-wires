@@ -4,3 +4,5 @@ Copyright (c) 2023 MrTJP, ChickenBones, covers1624.
 O texto completo da licença está em LICENSE-ProjectRed.md.
 O inventário ASSETS.md inclui as 32 texturas dos fios isolados de Project Red,
 distribuídas sob a mesma licença MIT, sem alteração dos pixels.
+As texturas conductive_plate, anode, cathode e screwdriver também são do Project Red,
+sob a mesma licença MIT. Os arquivos originais estão identificados em ASSETS.md.
