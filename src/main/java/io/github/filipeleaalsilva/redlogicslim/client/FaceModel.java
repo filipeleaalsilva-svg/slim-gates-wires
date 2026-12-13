@@ -20,6 +20,8 @@ import org.lwjgl.util.vector.Vector3f;
 import javax.vecmath.Matrix4f;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.EnumMap;
+import net.minecraft.client.renderer.block.model.ItemCameraTransforms.TransformType;
 import java.util.concurrent.ConcurrentHashMap;
 
 @SideOnly(Side.CLIENT)
@@ -30,6 +32,7 @@ final class FaceModel implements IBakedModel {
     private final TextureAtlasSprite[] insulated;
     private final ConcurrentHashMap<Integer, List<BakedQuad>> variants = new ConcurrentHashMap<>();
     private final IBakedModel inventoryParent;
+    private final EnumMap<TransformType, Pair<IBakedModel, Matrix4f>> gateViews;
     private final List<BakedQuad> inventory;
     private final ConcurrentHashMap<Integer, List<BakedQuad>> meshes = new ConcurrentHashMap<>();
 
@@ -39,6 +42,7 @@ final class FaceModel implements IBakedModel {
         this.wire = wire;
         this.plate = plate;
         this.gates = gates;
+        gateViews = null;
         this.inventoryParent = inventoryParent;
         inventory = inventoryParent == null ? null : bakeWire(EnumFacing.DOWN, 0xAA, true, thick);
     }
@@ -47,6 +51,25 @@ final class FaceModel implements IBakedModel {
         wire = base;
         inventoryParent = parent;
         inventory = icon;
+        gateViews = new EnumMap<>(TransformType.class);
+        // The plate sits near the bottom of the block. Reframe the item once at bake time.
+        for (TransformType type : TransformType.values()) {
+            Matrix4f original = parent.handlePerspective(type).getRight();
+            if (original == null) continue;
+            Matrix4f view = new Matrix4f(original);
+            switch (type) {
+                case FIRST_PERSON_LEFT_HAND, FIRST_PERSON_RIGHT_HAND -> {
+                    Matrix4f tilt = new Matrix4f();
+                    tilt.rotX(.35f);
+                    view.mul(tilt, original);
+                    view.m13 += .24f;
+                }
+                case THIRD_PERSON_LEFT_HAND, THIRD_PERSON_RIGHT_HAND -> view.m13 += .1f;
+                case GUI -> view.m13 += .15f;
+                default -> { }
+            }
+            gateViews.put(type, Pair.of(this, view));
+        }
         gates = null;
         plate = null;
         insulated = null;
@@ -199,6 +222,7 @@ final class FaceModel implements IBakedModel {
 
     @Override
     public Pair<? extends IBakedModel, Matrix4f> handlePerspective(ItemCameraTransforms.TransformType type) {
+        if (gateViews != null && gateViews.containsKey(type)) return gateViews.get(type);
         if (inventoryParent == null) return IBakedModel.super.handlePerspective(type);
         return Pair.of(this, inventoryParent.handlePerspective(type).getRight());
     }
