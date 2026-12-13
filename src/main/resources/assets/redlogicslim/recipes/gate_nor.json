@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PAP",
+    "WCW",
+    "PWP"
+  ],
+  "key": {
+    "P": {
+      "item": "redlogicslim:plate"
+    },
+    "A": {
+      "item": "redlogicslim:anode"
+    },
+    "W": {
+      "item": "redlogicslim:conductive_plate"
+    },
+    "C": {
+      "item": "redlogicslim:cathode"
+    }
+  },
+  "result": {
+    "item": "redlogicslim:gate",
+    "data": 1,
+    "count": 1
+  }
+}

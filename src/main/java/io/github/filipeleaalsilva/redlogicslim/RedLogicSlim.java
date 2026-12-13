@@ -27,6 +27,12 @@ public final class RedLogicSlim {
     public static final Item RED_INGOT = material("red_ingot");
     public static final Item PLATE = material("plate");
 
+    public static final Item CONDUCTIVE_PLATE = material("conductive_plate");
+    public static final Item ANODE = material("anode");
+    public static final Item CATHODE = material("cathode");
+    public static final Item SCREWDRIVER = new Screwdriver();
+    public static final Item GATE = material("gate").setHasSubtypes(true);
+
     private static Item material(String name) {
         return new Item().setRegistryName(ID, name).setTranslationKey(ID + "." + name)
                 .setCreativeTab(CreativeTabs.REDSTONE);
@@ -40,7 +46,8 @@ public final class RedLogicSlim {
 
     @SubscribeEvent
     public static void registerItems(RegistryEvent.Register<Item> event) {
-        event.getRegistry().registerAll(RED_IRON_COMPOUND, RED_INGOT, PLATE, PLACEHOLDER, RED_ALLOY_WIRE, INSULATED_WIRE);
+        event.getRegistry().registerAll(RED_IRON_COMPOUND, RED_INGOT, PLATE, PLACEHOLDER,
+                RED_ALLOY_WIRE, INSULATED_WIRE, CONDUCTIVE_PLATE, ANODE, CATHODE, SCREWDRIVER, GATE);
         OreDictionary.registerOre("ingotRedAlloy", RED_INGOT);
     }
 

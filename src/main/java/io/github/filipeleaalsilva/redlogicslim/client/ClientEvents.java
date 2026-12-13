@@ -35,6 +35,14 @@ public final class ClientEvents {
         registerModel(RedLogicSlim.RED_IRON_COMPOUND);
         registerModel(RedLogicSlim.RED_INGOT);
         registerModel(RedLogicSlim.PLATE);
+        registerModel(RedLogicSlim.CONDUCTIVE_PLATE);
+        registerModel(RedLogicSlim.ANODE);
+        registerModel(RedLogicSlim.CATHODE);
+        registerModel(RedLogicSlim.SCREWDRIVER);
+        for (int meta = 0; meta < 5; meta++) {
+            ModelLoader.setCustomModelResourceLocation(RedLogicSlim.GATE, meta,
+                    new ModelResourceLocation(RedLogicSlim.GATE.getRegistryName(), "inventory"));
+        }
         registerModel(RedLogicSlim.PLACEHOLDER);
         registerModel(RedLogicSlim.RED_ALLOY_WIRE);
         ModelBakery.registerItemVariants(RedLogicSlim.INSULATED_WIRE);
