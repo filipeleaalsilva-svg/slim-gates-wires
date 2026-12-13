@@ -3,7 +3,38 @@ package io.github.filipeleaalsilva.redlogicslim;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 
-public record FacePart(int type, int color, int rotation, int shape, long deadline) {
+public record FacePart(int type, int color, int rotation, int shape, long deadline, GateLogic gate, int state) {
+    public FacePart(int type, int color, int rotation, int shape, long deadline) {
+        this(type, color, rotation, shape, deadline, null, 0);
+    }
+
+    public static final int GATE = 3;
+
+    static FacePart gate(int id, int rotation) {
+        return new FacePart(GATE, -1, rotation, 0, 0, GateLogic.values()[id], 0);
+    }
+
+    FacePart withState(GateLogic.State next) {
+        return new FacePart(type, color, rotation, shape, next.deadline(), gate, next.bits() & 255);
+    }
+
+    FacePart configure(boolean sneaking) {
+        return new FacePart(type, color, sneaking ? rotation : (rotation + 1) & 3,
+                sneaking ? GateLogic.nextShape(shape) : shape, deadline, gate, state);
+    }
+
+    boolean acceptsPort(int face, int direction) {
+        if (gate == null) return true;
+        int ports = gate.inputs(shape) | gate.outputs(shape);
+        return (ports & GateLogic.port(face, rotation, direction)) != 0;
+    }
+
+    int gateOutput(int face, int direction) {
+        if (gate == null) return 0;
+        int bit = GateLogic.port(face, rotation, direction);
+        return ((state >>> 4) & gate.outputs(shape) & bit) != 0 ? 15 : 0;
+    }
+
     public static final int PLACEHOLDER = 0;
     public static final int RED_ALLOY = 1;
 
@@ -34,6 +65,7 @@ public record FacePart(int type, int color, int rotation, int shape, long deadli
     }
 
     public ItemStack stack() {
+        if (type == GATE) return new ItemStack(RedLogicSlim.GATE, 1, gate.ordinal());
         if (type == INSULATED) return new ItemStack(RedLogicSlim.INSULATED_WIRE, 1, color);
         return new ItemStack(type == RED_ALLOY ? RedLogicSlim.RED_ALLOY_WIRE : RedLogicSlim.PLACEHOLDER);
     }
@@ -45,12 +77,24 @@ public record FacePart(int type, int color, int rotation, int shape, long deadli
         tag.setInteger("Rotation", rotation);
         tag.setInteger("Shape", shape);
         tag.setLong("Deadline", deadline);
+        if (gate != null) {
+            tag.setInteger("Gate", gate.ordinal());
+            tag.setByte("State", (byte) state);
+        }
         return tag;
     }
 
     static FacePart load(NBTTagCompound tag) {
         int type = tag.getInteger("Type");
-        if (!tag.hasKey("Type", 3) || type < PLACEHOLDER || type > INSULATED) return null;
+        if (!tag.hasKey("Type", 3) || type < PLACEHOLDER || type > GATE) return null;
+        if (type == GATE) {
+            int id = tag.getInteger("Gate");
+            int shape = tag.getInteger("Shape");
+            if (!tag.hasKey("Gate", 3) || !GateLogic.valid(id) || shape < 0 || shape > 6) return null;
+            return new FacePart(GATE, -1, tag.getInteger("Rotation") & 3, shape,
+                    tag.hasKey("Deadline") ? tag.getLong("Deadline") : -1,
+                    GateLogic.values()[id], Byte.toUnsignedInt(tag.getByte("State")));
+        }
         if (type == INSULATED && (!tag.hasKey("Color", 3) || !validColor(tag.getInteger("Color")))) return null;
         return new FacePart(type, tag.hasKey("Color") ? tag.getInteger("Color") : -1,
                 tag.getInteger("Rotation") & 3, tag.getInteger("Shape"),

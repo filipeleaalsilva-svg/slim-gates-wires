@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "t",
+    "P"
+  ],
+  "key": {
+    "t": {
+      "item": "minecraft:redstone_torch"
+    },
+    "P": {
+      "item": "redlogicslim:plate"
+    }
+  },
+  "result": {
+    "item": "redlogicslim:cathode",
+    "count": 1
+  }
+}

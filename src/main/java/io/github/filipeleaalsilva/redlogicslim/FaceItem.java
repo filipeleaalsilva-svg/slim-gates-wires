@@ -18,21 +18,29 @@ public final class FaceItem extends Item {
 
     public FaceItem(String name, int type) {
         this.type = type;
-        setHasSubtypes(type == FacePart.INSULATED);
+        setHasSubtypes(type == FacePart.INSULATED || type == FacePart.GATE);
         setRegistryName(RedLogicSlim.ID, name);
         setTranslationKey(RedLogicSlim.ID + "." + name);
-        setCreativeTab(CreativeTabs.REDSTONE);
+        if (type != FacePart.PLACEHOLDER) setCreativeTab(CreativeTabs.REDSTONE);
     }
 
     @Override
     public String getTranslationKey(ItemStack stack) {
+        if (type == FacePart.GATE && GateLogic.valid(stack.getMetadata())) {
+            return getTranslationKey() + "." + GateLogic.values()[stack.getMetadata()].name().toLowerCase(java.util.Locale.ROOT);
+        }
         if (type != FacePart.INSULATED || !FacePart.validColor(stack.getMetadata())) return getTranslationKey();
         return getTranslationKey() + "." + FacePart.COLORS.get(stack.getMetadata());
     }
 
     @Override
     public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> items) {
-        if (type != FacePart.INSULATED) {
+        if (type == FacePart.PLACEHOLDER) return;
+        if (type == FacePart.GATE) {
+            if (isInCreativeTab(tab)) {
+                for (GateLogic gate : GateLogic.values()) items.add(new ItemStack(this, 1, gate.ordinal()));
+            }
+        } else if (type != FacePart.INSULATED) {
             super.getSubItems(tab, items);
         } else if (isInCreativeTab(tab)) {
             for (int i = 0; i < FacePart.COLORS.size(); i++) items.add(new ItemStack(this, 1, i));
@@ -43,6 +51,7 @@ public final class FaceItem extends Item {
     public EnumActionResult onItemUse(EntityPlayer player, World world, BlockPos clicked, EnumHand hand,
                                       EnumFacing normal, float x, float y, float z) {
         ItemStack stack = player.getHeldItem(hand);
+        if (type == FacePart.GATE && !GateLogic.valid(stack.getMetadata())) return EnumActionResult.FAIL;
         if (stack.isEmpty() || type == FacePart.INSULATED && !FacePart.validColor(stack.getMetadata())) return EnumActionResult.FAIL;
         float depth = switch (normal.getAxis()) {
             case X -> x;
@@ -62,7 +71,11 @@ public final class FaceItem extends Item {
                 return EnumActionResult.FAIL;
             }
             FaceTile tile = FaceTile.at(world, pos);
-            FacePart part = type == FacePart.INSULATED ? FacePart.insulated(stack.getMetadata()) : FacePart.create(type);
+            FacePart part = switch (type) {
+                case FacePart.GATE -> FacePart.gate(stack.getMetadata(), placementRotation(player, normal.getOpposite()));
+                case FacePart.INSULATED -> FacePart.insulated(stack.getMetadata());
+                default -> FacePart.create(type);
+            };
             if (tile == null || !tile.insert(normal.getOpposite(), part)) {
                 if (fresh && tile != null && tile.mask() == 0) world.setBlockToAir(pos);
                 return EnumActionResult.FAIL;
@@ -71,6 +84,21 @@ public final class FaceItem extends Item {
             world.playSound(null, pos, SoundType.GLASS.getPlaceSound(), SoundCategory.BLOCKS, 1, 0.8F);
         }
         return EnumActionResult.SUCCESS;
+    }
+
+    private static int placementRotation(EntityPlayer player, EnumFacing face) {
+        var look = player.getLook(1);
+        double best = 0;
+        int rotation = 0;
+        for (int r = 0; r < 4; r++) {
+            EnumFacing d = EnumFacing.byIndex(FaceRules.tangent(face.getIndex(), r));
+            double score = look.x * d.getXOffset() + look.y * d.getYOffset() + look.z * d.getZOffset();
+            if (score > best) {
+                best = score;
+                rotation = r;
+            }
+        }
+        return (rotation + 2) & 3;
     }
 
     private boolean canInsert(World world, BlockPos pos, EnumFacing normal, EntityPlayer player, ItemStack stack) {

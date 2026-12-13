@@ -17,6 +17,19 @@ import java.util.*;
 
 @Mod.EventBusSubscriber(modid = RedLogicSlim.ID)
 public final class WireTicks {
+    private static final Map<World, PartScheduler> deadlines = new IdentityHashMap<>();
+
+    static void schedule(World world, BlockPos pos, EnumFacing face, FacePart part) {
+        PartScheduler queue = deadlines.get(world);
+        if (queue == null) {
+            if (part == null || part.deadline() < 0) return;
+            queue = new PartScheduler();
+            deadlines.put(world, queue);
+        }
+        queue.schedule(pos, face, part);
+        if (queue.isEmpty()) deadlines.remove(world);
+    }
+
     private static final Map<World, WireTicks> pending = new IdentityHashMap<>();
     // Dust can stay at 15 from our own output when its independent source disappears.
     // Observe only the dust actually sampled by a loaded wire, even when POWER stays equal.
@@ -56,6 +69,13 @@ public final class WireTicks {
     }
 
     private final Map<BlockPos, FaceSnapshot> before = new LinkedHashMap<>();
+    private final Map<BlockPos, Integer> notifySides = new LinkedHashMap<>();
+
+    static void orientationChanged(World world, BlockPos pos, EnumFacing face) {
+        int mask = 63 ^ (3 << (face.getIndex() & ~1));
+        pending.computeIfAbsent(world, w -> new WireTicks()).notifySides.merge(pos, mask, (a, b) -> a | b);
+    }
+
     private final Set<BlockPos> forced = new HashSet<>();
 
     static void enqueue(World world, BlockPos pos, FaceSnapshot snapshot, boolean force) {
@@ -69,11 +89,19 @@ public final class WireTicks {
         if (event.getWorld().isRemote) return;
         pending.remove(event.getWorld());
         watches.remove(event.getWorld());
+        deadlines.remove(event.getWorld());
     }
 
     @SubscribeEvent
     public static void tick(TickEvent.WorldTickEvent event) {
         if (event.world.isRemote || event.phase != TickEvent.Phase.END) return;
+        PartScheduler queue = deadlines.get(event.world);
+        if (queue != null) {
+            WireWorld view = new WireWorld(event.world);
+            queue.runDue(event.world.getTotalWorldTime(), n -> view.part(n.pos(), n.face()),
+                    (n, part) -> view.tile(n.pos()).expire(n.face(), part));
+            if (queue.isEmpty()) deadlines.remove(event.world, queue);
+        }
         // Detach first. Callbacks during delivery belong to the next tick.
         WireTicks batch = pending.remove(event.world);
         if (batch != null) batch.flush(event.world);
@@ -113,12 +141,14 @@ public final class WireTicks {
         Map<BlockPos, BlockPos> targets = new LinkedHashMap<>();
         before.forEach((pos, old) -> {
             FaceTile tile = view.tile(pos);
+            if (tile != null && tile.hasGate()) view.gateListeners.add(pos);
             FaceSnapshot now = tile == null ? FaceSnapshot.EMPTY : tile.snapshot();
             FaceSnapshot replaced = replacements.get(pos);
             for (EnumFacing direction : EnumFacing.values()) {
                 int level = now.power(direction);
                 int diff = old.power(direction) ^ level;
                 if (replaced != null) diff |= replaced.power(direction) ^ level;
+                if ((notifySides.getOrDefault(pos, 0) & 1 << direction.getIndex()) != 0) diff |= 0xFF;
                 if (diff == 0) continue;
                 BlockPos p = pos.offset(direction);
                 targets.putIfAbsent(p, pos);
@@ -133,12 +163,21 @@ public final class WireTicks {
         int sent = 0;
         for (var entry : targets.entrySet()) {
             BlockPos dest = entry.getKey();
-            if (!view.available(dest) || view.air(dest) || view.container(dest)) continue;
+            if (!view.available(dest) || view.air(dest)) continue;
+            if (view.container(dest)) {
+                FaceTile tile = view.tile(dest);
+                if (tile != null && tile.hasGate()) view.gateListeners.add(dest);
+                continue;
+            }
             BlockPos from = entry.getValue();
             long callStart = System.nanoTime();
             world.neighborChanged(dest, RedLogicSlim.CONTAINER, from);
             notifyNs += System.nanoTime() - callStart;
             sent++;
+        }
+        for (BlockPos pos : view.gateListeners) {
+            FaceTile tile = view.tile(pos);
+            if (tile != null) tile.sampleGates(view);
         }
         long elapsed = System.nanoTime() - start;
         LogManager.getLogger(RedLogicSlim.ID).debug("dim={} tick={} signals={} external={} elapsedNs={} solveNs={} notifyNs={}",

@@ -25,6 +25,7 @@ public record FaceSnapshot(List<Slot> slots) {
     int power(EnumFacing direction) {
         int weak = 0, strong = 0;
         for (Slot slot : slots) {
+            if (slot.part.gateOutput(slot.face.getIndex(), direction.getIndex()) > 0) return 0xFF;
             if (!slot.part.wire()) continue;
             int level = WireSignal.level(slot.signal);
             boolean alloy = slot.part.type() == FacePart.RED_ALLOY;

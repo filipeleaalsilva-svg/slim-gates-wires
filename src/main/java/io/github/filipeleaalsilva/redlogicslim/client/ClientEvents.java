@@ -13,6 +13,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
 import net.minecraft.item.Item;
+import io.github.filipeleaalsilva.redlogicslim.GateLogic;
+import net.minecraft.util.EnumFacing;
 import net.minecraftforge.client.event.ColorHandlerEvent;
 import net.minecraftforge.client.event.ModelBakeEvent;
 import net.minecraftforge.client.event.ModelRegistryEvent;
@@ -35,11 +37,22 @@ public final class ClientEvents {
         registerModel(RedLogicSlim.RED_IRON_COMPOUND);
         registerModel(RedLogicSlim.RED_INGOT);
         registerModel(RedLogicSlim.PLATE);
+        registerModel(RedLogicSlim.CONDUCTIVE_PLATE);
+        registerModel(RedLogicSlim.ANODE);
+        registerModel(RedLogicSlim.CATHODE);
+        registerModel(RedLogicSlim.SCREWDRIVER);
+        ModelBakery.registerItemVariants(RedLogicSlim.GATE);
+        ModelLoader.setCustomMeshDefinition(RedLogicSlim.GATE, stack ->
+                gateItem(GateLogic.valid(stack.getMetadata()) ? stack.getMetadata() : 0));
         registerModel(RedLogicSlim.PLACEHOLDER);
         registerModel(RedLogicSlim.RED_ALLOY_WIRE);
         ModelBakery.registerItemVariants(RedLogicSlim.INSULATED_WIRE);
         ModelLoader.setCustomMeshDefinition(RedLogicSlim.INSULATED_WIRE, stack ->
                 insulatedItem(FacePart.validColor(stack.getMetadata()) ? stack.getMetadata() : 0));
+    }
+
+    private static ModelResourceLocation gateItem(int meta) {
+        return new ModelResourceLocation(RedLogicSlim.ID + ":gate/" + meta, "inventory");
     }
 
     private static ModelResourceLocation insulatedItem(int color) {
@@ -53,6 +66,9 @@ public final class ClientEvents {
 
     @SubscribeEvent
     public static void stitch(TextureStitchEvent.Pre event) {
+        for (String name : new String[]{"base", "surface/bordermatte", "surface/wirematte-off", "surface/wirematte-on"}) {
+            event.getMap().registerSprite(new ResourceLocation(RedLogicSlim.ID, GateModel.ROOT + name));
+        }
         for (int i = 0; i < 32; i++) event.getMap().registerSprite(sprite(i));
     }
 
@@ -72,10 +88,21 @@ public final class ClientEvents {
         TextureAtlasSprite[] insulated = new TextureAtlasSprite[32];
         for (int i = 0; i < insulated.length; i++) insulated[i] = atlas.getAtlasSprite(sprite(i).toString());
         var parent = models.getObject(item);
-        models.putObject(block, new FaceModel(wire, plate, insulated, null, false));
-        models.putObject(item, new FaceModel(wire, plate, insulated, parent, false));
+        var gates = new GateModel();
+        var base = atlas.getAtlasSprite(RedLogicSlim.ID + ":" + GateModel.ROOT + "base");
+        for (GateLogic gate : GateLogic.values()) {
+            int state = switch (gate) {
+                case OR, AND -> 0;
+                case NOR, NAND -> 0x10;
+                case NOT -> 0xB0;
+            };
+            var icon = gates.mesh(gate, EnumFacing.DOWN, 0, 0, state);
+            models.putObject(gateItem(gate.ordinal()), new FaceModel(base, parent, icon));
+        }
+        models.putObject(block, new FaceModel(wire, plate, insulated, null, false, gates));
+        models.putObject(item, new FaceModel(wire, plate, insulated, parent, false, null));
         for (int i = 0; i < 16; i++) {
-            models.putObject(insulatedItem(i), new FaceModel(insulated[2 * i], plate, insulated, parent, true));
+            models.putObject(insulatedItem(i), new FaceModel(insulated[2 * i], plate, insulated, parent, true, null));
         }
     }
 

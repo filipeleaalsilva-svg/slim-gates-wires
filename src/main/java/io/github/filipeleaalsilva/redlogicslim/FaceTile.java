@@ -66,11 +66,24 @@ public final class FaceTile extends TileEntity {
 
     @Override
     public void onLoad() {
+        if (world.isRemote) return;
+        for (EnumFacing face : EnumFacing.values()) {
+            FacePart part = get(face);
+            if (part != null && part.gate() != null) WireTicks.schedule(world, pos, face, part);
+        }
         WireWorld.refresh(world, pos);
+    }
+
+    void cancelGates() {
+        if (world == null || world.isRemote) return;
+        for (EnumFacing face : EnumFacing.values()) {
+            if (get(face) != null && get(face).gate() != null) WireTicks.schedule(world, pos, face, null);
+        }
     }
 
     @Override
     public void onChunkUnload() {
+        cancelGates();
         if (!world.isRemote) WireTicks.forget(world, pos);
         WireWorld.refresh(world, pos);
     }
@@ -92,7 +105,7 @@ public final class FaceTile extends TileEntity {
         if (get(face) != null) return false;
         for (EnumFacing other : EnumFacing.values()) {
             FacePart part = get(other);
-            if (part != null && FaceBounds.occlusion(other, part.type()).intersects(FaceBounds.occlusion(face, type))) {
+            if (part != null && FaceBounds.overlap(other, part.type(), face, type)) {
                 return false;
             }
         }
@@ -105,6 +118,14 @@ public final class FaceTile extends TileEntity {
         occupied |= FaceRules.bit(face.getIndex());
         markDirty();
         WireWorld.refresh(world, pos);
+        if (part.gate() != null) {
+            WireWorld view = new WireWorld(world);
+            int sample = view.sample(new Connections.Node(pos, face), part, connMap(face));
+            FacePart initial = part.withState(part.gate().setup(part.shape(), sample));
+            slots[face.getIndex()] = initial;
+            expire(face, initial);
+            sampleGate(view, face);
+        }
         return true;
     }
 
@@ -112,6 +133,10 @@ public final class FaceTile extends TileEntity {
         FacePart part = get(face);
         if (world.isRemote || part == null) return;
         WireTicks.enqueue(world, pos, snapshot, true);
+        if (part.gate() != null) {
+            WireTicks.schedule(world, pos, face, null);
+            WireTicks.orientationChanged(world, pos, face);
+        }
         slots[face.getIndex()] = null;
         setSignal(face, 0);
         occupied &= ~FaceRules.bit(face.getIndex());
@@ -123,6 +148,51 @@ public final class FaceTile extends TileEntity {
             markDirty();
             WireWorld.refresh(world, pos);
         }
+    }
+
+    boolean hasGate() {
+        for (FacePart part : slots) if (part != null && part.gate() != null) return true;
+        return false;
+    }
+
+    void configure(EnumFacing face, boolean sneaking) {
+        FacePart part = get(face).configure(sneaking);
+        WireTicks.enqueue(world, pos, snapshot, true);
+        WireTicks.orientationChanged(world, pos, face);
+        replaceGate(face, part);
+        WireWorld.refresh(world, pos);
+    }
+
+    private void replaceGate(EnumFacing face, FacePart next) {
+        slots[face.getIndex()] = next;
+        WireTicks.schedule(world, pos, face, next);
+        markDirty();
+        sync();
+    }
+
+    void expire(EnumFacing face, FacePart part) {
+        // Release the deadline before the scheduled calculation. Never publish the intermediate state.
+        slots[face.getIndex()] = part.withState(new GateLogic.State(part.state(), -1));
+        FacePart next = part.withState(part.gate().expire(part.shape(), part.state()));
+        WireTicks.enqueue(world, pos, snapshot, false);
+        replaceGate(face, next);
+        if ((part.state() >>> 4) != (next.state() >>> 4) || part.deadline() == 0) {
+            WireWorld.refresh(world, pos);
+        }
+    }
+
+    void sampleGates(WireWorld view) {
+        for (EnumFacing face : EnumFacing.values()) {
+            if (get(face) != null && get(face).gate() != null) sampleGate(view, face);
+        }
+    }
+
+    private void sampleGate(WireWorld view, EnumFacing face) {
+        FacePart part = get(face);
+        int sample = view.sample(new Connections.Node(pos, face), part, connMap(face));
+        var state = new GateLogic.State(part.state(), part.deadline());
+        var next = part.gate().change(part.shape(), state, sample, world.getTotalWorldTime());
+        if (!state.equals(next)) replaceGate(face, part.withState(next));
     }
 
     private void sync() {

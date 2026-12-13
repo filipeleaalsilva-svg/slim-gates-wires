@@ -9,6 +9,8 @@ import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.renderer.block.model.*;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.util.EnumFacing;
+import net.minecraft.util.BlockRenderLayer;
+import net.minecraftforge.client.MinecraftForgeClient;
 import net.minecraftforge.common.property.IExtendedBlockState;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
@@ -18,25 +20,59 @@ import org.lwjgl.util.vector.Vector3f;
 import javax.vecmath.Matrix4f;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.EnumMap;
+import net.minecraft.client.renderer.block.model.ItemCameraTransforms.TransformType;
 import java.util.concurrent.ConcurrentHashMap;
 
 @SideOnly(Side.CLIENT)
 final class FaceModel implements IBakedModel {
     private final TextureAtlasSprite wire;
     private final TextureAtlasSprite plate;
+    private final GateModel gates;
     private final TextureAtlasSprite[] insulated;
     private final ConcurrentHashMap<Integer, List<BakedQuad>> variants = new ConcurrentHashMap<>();
     private final IBakedModel inventoryParent;
+    private final EnumMap<TransformType, Pair<IBakedModel, Matrix4f>> gateViews;
     private final List<BakedQuad> inventory;
     private final ConcurrentHashMap<Integer, List<BakedQuad>> meshes = new ConcurrentHashMap<>();
 
     FaceModel(TextureAtlasSprite wire, TextureAtlasSprite plate, TextureAtlasSprite[] insulated,
-              IBakedModel inventoryParent, boolean thick) {
+              IBakedModel inventoryParent, boolean thick, GateModel gates) {
         this.insulated = insulated;
         this.wire = wire;
         this.plate = plate;
+        this.gates = gates;
+        gateViews = null;
         this.inventoryParent = inventoryParent;
         inventory = inventoryParent == null ? null : bakeWire(EnumFacing.DOWN, 0xAA, true, thick);
+    }
+
+    FaceModel(TextureAtlasSprite base, IBakedModel parent, List<BakedQuad> icon) {
+        wire = base;
+        inventoryParent = parent;
+        inventory = icon;
+        gateViews = new EnumMap<>(TransformType.class);
+        // The plate sits near the bottom of the block. Reframe the item once at bake time.
+        for (TransformType type : TransformType.values()) {
+            Matrix4f original = parent.handlePerspective(type).getRight();
+            if (original == null) continue;
+            Matrix4f view = new Matrix4f(original);
+            switch (type) {
+                case FIRST_PERSON_LEFT_HAND, FIRST_PERSON_RIGHT_HAND -> {
+                    Matrix4f tilt = new Matrix4f();
+                    tilt.rotX(.35f);
+                    view.mul(tilt, original);
+                    view.m13 += .24f;
+                }
+                case THIRD_PERSON_LEFT_HAND, THIRD_PERSON_RIGHT_HAND -> view.m13 += .1f;
+                case GUI -> view.m13 += .15f;
+                default -> { }
+            }
+            gateViews.put(type, Pair.of(this, view));
+        }
+        gates = null;
+        plate = null;
+        insulated = null;
     }
 
     @Override
@@ -54,7 +90,14 @@ final class FaceModel implements IBakedModel {
 
     private List<BakedQuad> mesh(FaceSnapshot snapshot, FaceSnapshot.Slot slot) {
         EnumFacing face = slot.face();
-        if (slot.part().type() == FacePart.PLACEHOLDER) {
+        var layer = MinecraftForgeClient.getRenderLayer();
+        var part = slot.part();
+        if (part.gate() != null) {
+            if (layer != null && layer != BlockRenderLayer.CUTOUT) return List.of();
+            return gates.mesh(part.gate(), face, part.rotation(), part.shape(), part.state());
+        }
+        if (layer != null && layer != BlockRenderLayer.SOLID) return List.of();
+        if (!slot.part().wire()) {
             return meshes.computeIfAbsent(-1 - face.getIndex(), key -> bakePlate(face));
         }
         int shape = WireAppearance.shape(slot.connections());
@@ -158,7 +201,7 @@ final class FaceModel implements IBakedModel {
             to = new Vector3f(max, max, max);
         }
 
-        void range(EnumFacing direction, int near, int far) {
+        void range(EnumFacing direction, float near, float far) {
             boolean positive = direction.getAxisDirection() == EnumFacing.AxisDirection.POSITIVE;
             float min = positive ? 8 + near : 8 - far;
             float max = positive ? 8 + far : 8 - near;
@@ -179,6 +222,7 @@ final class FaceModel implements IBakedModel {
 
     @Override
     public Pair<? extends IBakedModel, Matrix4f> handlePerspective(ItemCameraTransforms.TransformType type) {
+        if (gateViews != null && gateViews.containsKey(type)) return gateViews.get(type);
         if (inventoryParent == null) return IBakedModel.super.handlePerspective(type);
         return Pair.of(this, inventoryParent.handlePerspective(type).getRight());
     }

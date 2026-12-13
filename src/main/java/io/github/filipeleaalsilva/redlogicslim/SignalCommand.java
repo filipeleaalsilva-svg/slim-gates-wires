@@ -31,6 +31,13 @@ final class SignalCommand extends CommandBase {
                 && player.world.getTileEntity(hit.getBlockPos()) instanceof FaceTile tile) {
             EnumFacing face = EnumFacing.byIndex(hit.subHit);
             FacePart part = tile.get(face);
+            if (part != null && part.gate() != null) {
+                sender.sendMessage(new TextComponentString("gate=" + part.gate() + " id=" + part.gate().ordinal()
+                        + " face=" + face.getName() + " shape=" + part.shape() + " rotation=" + part.rotation()
+                        + " in=" + (part.state() & 15) + " out=" + (part.state() >>> 4)
+                        + " deadline=" + part.deadline()));
+                return;
+            }
             if (part != null && part.wire()) {
                 int signal = tile.signal(face);
                 String type = part.type() == FacePart.INSULATED
@@ -41,6 +48,6 @@ final class SignalCommand extends CommandBase {
                 return;
             }
         }
-        throw new CommandException("Mire em um fio Red Alloy ou isolado.");
+        throw new CommandException("Mire em um fio ou portão.");
     }
 }
