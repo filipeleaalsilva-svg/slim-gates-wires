@@ -1,4 +1,15 @@
-# GATE 5A · Testes de jogo
+# GATE 5B · Telas e rede
+
+Use o mesmo `redlogicslim-0.5.0-alpha.2.jar` no cliente e no dedicado. O roteiro 5A abaixo permanece como referência histórica. Ao repeti-lo nesta versão, substitua o teste de clique vazio pelos passos seguintes.
+
+1. Coloque Timer, Sequencer e Counter em apoios sólidos. Com a mão vazia, abra cada tela. Confira também uma parede e o teto. A chave deve continuar girando a peça e, agachado, configurando as laterais quando aplicável. Randomizer continua sem tela.
+2. No Timer inicial confira 2,00 s (40 ticks). Clique +1s, espere 60 ticks no visor, feche com Esc e reabra. No Sequencer use +10s, −1s e +50ms para chegar a 221 ticks. Teste o limite inferior com −10s repetidamente e confira 4 ticks. Se o pedido coincidir com a espera interna do Timer, use −50ms para sair da peculiaridade descrita no [contrato](phase5b-limits.md).
+3. No Counter inicial clique +10 na primeira linha, +5 na segunda e +1 na terceira. Confira 20, 6 e 2. Dê um pulso de incremento e observe o valor 6 enquanto a janela está aberta. Ele é apenas leitura. Feche, reabra e verifique novamente. Confira as três telas em inglês e português.
+4. Em um dedicado, use dois jogadores fora da proteção do spawn. Abra o mesmo portão com ambos. Ao clicar em um cliente, o outro deve ver o ajuste sem reabrir. Faça cliques simultâneos e confira a soma. Remova e recoloque a peça enquanto o outro observa. A tela antiga deve fechar. Repita afastando o jogador mais de seis blocos. Confirme que um espectador não altera os dados.
+5. Salve e reinicie o dedicado. Confira os intervalos, máximo, passos e valor. Compare com `/redlogicslim signal` como operador. O Timer deve retomar o restante e o Sequencer deve acompanhar a hora atual.
+6. Em mundo de teste, execute `/gamerule doDaylightCycle false` e `/time set 6050`. Sobre um piso sólido, use `/setblock ~ ~ ~ redlogicslim:container 0 replace {Faces:{down:{Type:3,Gate:18}}}`. Confira `out=8` antes e depois de vários vencimentos. Repita em posições livres com 17 (ciclo iniciado) e 19 (valor zero, saída 4). Restaure o ciclo do dia e confira a fase após o próximo prazo. Se usar WorldEdit, repita com uma estrutura contendo as três peças e confira que não há pulsos duplicados.
+
+## GATE 5A · Testes de jogo
 
 Use um mundo descartável, com `redlogicslim-0.5.0-alpha.1.jar` no dedicado e no cliente. Faça uma cópia antes de testar em um mundo antigo. Use a aba Redstone ou `/give @p redlogicslim:gate 1 11`, trocando a meta por 17, 18 ou 19. As quatro placas são provisórias, sem GUI nem ponteiro. Coloque pelo item para inicializar as saídas e os prazos.
 
