@@ -113,7 +113,8 @@ final class GateGeometry {
         return switch (gate) {
             case RANDOMIZER -> new Layout("rand",7);
             case TIMER -> new Layout("time",3);
-            case SEQUENCER, COMPARATOR -> new Layout("",0);
+            case COMPARATOR -> new Layout("comparator",4);
+            case SEQUENCER -> new Layout("",0);
             case COUNTER -> new Layout("count",2);
             case PULSE -> new Layout("pulse", 3);
             case REPEATER -> new Layout("repeater", 2);
@@ -127,7 +128,8 @@ final class GateGeometry {
         var center = new Torch(8, 9, 6);
         return switch (gate) {
             default -> throw new IllegalArgumentException(gate.name());
-            case RANDOMIZER, COMPARATOR -> List.of();
+            case COMPARATOR -> List.of(new Torch(8,2,6));
+            case RANDOMIZER -> List.of();
             case TIMER -> List.of(new Torch(8,3,6),new Torch(8,8,12));
             case SEQUENCER -> List.of(new Torch(8,8,12),new Torch(8,3,6),new Torch(13,8,6),
                     new Torch(8,13,6),new Torch(3,8,6));
@@ -156,13 +158,24 @@ final class GateGeometry {
         }
     }
 
+    static Frame oriented(Frame frame, GateLogic gate, int shape) {
+        boolean mirror = gate == GateLogic.RS_LATCH || gate == GateLogic.COUNTER || gate == GateLogic.COMPARATOR;
+        return mirror && (shape & 1) != 0 ? frame.reflected() : frame;
+    }
+
     static Lights lights(GateLogic gate, int shape, int state) {
         int inputs = state & 14;
         boolean output = (state & 17) != 0;
         int disabled = shape << 1;
         return switch (gate) {
             default -> throw new IllegalArgumentException(gate.name());
-            case COMPARATOR -> new Lights(0,0,0);
+            case COMPARATOR -> {
+                int torch = state >> 4 & 1;
+                int tracks = shape == 0 ? inputs : GateLogic.flip(inputs);
+                // Bits 1 and 2 select the minus and plus chips independently of the torch.
+                int chip = (state & 1) == 0 ? 0 : shape == 1 ? 2 : 4;
+                yield new Lights(tracks | (1 - torch),0,torch | chip);
+            }
             case RANDOMIZER -> {
                 int ports = 11 ^ gate.outputs(shape);
                 int tracks = ((state | state >> 4) & 11) | ((state & 4) != 0 ? 0x74 : 0);

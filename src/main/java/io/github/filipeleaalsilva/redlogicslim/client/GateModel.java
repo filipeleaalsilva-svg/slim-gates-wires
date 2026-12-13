@@ -30,7 +30,8 @@ final class GateModel {
     private final TextureAtlasSprite lever, chipOff, chipOn;
     final TextureAtlasSprite pointerSprite;
     final List<Vertex[]> pointer;
-    private final List<List<Vertex[]>> chips;
+    private final List<List<Vertex[]>> chips, comparatorChips;
+    private final TextureAtlasSprite[] minus, plus;
     private final List<Vertex[]> leverOn, leverOff;
     private final List<Vertex[]> plate;
 
@@ -55,11 +56,14 @@ final class GateModel {
         unlit = atlas.getAtlasSprite("minecraft:blocks/redstone_torch_off");
         lit = atlas.getAtlasSprite("minecraft:blocks/redstone_torch_on");
         lever = atlas.getAtlasSprite(root + "lever");
+        minus = new TextureAtlasSprite[]{atlas.getAtlasSprite(root+"minuschipoff"),atlas.getAtlasSprite(root+"minuschipon")};
+        plus = new TextureAtlasSprite[]{atlas.getAtlasSprite(root+"pluschipoff"),atlas.getAtlasSprite(root+"pluschipon")};
         chipOff = atlas.getAtlasSprite(root + "yellowchipoff");
         chipOn = atlas.getAtlasSprite(root + "yellowchipon");
         pointerSprite = atlas.getAtlasSprite(root + "pointer");
         try {
             pointer = readObj("pointer",0,0,0);
+            comparatorChips = List.of(readObj("chip",5,0,8),readObj("chip",11,0,8));
             chips = List.of(readObj("chip",8,0,5.5f),readObj("chip",11.5f,0,11.5f),
                     readObj("chip",4.5f,0,11.5f));
             plate = readObj("base", 8, 0, 8);
@@ -90,7 +94,7 @@ final class GateModel {
     }
 
     List<BakedQuad> mesh(GateLogic gate, EnumFacing face, int rotation, int shape, int state) {
-        int variant = gate == GateLogic.REPEATER || gate == GateLogic.RS_LATCH || gate == GateLogic.COUNTER ? shape : 0;
+        int variant = gate == GateLogic.REPEATER || gate == GateLogic.RS_LATCH || gate == GateLogic.COUNTER || gate == GateLogic.COMPARATOR ? shape : 0;
         return cache.computeIfAbsent(new Key(gate, face, rotation, variant, lights(gate, shape, state)), this::assemble);
     }
 
@@ -131,7 +135,7 @@ final class GateModel {
 
     private List<BakedQuad> assemble(Key key) {
         Frame regular = Frame.of(key.face, key.rotation);
-        Frame frame = (key.gate == GateLogic.RS_LATCH || key.gate == GateLogic.COUNTER) && (key.variant & 1) != 0 ? regular.reflected() : regular;
+        Frame frame = oriented(regular,key.gate,key.variant);
         Lights lights = key.lights;
         var result = new ArrayList<BakedQuad>();
         result.addAll(plateMesh(frame));
@@ -146,6 +150,15 @@ final class GateModel {
                 var sprite = (lights.torches() & 1 << i) == 0 ? chipOff : chipOn;
                 result.addAll(components.computeIfAbsent(new Component(frame,chip,sprite),
                         c -> chip.stream().map(q -> bake(frame,sprite,q,0)).toList()));
+            }
+        }
+        if (key.gate == GateLogic.COMPARATOR) {
+            // The signs keep their original positions even on a mirrored board.
+            for (int i=0; i<2; i++) {
+                var chip = comparatorChips.get(i);
+                var sprite = (i == 0 ? minus : plus)[lights.torches() >> (i+1) & 1];
+                result.addAll(components.computeIfAbsent(new Component(regular,chip,sprite),
+                        c -> chip.stream().map(q -> bake(regular,sprite,q,0)).toList()));
             }
         }
         var tracks = masks.get(layout(key.gate, key.variant));
