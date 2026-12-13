@@ -55,13 +55,57 @@ final class WireWorld implements Connections.View, WireSignal.Graph<Node> {
         return tile(node.pos()).signal(node.face());
     }
 
+    private final Map<Node, List<Node>> links = new HashMap<>();
+    private final Set<Node> driven = new HashSet<>();
+    final Set<BlockPos> gateListeners = new LinkedHashSet<>();
+
     @Override public List<Node> neighbors(Node node) {
-        return Connections.wires(this, node, tile(node.pos()).connMap(node.face()));
+        return links.computeIfAbsent(node, n -> Connections.wires(this, n, tile(n.pos()).connMap(n.face()),
+                (target, back) -> {
+                    gateListeners.add(target.pos());
+                    FacePart part = part(target.pos(), target.face());
+                    if (part.gateOutput(target.face().getIndex(), back.getIndex()) > 0) driven.add(n);
+                }));
+    }
+
+    int sample(Node node, FacePart part, int map) {
+        int mask = part.gate().inputs(part.shape()) | part.gate().feedback(part.shape());
+        int sample = 0;
+        for (int i = 0; i < 4; i++) {
+            if ((mask & (1 << i)) == 0) continue;
+            int r = FaceRules.absolute(i, part.rotation());
+            EnumFacing d = EnumFacing.byIndex(FaceRules.tangent(node.face().getIndex(), r));
+            int kind = Integer.lowestOneBit((map >>> r) & 0x111);
+            if (kind != 0) {
+                Node target = Connections.target(node, d, kind);
+                FaceTile t = tile(target.pos());
+                if (t != null && t.signal(target.face()) > 0) sample |= 1 << i;
+            } else if (gateInput(node.pos().offset(d), d)) {
+                sample |= 1 << i;
+            }
+        }
+        return sample;
+    }
+
+    private boolean gateInput(BlockPos pos, EnumFacing side) {
+        if (!available(pos)) return false;
+        IBlockState state = world.getBlockState(pos);
+        if (state.getWeakPower(world, pos, side) > 0 || state.getStrongPower(world, pos, side) > 0) return true;
+        if (!state.isNormalCube()) return false;
+        for (EnumFacing d : EnumFacing.values()) {
+            BlockPos q = pos.offset(d);
+            if (!available(q)) continue;
+            IBlockState neighbor = world.getBlockState(q);
+            if (neighbor.getStrongPower(world, q, d) > 0 || neighbor.getWeakPower(world, q, d) > 0) return true;
+        }
+        return false;
     }
 
     private final Map<BlockPos, int[]> sources = new HashMap<>();
 
     @Override public int source(Node node) {
+        neighbors(node);
+        if (driven.contains(node)) return 255;
         BlockPos pos = node.pos();
         int[] levels = sources.computeIfAbsent(pos, p -> {
             WireTicks.forget(world, p);

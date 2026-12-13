@@ -31,7 +31,7 @@ public final class RedLogicSlim {
     public static final Item ANODE = material("anode");
     public static final Item CATHODE = material("cathode");
     public static final Item SCREWDRIVER = new Screwdriver();
-    public static final Item GATE = material("gate").setHasSubtypes(true);
+    public static final Item GATE = new FaceItem("gate", FacePart.GATE);
 
     private static Item material(String name) {
         return new Item().setRegistryName(ID, name).setTranslationKey(ID + "." + name)

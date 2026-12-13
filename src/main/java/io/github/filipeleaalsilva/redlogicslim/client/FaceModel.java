@@ -24,6 +24,7 @@ import java.util.concurrent.ConcurrentHashMap;
 final class FaceModel implements IBakedModel {
     private final TextureAtlasSprite wire;
     private final TextureAtlasSprite plate;
+    private final TextureAtlasSprite gatePlate;
     private final TextureAtlasSprite[] insulated;
     private final ConcurrentHashMap<Integer, List<BakedQuad>> variants = new ConcurrentHashMap<>();
     private final IBakedModel inventoryParent;
@@ -35,6 +36,8 @@ final class FaceModel implements IBakedModel {
         this.insulated = insulated;
         this.wire = wire;
         this.plate = plate;
+        gatePlate = net.minecraft.client.Minecraft.getMinecraft().getTextureMapBlocks()
+                .getAtlasSprite("minecraft:blocks/iron_block");
         this.inventoryParent = inventoryParent;
         inventory = inventoryParent == null ? null : bakeWire(EnumFacing.DOWN, 0xAA, true, thick);
     }
@@ -54,7 +57,12 @@ final class FaceModel implements IBakedModel {
 
     private List<BakedQuad> mesh(FaceSnapshot snapshot, FaceSnapshot.Slot slot) {
         EnumFacing face = slot.face();
-        if (slot.part().type() == FacePart.PLACEHOLDER) {
+        if (slot.part().gate() != null) {
+            int front = FaceRules.tangent(face.getIndex(), FaceRules.absolute(0, slot.part().rotation()));
+            return meshes.computeIfAbsent(-10 - 6 * face.getIndex() - front,
+                    key -> provisionalGate(face, EnumFacing.byIndex(front)));
+        }
+        if (!slot.part().wire()) {
             return meshes.computeIfAbsent(-1 - face.getIndex(), key -> bakePlate(face));
         }
         int shape = WireAppearance.shape(slot.connections());
@@ -82,6 +90,20 @@ final class FaceModel implements IBakedModel {
             for (var quad : base) result.add(new BakedQuadRetextured(quad, insulated[index]));
             return List.copyOf(result);
         });
+    }
+
+    private List<BakedQuad> provisionalGate(EnumFacing face, EnumFacing front) {
+        List<BakedQuad> quads = new ArrayList<>(7);
+        Box slab = new Box(1, 15);
+        slab.range(face, 6, 8);
+        for (EnumFacing normal : EnumFacing.values()) {
+            slab.add(quads, normal, gatePlate, -1, 0, 0, 16, 16, 0);
+        }
+        Box mark = new Box(6, 10);
+        mark.range(face, 5.98F, 6);
+        mark.range(front, 3, 7);
+        mark.add(quads, face.getOpposite(), plate, -1, 0, 0, 16, 16, 0);
+        return List.copyOf(quads);
     }
 
     private List<BakedQuad> bakePlate(EnumFacing face) {
@@ -158,7 +180,7 @@ final class FaceModel implements IBakedModel {
             to = new Vector3f(max, max, max);
         }
 
-        void range(EnumFacing direction, int near, int far) {
+        void range(EnumFacing direction, float near, float far) {
             boolean positive = direction.getAxisDirection() == EnumFacing.AxisDirection.POSITIVE;
             float min = positive ? 8 + near : 8 - far;
             float max = positive ? 8 + far : 8 - near;

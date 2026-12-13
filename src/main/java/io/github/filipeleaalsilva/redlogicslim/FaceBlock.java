@@ -61,6 +61,17 @@ public final class FaceBlock extends Block {
 
     @Override public boolean canProvidePower(IBlockState state) { return true; }
 
+    @Override
+    public boolean canConnectRedstone(IBlockState state, IBlockAccess world, BlockPos pos, EnumFacing side) {
+        if (side == null) return false;
+        FaceTile tile = FaceTile.at(world, pos);
+        if (tile == null) return false;
+        for (var slot : tile.snapshot().slots()) {
+            if (slot.part().acceptsPort(slot.face().getIndex(), side.getOpposite().getIndex())) return true;
+        }
+        return false;
+    }
+
     private int output(IBlockAccess world, BlockPos pos, EnumFacing side) {
         FaceTile tile = FaceTile.at(world, pos);
         // Vanilla supplies the direction from the querying block toward this block.
@@ -82,12 +93,13 @@ public final class FaceBlock extends Block {
         if (!world.isBlockLoaded(support)) return false;
         IBlockState state = world.getBlockState(support);
         return FaceRules.supports(state.getBlock().getRegistryName().toString(),
-                state.isSideSolid(world, support, face.getOpposite()), type == FacePart.PLACEHOLDER);
+                state.isSideSolid(world, support, face.getOpposite()), type == FacePart.PLACEHOLDER || type == FacePart.GATE);
     }
 
     @Override
     public void breakBlock(World world, BlockPos pos, IBlockState state) {
         if (!world.isRemote && world.getTileEntity(pos) instanceof FaceTile tile) {
+            tile.cancelGates();
             WireTicks.enqueue(world, pos, tile.snapshot(), true);
         }
         super.breakBlock(world, pos, state);
@@ -174,9 +186,20 @@ public final class FaceBlock extends Block {
     @Override
     public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer player,
                                     EnumHand hand, EnumFacing side, float x, float y, float z) {
-        if (!player.getHeldItem(hand).isEmpty()) return false;
+        ItemStack held = player.getHeldItem(hand);
         EnumFacing face = target(world, pos, player);
         if (face == null) return false;
+        FaceTile tile = FaceTile.at(world, pos);
+        if (tile == null || tile.get(face) == null) return false;
+        if (tile.get(face).gate() != null) {
+            if (held.getItem() != RedLogicSlim.SCREWDRIVER) return false;
+            if (!world.isRemote) {
+                tile.configure(face, player.isSneaking());
+                held.damageItem(1, player);
+            }
+            return true;
+        }
+        if (!held.isEmpty()) return false;
         if (!world.isRemote) player.sendStatusMessage(new TextComponentString(face.getName()), true);
         return true;
     }
