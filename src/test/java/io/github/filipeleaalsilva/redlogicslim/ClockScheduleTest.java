@@ -77,4 +77,40 @@ public class ClockScheduleTest {
             assertEquals(part,FacePart.load(part.save(19)));
         }
     }
+
+    @Test public void minimalNbtStartsOnceAndRetainsPendingOutput() {
+        var tag = new net.minecraft.nbt.NBTTagCompound();
+        tag.setInteger("Type", FacePart.GATE);
+        for (int id : new int[]{17,18,19}) {
+            tag.setInteger("Gate",id);
+            var part = FacePart.load(tag).resume(100,50,-1);
+            assertEquals(id == 17 ? 138 : id == 18 ? 130 : -1, part.deadline());
+            assertEquals(id == 17 ? 0 : id == 18 ? 32 : 64, part.state());
+            var again = part.resume(101,51,-1);
+            assertEquals(part,again);
+            var queue = new PartScheduler();
+            queue.schedule(BlockPos.ORIGIN,DOWN,part);
+            queue.schedule(BlockPos.ORIGIN,DOWN,again);
+            List<FacePart> fired = new ArrayList<>();
+            queue.runDue(140,n -> again,(n,p) -> fired.add(p));
+            assertEquals(id == 19 ? List.of() : List.of(part), fired);
+        }
+        tag.setInteger("Max",7);
+        tag.setInteger("Value",7);
+        assertEquals(16,FacePart.load(tag).resume(100,50,-1).state());
+        tag.setLong("Deadline",102);
+        assertEquals(0,FacePart.load(tag).resume(100,50,-1).state());
+    }
+
+    @Test public void frozenDayKeepsSameOutputAcrossDeadlines() {
+        for (int shape : new int[]{0,1}) {
+            State s = sequence(shape,40,10,79);
+            for (int i=0; i<100; i++) {
+                long due = s.deadline();
+                s = SEQUENCER.fire(shape,s,due,79,()->0,()->false);
+                assertEquals(shape == 0 ? 32 : 128, s.bits());
+                assertEquals(due+1,s.deadline());
+            }
+        }
+    }
 }

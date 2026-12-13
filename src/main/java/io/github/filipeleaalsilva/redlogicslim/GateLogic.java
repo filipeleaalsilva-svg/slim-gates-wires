@@ -78,7 +78,7 @@ public enum GateLogic {
         return high ? outputs(shape) : 0;
     }
 
-    record Settings(int max, int value, int incr, int decr) {
+    public record Settings(int max, int value, int incr, int decr) {
         static final Settings NONE = new Settings(0,0,0,0);
         static Settings period(int ticks) { return new Settings(ticks,0,0,0); }
 

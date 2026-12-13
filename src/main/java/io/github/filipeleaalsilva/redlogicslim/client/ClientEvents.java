@@ -28,6 +28,11 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 @SideOnly(Side.CLIENT)
 @Mod.EventBusSubscriber(modid = RedLogicSlim.ID, value = Side.CLIENT)
 public final class ClientEvents {
+    public static void openGate(FaceTile tile, EnumFacing face) {
+        if (tile.installation(face) != 0)
+            Minecraft.getMinecraft().displayGuiScreen(new GateScreen(tile,face));
+    }
+
     public static RayTraceResult currentHit() {
         return Minecraft.getMinecraft().objectMouseOver;
     }

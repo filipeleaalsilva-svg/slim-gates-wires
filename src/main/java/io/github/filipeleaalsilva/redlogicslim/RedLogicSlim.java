@@ -59,6 +59,7 @@ public final class RedLogicSlim {
 
     @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
+        GateNetwork.init();
         GameRegistry.addSmelting(RED_IRON_COMPOUND, new ItemStack(RED_INGOT), 0F);
         GameRegistry.addSmelting(Blocks.STONE, new ItemStack(PLATE, 2), 0F);
     }

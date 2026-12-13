@@ -87,6 +87,10 @@ public record FacePart(int type, int color, int rotation, int shape, long deadli
     FacePart resume(long now, long day, long elapsed) {
         if (gate == GateLogic.SEQUENCER)
             return withState(GateLogic.sequence(shape, settings.max(), now, day));
+        if (gate == GateLogic.COUNTER && deadline < 0)
+            return withState(new GateLogic.State((GateLogic.counterOutput(settings) << 4) | (state & 15), -1, settings));
+        if (gate == GateLogic.TIMER && elapsed < 0 && deadline < 0 && state == 0)
+            return withState(new GateLogic.State(0, now + settings.max(), settings));
         if (gate == GateLogic.TIMER && elapsed >= 0 && state < 16) {
             long due = now + Math.max(0, settings.max() - elapsed);
             return withState(new GateLogic.State(state, due, settings));

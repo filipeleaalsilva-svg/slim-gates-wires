@@ -21,6 +21,19 @@ public final class FaceTile extends TileEntity {
     private volatile int occupied;
     // World time may not be available yet when Minecraft deserializes a chunk.
     private long[] paused;
+    private boolean loaded;
+    // Lifetime of the installed part, independent of immutable state replacements.
+    private long[] installations;
+
+    public long installation(EnumFacing face) {
+        return installations == null ? 0 : installations[face.getIndex()];
+    }
+
+    private void identify(EnumFacing face, FacePart part) {
+        if (part == null || !GateAdjustment.supported(part.gate())) return;
+        if (installations == null) installations = new long[6];
+        installations[face.getIndex()] = java.util.concurrent.ThreadLocalRandom.current().nextLong(1, Long.MAX_VALUE);
+    }
 
     public int signal(EnumFacing face) {
         return Byte.toUnsignedInt(signals[face.getIndex()]);
@@ -68,10 +81,17 @@ public final class FaceTile extends TileEntity {
 
     @Override
     public void onLoad() {
-        if (world.isRemote) return;
+        if (world.isRemote || loaded) return;
+        loaded = true;
+        restoreGates();
+    }
+
+    private void restoreGates() {
+        installations = null;
         for (EnumFacing face : EnumFacing.values()) {
             FacePart part = get(face);
             if (part == null || part.gate() == null) continue;
+            identify(face, part);
             long elapsed = paused == null ? -1 : paused[face.getIndex()];
             FacePart restored = part.resume(world.getTotalWorldTime(), world.getWorldTime(), elapsed);
             if (!restored.equals(part)) {
@@ -95,6 +115,7 @@ public final class FaceTile extends TileEntity {
 
     @Override
     public void onChunkUnload() {
+        loaded = false;
         cancelGates();
         // The chunk has already been saved. markDirty() here would load it again.
         if (!world.isRemote) WireTicks.forget(world, pos);
@@ -127,6 +148,7 @@ public final class FaceTile extends TileEntity {
 
     boolean insert(EnumFacing face, FacePart part) {
         if (world.isRemote || !canInsert(face, part.type())) return false;
+        identify(face, part);
         slots[face.getIndex()] = part;
         occupied |= FaceRules.bit(face.getIndex());
         markDirty();
@@ -155,6 +177,7 @@ public final class FaceTile extends TileEntity {
             WireTicks.schedule(world, pos, face, null);
             WireTicks.orientationChanged(world, pos, face);
         }
+        if (installations != null) installations[face.getIndex()] = 0;
         slots[face.getIndex()] = null;
         setSignal(face, 0);
         occupied &= ~FaceRules.bit(face.getIndex());
@@ -284,6 +307,11 @@ public final class FaceTile extends TileEntity {
 
     @Override
     public void readFromNBT(NBTTagCompound tag) {
+        // /setblock and structure placement can supply NBT after the empty tile's onLoad.
+        if (loaded) {
+            WireTicks.enqueue(world, pos, snapshot, true);
+            cancelGates();
+        }
         super.readFromNBT(tag);
         NBTTagCompound faces = tag.getCompoundTag("Faces");
         paused = null;
@@ -306,11 +334,19 @@ public final class FaceTile extends TileEntity {
         }
         occupied = mask;
         publish();
+        if (loaded) {
+            restoreGates();
+            sync();
+        }
     }
 
     @Override
     public NBTTagCompound getUpdateTag() {
         NBTTagCompound tag = writeToNBT(new NBTTagCompound());
+        if (installations != null) for (EnumFacing face : EnumFacing.values()) {
+            long id = installation(face);
+            if (id != 0) tag.getCompoundTag("Faces").getCompoundTag(face.getName()).setLong("Installation", id);
+        }
         tag.setIntArray("Connections", connections.clone());
         return tag;
     }
@@ -323,6 +359,13 @@ public final class FaceTile extends TileEntity {
     @Override
     public void handleUpdateTag(NBTTagCompound tag) {
         readFromNBT(tag);
+        installations = null;
+        for (EnumFacing face : EnumFacing.values()) {
+            long id = tag.getCompoundTag("Faces").getCompoundTag(face.getName()).getLong("Installation");
+            if (id == 0) continue;
+            if (installations == null) installations = new long[6];
+            installations[face.getIndex()] = id;
+        }
         int[] maps = tag.getIntArray("Connections");
         if (maps.length == 6) System.arraycopy(maps, 0, connections, 0, 6);
         publish();

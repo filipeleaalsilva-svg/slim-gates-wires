@@ -201,6 +201,10 @@ public final class FaceBlock extends Block {
         if (tile.get(face).gate() != null) {
             if (held.getItem() != RedLogicSlim.SCREWDRIVER) {
                 GateLogic gate = tile.get(face).gate();
+                if (GateAdjustment.supported(gate)) {
+                    if (world.isRemote) ClientEvents.openGate(tile,face);
+                    return true;
+                }
                 if (gate != GateLogic.REPEATER && gate != GateLogic.TOGGLE_LATCH) return false;
                 if (!world.isRemote) {
                     if (gate == GateLogic.REPEATER) tile.configure(face, true);
