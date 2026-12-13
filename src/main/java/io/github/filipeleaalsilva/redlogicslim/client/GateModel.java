@@ -26,10 +26,12 @@ import static io.github.filipeleaalsilva.redlogicslim.client.GateGeometry.*;
 final class GateModel {
     static final String ROOT = "blocks/integration/";
     private final TextureAtlasSprite base, border, off, on, unlit, lit;
-    private final Map<GateLogic, List<List<Rect>>> masks = new EnumMap<>(GateLogic.class);
+    private final Map<Layout, List<List<Rect>>> masks = new HashMap<>();
+    private final TextureAtlasSprite lever;
+    private final List<Vertex[]> leverOn, leverOff;
     private final List<Vertex[]> plate;
 
-    private record Key(GateLogic gate, EnumFacing face, int rotation, Lights lights) {}
+    private record Key(GateLogic gate, EnumFacing face, int rotation, int variant, Lights lights) {}
     private final Map<Key, List<BakedQuad>> cache = new ConcurrentHashMap<>();
     // Each orientation shares the same base and the same component quads across all states.
     private record Component(Frame frame, Object shape, TextureAtlasSprite sprite) {}
@@ -49,42 +51,62 @@ final class GateModel {
         on = atlas.getAtlasSprite(root + "surface/wirematte-on");
         unlit = atlas.getAtlasSprite("minecraft:blocks/redstone_torch_off");
         lit = atlas.getAtlasSprite("minecraft:blocks/redstone_torch_on");
-        try (var obj = resource("obj/integration/base.obj")) {
-            plate = base(new InputStreamReader(obj.getInputStream(), StandardCharsets.UTF_8));
-            for (GateLogic gate : java.util.EnumSet.range(GateLogic.OR, GateLogic.NAND)) {
-                var tracks = new ArrayList<List<Rect>>();
-                String name = gate.name().toLowerCase(Locale.ROOT);
-                for (int i = 0; i < 4; i++) {
-                    try (var mask = resource(ROOT + "surface/" + name + "-" + i + ".png")) {
-                        tracks.add(rectangles(ImageIO.read(mask.getInputStream())));
+        lever = atlas.getAtlasSprite(root + "lever");
+        try {
+            plate = readObj("base", 8, 0, 8);
+            leverOn = readObj("leveron", 11, 2, 8);
+            leverOff = readObj("leveroff", 11, 2, 8);
+            for (GateLogic gate : GateLogic.values()) {
+                for (int h = 0; h < gate.shapes(); h++) {
+                    Layout layout = layout(gate, h);
+                    if (masks.containsKey(layout)) continue;
+                    var tracks = new ArrayList<List<Rect>>();
+                    for (int i = 0; i < layout.count(); i++) {
+                        try (var mask = resource(ROOT + "surface/" + layout.name() + "-" + i + ".png")) {
+                            tracks.add(rectangles(ImageIO.read(mask.getInputStream())));
+                        }
                     }
+                    masks.put(layout, tracks);
                 }
-                masks.put(gate, tracks);
             }
         } catch (IOException ex) {
             throw new UncheckedIOException("Loading gate geometry", ex);
         }
     }
 
+    private static List<Vertex[]> readObj(String name, float x, float y, float z) throws IOException {
+        try (var file = resource("obj/integration/" + name + ".obj")) {
+            return obj(new InputStreamReader(file.getInputStream(), StandardCharsets.UTF_8), x, y, z);
+        }
+    }
+
     List<BakedQuad> mesh(GateLogic gate, EnumFacing face, int rotation, int shape, int state) {
-        return cache.computeIfAbsent(new Key(gate, face, rotation, lights(gate, shape, state)), this::assemble);
+        int variant = gate == GateLogic.REPEATER || gate == GateLogic.RS_LATCH ? shape : 0;
+        return cache.computeIfAbsent(new Key(gate, face, rotation, variant, lights(gate, shape, state)), this::assemble);
     }
 
     private List<BakedQuad> assemble(Key key) {
-        Frame frame = Frame.of(key.face, key.rotation);
+        Frame regular = Frame.of(key.face, key.rotation);
+        Frame frame = key.gate == GateLogic.RS_LATCH && (key.variant & 1) != 0 ? regular.reflected() : regular;
         Lights lights = key.lights;
         var result = new ArrayList<BakedQuad>();
         result.addAll(components.computeIfAbsent(new Component(frame, plate, base),
                 c -> plate.stream().map(q -> bake(frame, base, q, .0002f)).toList()));
-        for (int i = 0; i < 4; i++) {
+        if (key.gate == GateLogic.TOGGLE_LATCH) {
+            var handle = (lights.torches() & 1) != 0 ? leverOn : leverOff;
+            result.addAll(components.computeIfAbsent(new Component(frame, handle, lever),
+                    c -> handle.stream().map(q -> bake(frame, lever, q, 0)).toList()));
+        }
+        var tracks = masks.get(layout(key.gate, key.variant));
+        for (int i = 0; i < tracks.size(); i++) {
             int bit = 1 << i;
             var sprite = (lights.disabled() & bit) != 0 ? border : (lights.on() & bit) != 0 ? on : off;
-            for (Rect rect : masks.get(key.gate).get(i)) {
+            for (Rect rect : tracks.get(i)) {
                 result.addAll(components.computeIfAbsent(new Component(frame, rect, sprite),
                         c -> track(frame, rect, sprite)));
             }
         }
-        var torches = torches(key.gate);
+        var torches = torches(key.gate, key.variant);
         for (int i = 0; i < torches.size(); i++) {
             Torch torch = torches.get(i);
             var sprite = (lights.torches() & 1 << i) != 0 ? lit : unlit;
@@ -139,12 +161,11 @@ final class GateModel {
 
     // ITEM format stores position, white color, atlas UV and a packed signed normal.
     private static BakedQuad bake(Frame frame, TextureAtlasSprite sprite, Vertex[] quad, float inset) {
-        var a = quad[0]; var b = quad[1]; var c = quad[2];
-        float x = b.x()-a.x(), y = b.y()-a.y(), z = b.z()-a.z();
-        float X = c.x()-a.x(), Y = c.y()-a.y(), Z = c.z()-a.z();
-        float[] n = frame.vector(y*Z-z*Y, z*X-x*Z, x*Y-y*X);
-        EnumFacing face = EnumFacing.getFacingFromVector(n[0], n[1], n[2]);
+        EnumFacing face = normal(frame, quad);
+        var a = quad[0]; var c = quad[2];
         var normal = face.getDirectionVec();
+        if (frame.mirrored()) quad = new Vertex[]{quad[3],quad[2],quad[1],quad[0]};
+
         int packed = (127*normal.getX() & 255) | ((127*normal.getY() & 255) << 8) | ((127*normal.getZ() & 255) << 16);
         float midU = (a.u()+c.u())/2, midV = (a.v()+c.v())/2;
         int[] data = new int[28];
@@ -160,5 +181,14 @@ final class GateModel {
             data[i++] = packed;
         }
         return new BakedQuad(data, -1, face, sprite, true, DefaultVertexFormats.ITEM);
+    }
+
+    static EnumFacing normal(Frame frame, Vertex[] quad) {
+        // Reflect the outward normal directly. Only the emitted vertices need reversed winding.
+        var a = quad[0]; var b = quad[1]; var c = quad[2];
+        float x = b.x()-a.x(), y = b.y()-a.y(), z = b.z()-a.z();
+        float X = c.x()-a.x(), Y = c.y()-a.y(), Z = c.z()-a.z();
+        float[] n = frame.vector(y*Z-z*Y, z*X-x*Z, x*Y-y*X);
+        return EnumFacing.getFacingFromVector(n[0], n[1], n[2]);
     }
 }

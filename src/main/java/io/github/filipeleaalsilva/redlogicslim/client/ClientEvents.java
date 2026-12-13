@@ -66,7 +66,7 @@ public final class ClientEvents {
 
     @SubscribeEvent
     public static void stitch(TextureStitchEvent.Pre event) {
-        for (String name : new String[]{"base", "surface/bordermatte", "surface/wirematte-off", "surface/wirematte-on"}) {
+        for (String name : new String[]{"base", "lever", "surface/bordermatte", "surface/wirematte-off", "surface/wirematte-on"}) {
             event.getMap().registerSprite(new ResourceLocation(RedLogicSlim.ID, GateModel.ROOT + name));
         }
         for (int i = 0; i < 32; i++) event.getMap().registerSprite(sprite(i));
@@ -90,10 +90,11 @@ public final class ClientEvents {
         var parent = models.getObject(item);
         var gates = new GateModel();
         var base = atlas.getAtlasSprite(RedLogicSlim.ID + ":" + GateModel.ROOT + "base");
-        for (GateLogic gate : java.util.EnumSet.range(GateLogic.OR, GateLogic.NAND)) {
+        for (GateLogic gate : GateLogic.values()) {
             int state = switch (gate) {
                 default -> 0;
-                case NOR, NAND -> 0x10;
+                case RS_LATCH -> 0x60;
+                case NOR, NAND, TOGGLE_LATCH -> 0x10;
                 case NOT -> 0xB0;
             };
             var icon = gates.mesh(gate, EnumFacing.DOWN, 0, 0, state);

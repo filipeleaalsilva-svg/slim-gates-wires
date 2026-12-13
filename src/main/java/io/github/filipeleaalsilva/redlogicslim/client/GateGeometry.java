@@ -15,12 +15,16 @@ import java.util.List;
 @SideOnly(Side.CLIENT)
 final class GateGeometry {
     // Coordinates in sixteenths. In the template +X is port 1 and -Z is the front.
-    record Frame(EnumFacing right, EnumFacing up, EnumFacing front) {
+    record Frame(EnumFacing right, EnumFacing up, EnumFacing front, boolean mirrored) {
         static Frame of(EnumFacing face, int rotation) {
             EnumFacing up = face.getOpposite();
             EnumFacing front = face.getAxis().isVertical() ? EnumFacing.NORTH : EnumFacing.DOWN;
             for (int i = 0; i < rotation; i++) front = cross(front, up);
-            return new Frame(cross(front, up), up, front);
+            return new Frame(cross(front, up), up, front, false);
+        }
+
+        Frame reflected() {
+            return new Frame(right.getOpposite(), up, front, true);
         }
 
         private static EnumFacing cross(EnumFacing a, EnumFacing b) {
@@ -40,7 +44,7 @@ final class GateGeometry {
     record Vertex(float x, float y, float z, float u, float v) {}
 
     // Project Red's base uses positive v/vt/vn indices and quad faces.
-    static List<Vertex[]> base(Reader input) throws IOException {
+    static List<Vertex[]> obj(Reader input, float x, float y, float z) throws IOException {
         var positions = new ArrayList<float[]>();
         var uv = new ArrayList<float[]>();
         var result = new ArrayList<Vertex[]>();
@@ -48,8 +52,8 @@ final class GateGeometry {
         for (String line; (line = reader.readLine()) != null;) {
             String[] a = line.trim().split("\\s+");
             switch (a[0]) {
-                case "v" -> positions.add(new float[]{8 - 16 * Float.parseFloat(a[1]),
-                        16 * Float.parseFloat(a[2]), 8 + 16 * Float.parseFloat(a[3])});
+                case "v" -> positions.add(new float[]{x - 16 * Float.parseFloat(a[1]),
+                        y + 16 * Float.parseFloat(a[2]), z + 16 * Float.parseFloat(a[3])});
                 case "vt" -> uv.add(new float[]{16 * Float.parseFloat(a[1]), 16 - 16 * Float.parseFloat(a[2])});
                 case "f" -> {
                     if (a.length != 5) throw new IOException("Expected OBJ quad: " + line);
@@ -103,10 +107,25 @@ final class GateGeometry {
     }
 
     record Torch(float x, float z, int height) {}
-    static List<Torch> torches(GateLogic gate) {
+    record Layout(String name, int count) {}
+    static Layout layout(GateLogic gate, int shape) {
+        return switch (gate) {
+            case PULSE -> new Layout("pulse", 3);
+            case REPEATER -> new Layout("repeater", 2);
+            case RS_LATCH -> shape < 2 ? new Layout("rslatch", 2) : new Layout("rslatch2", 4);
+            case TOGGLE_LATCH -> new Layout("toglatch", 2);
+            default -> new Layout(gate.name().toLowerCase(java.util.Locale.ROOT), 4);
+        };
+    }
+
+    static List<Torch> torches(GateLogic gate, int shape) {
         var center = new Torch(8, 9, 6);
         return switch (gate) {
-            default -> throw new IllegalArgumentException();
+            case PULSE -> List.of(new Torch(4,9.5f,6), new Torch(11,9.5f,6), new Torch(8,3.5f,8));
+            case REPEATER -> List.of(new Torch(8,2,6), new Torch(12.5f,12-shape,6));
+            case RS_LATCH -> List.of(new Torch(shape < 2 ? 8 : 9.5f,3,6),
+                    new Torch(shape < 2 ? 8 : 6.5f,13,6));
+            case TOGGLE_LATCH -> List.of(new Torch(4,4,6), new Torch(4,12,6));
             case OR -> List.of(center, new Torch(8, 2.5f, 8));
             case NOR -> List.of(center);
             case NOT -> List.of(new Torch(8, 8, 6));
@@ -131,7 +150,21 @@ final class GateGeometry {
         boolean output = (state & 17) != 0;
         int disabled = shape << 1;
         return switch (gate) {
-            default -> throw new IllegalArgumentException();
+            case PULSE -> {
+                int stage = (state & 4) == 0 ? 1 : 2;
+                yield new Lights(stage | ((state & 20) == 4 ? 4 : 0), 0, stage | ((state & 16) >> 2));
+            }
+            case REPEATER -> new Lights(((state & 16) == 0 ? 1 : 0) | ((state & 4) >> 1), 0,
+                    ((state & 16) >> 4) | ((state & 4) == 0 ? 2 : 0));
+            case RS_LATCH -> {
+                int s = (shape & 1) == 0 ? state : (GateLogic.flip(state >> 4) << 4) | GateLogic.flip(state);
+                int lamps = ((s & 16) >> 4) | ((s & 64) >> 5);
+                int tracks = shape < 2 ? ((s & 136) != 0 ? 1 : 0) | ((s & 34) != 0 ? 2 : 0)
+                        : (s & 10) | ((lamps & 2) >> 1) | ((lamps & 1) << 2);
+                yield new Lights(tracks, 0, lamps);
+            }
+            case TOGGLE_LATCH -> new Lights(((state & 8) >> 3) | (state & 2), 0,
+                    ((state & 16) >> 4) | ((state & 64) >> 5));
             case OR -> new Lights(inputs | ((state & 16) == 0 ? 1 : 0), disabled,
                     (inputs == 0 ? 1 : 0) | ((state & 16) >> 3));
             case NOR -> new Lights(inputs | (output ? 1 : 0), disabled, inputs == 0 ? 1 : 0);
