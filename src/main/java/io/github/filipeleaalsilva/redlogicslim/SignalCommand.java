@@ -12,7 +12,7 @@ import net.minecraft.util.text.TextComponentString;
 
 final class SignalCommand extends CommandBase {
     @Override public String getName() { return RedLogicSlim.ID; }
-    @Override public String getUsage(ICommandSender sender) { return "/redlogicslim signal | /redlogicslim set <max|incr|decr|valor> <valor>"; }
+    @Override public String getUsage(ICommandSender sender) { return "/redlogicslim signal | /redlogicslim stats | /redlogicslim set <max|incr|decr|valor> <valor>"; }
     @Override public int getRequiredPermissionLevel() { return 2; }
 
     @Override
@@ -24,6 +24,10 @@ final class SignalCommand extends CommandBase {
 
     @Override
     public void execute(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
+        if (args.length == 1 && args[0].equals("stats")) {
+            sender.sendMessage(new TextComponentString(WireTicks.stats()));
+            return;
+        }
         boolean edit = args.length == 3 && args[0].equals("set");
         if (!edit && (args.length != 1 || !args[0].equals("signal"))) throw new WrongUsageException(getUsage(sender));
         EntityPlayerMP player = getCommandSenderAsPlayer(sender);
