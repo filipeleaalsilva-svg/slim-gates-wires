@@ -56,7 +56,7 @@ final class GateModel {
             plate = readObj("base", 8, 0, 8);
             leverOn = readObj("leveron", 11, 2, 8);
             leverOff = readObj("leveroff", 11, 2, 8);
-            for (GateLogic gate : GateLogic.values()) {
+            for (GateLogic gate : java.util.EnumSet.range(GateLogic.OR, GateLogic.TOGGLE_LATCH)) {
                 for (int h = 0; h < gate.shapes(); h++) {
                     Layout layout = layout(gate, h);
                     if (masks.containsKey(layout)) continue;

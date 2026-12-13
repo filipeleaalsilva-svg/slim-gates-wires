@@ -75,7 +75,7 @@ public class GateGeometryTest {
                 assertEquals(10,obj(new InputStreamReader(stream, StandardCharsets.UTF_8),11,2,8).size());
             }
         }
-        for (GateLogic gate : values()) for (int shape : gate == RS_LATCH ? new int[]{0,2} : new int[]{0}) {
+        for (GateLogic gate : java.util.EnumSet.range(GateLogic.OR, GateLogic.TOGGLE_LATCH)) for (int shape : gate == RS_LATCH ? new int[]{0,2} : new int[]{0}) {
             int count = 0;
             var layout = layout(gate,shape);
             for (int i = 0; i < layout.count(); i++) {

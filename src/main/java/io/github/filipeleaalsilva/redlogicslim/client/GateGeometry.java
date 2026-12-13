@@ -121,6 +121,7 @@ final class GateGeometry {
     static List<Torch> torches(GateLogic gate, int shape) {
         var center = new Torch(8, 9, 6);
         return switch (gate) {
+            default -> throw new IllegalArgumentException(gate.name());
             case PULSE -> List.of(new Torch(4,9.5f,6), new Torch(11,9.5f,6), new Torch(8,3.5f,8));
             case REPEATER -> List.of(new Torch(8,2,6), new Torch(12.5f,12-shape,6));
             case RS_LATCH -> List.of(new Torch(shape < 2 ? 8 : 9.5f,3,6),
@@ -150,6 +151,7 @@ final class GateGeometry {
         boolean output = (state & 17) != 0;
         int disabled = shape << 1;
         return switch (gate) {
+            default -> throw new IllegalArgumentException(gate.name());
             case PULSE -> {
                 int stage = (state & 4) == 0 ? 1 : 2;
                 yield new Lights(stage | ((state & 20) == 4 ? 4 : 0), 0, stage | ((state & 16) >> 2));

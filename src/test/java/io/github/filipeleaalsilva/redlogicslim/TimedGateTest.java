@@ -10,7 +10,7 @@ public class TimedGateTest {
     }
 
     @Test public void sparseIdsAndPortsAcross24Orientations() {
-        for (int id : new int[]{5,6,7,8,11,14,-1}) assertFalse(valid(id));
+        for (int id : new int[]{5,6,7,8,14,15,16,20,-1}) assertFalse(valid(id));
         for (var gate : new GateLogic[]{PULSE,REPEATER,RS_LATCH,TOGGLE_LATCH}) {
             assertSame(gate, byId(gate.id));
             for (int shape = 0; shape < gate.shapes(); shape++) {
