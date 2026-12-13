@@ -6,6 +6,7 @@ import net.minecraft.network.NetworkManager;
 import net.minecraft.network.play.server.SPacketUpdateTileEntity;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
+import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraftforge.fml.relauncher.Side;
@@ -53,12 +54,29 @@ public final class FaceTile extends TileEntity {
         return snapshot;
     }
 
+    private AxisAlignedBB pointerBounds;
+
+    @Override @SideOnly(Side.CLIENT)
+    public boolean hasFastRenderer() { return true; }
+
+    @Override @SideOnly(Side.CLIENT)
+    public boolean shouldRenderInPass(int pass) { return pass == 0 && pointerBounds != null; }
+
+    @Override @SideOnly(Side.CLIENT)
+    public AxisAlignedBB getRenderBoundingBox() {
+        return pointerBounds == null ? super.getRenderBoundingBox() : pointerBounds;
+    }
+
     private void publish() {
         var visible = new ArrayList<FaceSnapshot.Slot>(6);
+        boolean hasPointer = false;
         for (EnumFacing face : EnumFacing.values()) {
             FacePart part = get(face);
+            if (part != null && (part.gate() == GateLogic.TIMER || part.gate() == GateLogic.SEQUENCER)) hasPointer = true;
             if (part != null) visible.add(new FaceSnapshot.Slot(face, part, connMap(face), signal(face)));
         }
+        if (!hasPointer) pointerBounds = null;
+        else if (pointerBounds == null && world != null && world.isRemote) pointerBounds = new AxisAlignedBB(pos);
         snapshot = new FaceSnapshot(visible);
     }
 

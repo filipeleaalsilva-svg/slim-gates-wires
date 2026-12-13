@@ -20,6 +20,7 @@ import net.minecraftforge.client.event.ModelBakeEvent;
 import net.minecraftforge.client.event.ModelRegistryEvent;
 import net.minecraftforge.client.model.ModelLoader;
 import net.minecraftforge.common.property.IExtendedBlockState;
+import net.minecraftforge.fml.client.registry.ClientRegistry;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
@@ -72,7 +73,7 @@ public final class ClientEvents {
 
     @SubscribeEvent
     public static void stitch(TextureStitchEvent.Pre event) {
-        for (String name : new String[]{"base", "lever", "surface/bordermatte", "surface/wirematte-off", "surface/wirematte-on"}) {
+        for (String name : new String[]{"base", "lever", "yellowchipoff", "yellowchipon", "pointer", "surface/bordermatte", "surface/wirematte-off", "surface/wirematte-on"}) {
             event.getMap().registerSprite(new ResourceLocation(RedLogicSlim.ID, GateModel.ROOT + name));
         }
         for (int i = 0; i < 32; i++) event.getMap().registerSprite(sprite(i));
@@ -95,15 +96,19 @@ public final class ClientEvents {
         for (int i = 0; i < insulated.length; i++) insulated[i] = atlas.getAtlasSprite(sprite(i).toString());
         var parent = models.getObject(item);
         var gates = new GateModel();
+        ClientRegistry.bindTileEntitySpecialRenderer(FaceTile.class, new PointerRenderer(gates));
         var base = atlas.getAtlasSprite(RedLogicSlim.ID + ":" + GateModel.ROOT + "base");
         for (GateLogic gate : GateLogic.values()) {
             int state = switch (gate) {
                 default -> 0;
                 case RS_LATCH -> 0x60;
-                case NOR, NAND, TOGGLE_LATCH -> 0x10;
+                case COUNTER -> 0x40;
+                case NOR, NAND, TOGGLE_LATCH, SEQUENCER -> 0x10;
                 case NOT -> 0xB0;
             };
             var icon = gates.mesh(gate, EnumFacing.DOWN, 0, 0, state);
+            if (gate == GateLogic.COUNTER || gate == GateLogic.TIMER || gate == GateLogic.SEQUENCER)
+                icon = gates.withPointer(icon,EnumFacing.DOWN,0,0,gate == GateLogic.COUNTER ? 220 : 0);
             models.putObject(gateItem(gate.id), new FaceModel(base, parent, icon));
         }
         models.putObject(block, new FaceModel(wire, plate, insulated, null, false, gates));

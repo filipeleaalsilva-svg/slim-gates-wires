@@ -1,6 +1,7 @@
 package io.github.filipeleaalsilva.redlogicslim.client;
 
 import io.github.filipeleaalsilva.redlogicslim.FaceRules;
+import io.github.filipeleaalsilva.redlogicslim.FacePart;
 import io.github.filipeleaalsilva.redlogicslim.GateLogic;
 import net.minecraft.util.EnumFacing;
 import org.junit.Test;
@@ -18,7 +19,7 @@ public class GateGeometryTest {
         for (EnumFacing face : EnumFacing.values()) for (int r = 0; r < 4; r++) {
             Frame frame = Frame.of(face, r);
             for (var gate : values()) for (int shape = 0; shape < gate.shapes(); shape++) {
-                Frame actual = gate == RS_LATCH && (shape & 1) != 0 ? frame.reflected() : frame;
+                Frame actual = (gate == RS_LATCH || gate == COUNTER) && (shape & 1) != 0 ? frame.reflected() : frame;
                 float[] front = actual.vector(0,0,-1);
                 assertEquals(FaceRules.tangent(face.getIndex(), FaceRules.absolute(0,r)),
                         EnumFacing.getFacingFromVector(front[0],front[1],front[2]).getIndex());
@@ -29,6 +30,31 @@ public class GateGeometryTest {
                         EnumFacing.getFacingFromVector(v[0], v[1], v[2]).getIndex());
             }
         }
+    }
+
+    @Test public void clockLightsFollowTheReferenceMasks() {
+        assertEquals(new Lights(0x7f,0,7),lights(RANDOMIZER,0,0xb4));
+        assertEquals(new Lights(0x7f,0x33,7),lights(RANDOMIZER,3,0xb4));
+        assertEquals(new Lights(0x7f,0x48,0),lights(RANDOMIZER,4,15));
+        assertEquals(new Lights(3,0,1),lights(TIMER,0,0xb0));
+        assertEquals(new Lights(4,0,0),lights(TIMER,0,4));
+        assertEquals(new Lights(0,0,17),lights(SEQUENCER,1,0x80));
+        assertEquals(new Lights(1,0,5),lights(COUNTER,1,0x48));
+        assertEquals(new Lights(2,0,3),lights(COUNTER,0,0x12));
+    }
+
+    @Test public void pointerUsesSyncedStartPartialTicksAndMirroredDay() {
+        var timer = new FacePart(3,-1,0,0,138,TIMER,0);
+        assertEquals(Math.PI,angle(timer,118,0,1),1e-8);
+        assertEquals(0,angle(new FacePart(3,-1,0,0,-1,TIMER,4),110,0,0),0);
+        assertEquals(0,angle(new FacePart(3,-1,0,0,140,TIMER,176),139,0,0),0);
+        for (int shape=0;shape<=1;shape++) {
+            var seq = new FacePart(3,-1,0,shape,0,SEQUENCER,0);
+            assertEquals((shape==1 ? -1 : 1)*Math.PI/2,angle(seq,0,199,1),1e-8);
+        }
+        assertEquals(210,counterDegrees(0,10));
+        assertEquals(270,counterDegrees(5,10));
+        assertEquals(330,counterDegrees(32767,32767));
     }
 
     @Test public void feedbackAndDelayedOutputHaveSeparateLights() {
@@ -75,7 +101,12 @@ public class GateGeometryTest {
                 assertEquals(10,obj(new InputStreamReader(stream, StandardCharsets.UTF_8),11,2,8).size());
             }
         }
-        for (GateLogic gate : java.util.EnumSet.range(GateLogic.OR, GateLogic.TOGGLE_LATCH)) for (int shape : gate == RS_LATCH ? new int[]{0,2} : new int[]{0}) {
+        for (String name : new String[]{"pointer","chip"}) {
+            try (var stream = getClass().getResourceAsStream(root + "obj/integration/"+name+".obj")) {
+                assertEquals(10,obj(new InputStreamReader(stream, StandardCharsets.UTF_8),0,0,0).size());
+            }
+        }
+        for (GateLogic gate : values()) for (int shape : gate == RS_LATCH ? new int[]{0,2} : new int[]{0}) {
             int count = 0;
             var layout = layout(gate,shape);
             for (int i = 0; i < layout.count(); i++) {
@@ -91,7 +122,7 @@ public class GateGeometryTest {
                 for (int z = 0; z < 32; z++) for (int x = 0; x < 32; x++)
                     assertEquals(image.getRGB(x,z) == -1, covered[z][x]);
             }
-            System.out.println(gate + " rectangles=" + count + " quads=" + (6+10*count+5*torches(gate,shape).size()+(gate==TOGGLE_LATCH?10:0)));
+            System.out.println(gate + " rectangles=" + count + " quads=" + (6+10*count+5*torches(gate,shape).size()+(gate==RANDOMIZER?30:gate==TOGGLE_LATCH||gate==COUNTER?10:0)));
         }
     }
 }

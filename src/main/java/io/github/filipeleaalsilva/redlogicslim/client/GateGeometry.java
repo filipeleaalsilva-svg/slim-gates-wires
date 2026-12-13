@@ -1,6 +1,7 @@
 package io.github.filipeleaalsilva.redlogicslim.client;
 
 import io.github.filipeleaalsilva.redlogicslim.GateLogic;
+import io.github.filipeleaalsilva.redlogicslim.FacePart;
 import net.minecraft.util.EnumFacing;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
@@ -110,6 +111,10 @@ final class GateGeometry {
     record Layout(String name, int count) {}
     static Layout layout(GateLogic gate, int shape) {
         return switch (gate) {
+            case RANDOMIZER -> new Layout("rand",7);
+            case TIMER -> new Layout("time",3);
+            case SEQUENCER -> new Layout("",0);
+            case COUNTER -> new Layout("count",2);
             case PULSE -> new Layout("pulse", 3);
             case REPEATER -> new Layout("repeater", 2);
             case RS_LATCH -> shape < 2 ? new Layout("rslatch", 2) : new Layout("rslatch2", 4);
@@ -122,6 +127,11 @@ final class GateGeometry {
         var center = new Torch(8, 9, 6);
         return switch (gate) {
             default -> throw new IllegalArgumentException(gate.name());
+            case RANDOMIZER -> List.of();
+            case TIMER -> List.of(new Torch(8,3,6),new Torch(8,8,12));
+            case SEQUENCER -> List.of(new Torch(8,8,12),new Torch(8,3,6),new Torch(13,8,6),
+                    new Torch(8,13,6),new Torch(3,8,6));
+            case COUNTER -> List.of(new Torch(11,8,12),new Torch(8,3,6),new Torch(8,13,6));
             case PULSE -> List.of(new Torch(4,9.5f,6), new Torch(11,9.5f,6), new Torch(8,3.5f,8));
             case REPEATER -> List.of(new Torch(8,2,6), new Torch(12.5f,12-shape,6));
             case RS_LATCH -> List.of(new Torch(shape < 2 ? 8 : 9.5f,3,6),
@@ -152,6 +162,17 @@ final class GateGeometry {
         int disabled = shape << 1;
         return switch (gate) {
             default -> throw new IllegalArgumentException(gate.name());
+            case RANDOMIZER -> {
+                int ports = 11 ^ gate.outputs(shape);
+                int tracks = ((state | state >> 4) & 11) | ((state & 4) != 0 ? 0x74 : 0);
+                yield new Lights(tracks, ports | (ports & 3) << 4 | (ports & 8) << 3,
+                        (state >> 4 & 3) | (state >> 5 & 4));
+            }
+            case TIMER -> new Lights(((state & 0x88) != 0 ? 1 : 0)
+                    | ((state & 0x22) != 0 ? 2 : 0) | (state & 4),0,state >> 4 & 1);
+            case SEQUENCER -> new Lights(0,0,1 | (state >> 3 & 30));
+            case COUNTER -> new Lights((state >> 3 & 1) | (state & 2),0,
+                    1 | (state >> 3 & 2) | (state >> 4 & 4));
             case PULSE -> {
                 int stage = (state & 4) == 0 ? 1 : 2;
                 yield new Lights(stage | ((state & 20) == 4 ? 4 : 0), 0, stage | ((state & 16) >> 2));
@@ -181,6 +202,21 @@ final class GateGeometry {
                 yield new Lights(on, off, lamps);
             }
         };
+    }
+
+    static int counterDegrees(int value, int max) {
+        return 210 + Math.round(120f * value / max);
+    }
+
+    static double angle(FacePart part, long now, long day, float partial) {
+        if (part.gate() == GateLogic.TIMER) {
+            if (part.deadline() < 0 || part.state() >= 16) return 0;
+            long start = part.deadline() - part.settings().max();
+            return 2 * Math.PI * Math.clamp((now - start + (double)partial) / part.settings().max(), 0, 1);
+        }
+        long cycle = 4L * part.settings().max();
+        double phase = (Math.floorMod(day,cycle) + (double)partial) / cycle;
+        return (part.shape() == 1 ? -2 : 2) * Math.PI * phase;
     }
 
     private static int reorder(int ports) {
