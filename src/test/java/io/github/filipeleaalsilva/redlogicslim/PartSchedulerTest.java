@@ -25,6 +25,49 @@ public class PartSchedulerTest {
         queue.runDue(time, parts::get, (slot, part) -> fired.add(slot));
     }
 
+    private void put(Node node, FacePart part) {
+        parts.put(node, part);
+        queue.schedule(node.pos(), node.face(), part);
+    }
+
+    @Test public void repeaterAndPulseSharePositionAcrossSaveAndOverdueUnload() {
+        var repeater = new FacePart(3,-1,0,8,-1,GateLogic.REPEATER,0);
+        var pulse = FacePart.gate(9,0);
+        put(first, repeater.withState(repeater.gate().change(8,repeater.logicState(),4,100)));
+        put(second, pulse.withState(pulse.gate().change(0,new GateLogic.State(0,-1),4,100)));
+        var longTag = parts.get(first).save();
+        var shortTag = parts.get(second).save();
+        queue.schedule(first.pos(), first.face(), null);
+        queue.schedule(second.pos(), second.face(), null);
+        put(first, FacePart.load(longTag));
+        put(second, FacePart.load(shortTag));
+        assertEquals(8,parts.get(first).shape());
+        advance(101);
+        assertTrue(fired.isEmpty());
+        advance(102);
+        assertEquals(List.of(second),fired);
+        queue.schedule(first.pos(),first.face(),null);
+        advance(400);
+        assertEquals(1,fired.size());
+        put(first, FacePart.load(longTag));
+        advance(401);
+        advance(402);
+        assertEquals(List.of(second,first),fired);
+    }
+
+    @Test public void replaceRepeaterAndRetainLatchMemory() {
+        var a = new FacePart(3,-1,0,8,256,GateLogic.REPEATER,4);
+        put(first,a);
+        queue.schedule(first.pos(),first.face(),null);
+        put(first,FacePart.gate(10,1).withState(new GateLogic.State(0,-1)));
+        advance(256);
+        assertTrue(fired.isEmpty());
+        for (int id : new int[]{12,13}) {
+            var part = FacePart.gate(id,1).withState(new GateLogic.State(8,20,id==12?8:1));
+            assertEquals(part,FacePart.load(part.save()));
+        }
+    }
+
     @Test public void independentFacesAndDeadlines() {
         install(first, 256);
         install(second, 2);
