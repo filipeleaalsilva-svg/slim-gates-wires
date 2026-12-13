@@ -1,5 +1,35 @@
 # Recursos distribuídos
 
+## Fase 3B — portões
+
+Project Red, [MIT](LICENSE-ProjectRed.md). Caminhos relativos a `reference/projectred-1.12.x/resources/assets/projectred/textures/` na origem e a `assets/redlogicslim/textures/` no JAR. Cópias idênticas, sem renomear nem recolorir. As máscaras são lidas na preparação dos modelos. Os sprites `minecraft:blocks/redstone_torch_on` e `minecraft:blocks/redstone_torch_off` vêm do atlas do jogo e não integram o JAR.
+
+- `obj/integration/base.obj`
+- `blocks/integration/base.png`
+- `blocks/integration/surface/bordermatte.png`
+- `blocks/integration/surface/wirematte-off.png`
+- `blocks/integration/surface/wirematte-on.png`
+- `blocks/integration/surface/or-0.png`
+- `blocks/integration/surface/or-1.png`
+- `blocks/integration/surface/or-2.png`
+- `blocks/integration/surface/or-3.png`
+- `blocks/integration/surface/nor-0.png`
+- `blocks/integration/surface/nor-1.png`
+- `blocks/integration/surface/nor-2.png`
+- `blocks/integration/surface/nor-3.png`
+- `blocks/integration/surface/not-0.png`
+- `blocks/integration/surface/not-1.png`
+- `blocks/integration/surface/not-2.png`
+- `blocks/integration/surface/not-3.png`
+- `blocks/integration/surface/and-0.png`
+- `blocks/integration/surface/and-1.png`
+- `blocks/integration/surface/and-2.png`
+- `blocks/integration/surface/and-3.png`
+- `blocks/integration/surface/nand-0.png`
+- `blocks/integration/surface/nand-1.png`
+- `blocks/integration/surface/nand-2.png`
+- `blocks/integration/surface/nand-3.png`
+
 ## Fase 3A — materiais e ferramenta
 
 Quatro PNGs do Project Red sob a [licença MIT](LICENSE-ProjectRed.md), idênticos aos originais de `reference/projectred-1.12.x/resources/assets/projectred/textures/items/base/`. No JAR ficam em `assets/redlogicslim/textures/items/`, sem renomear nem recolorir.
