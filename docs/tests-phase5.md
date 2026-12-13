@@ -1,3 +1,14 @@
+# GATE 5C · Verificação visual
+
+Use `redlogicslim-0.5.0-alpha.3.jar` no cliente e no dedicado, inclusive ao repetir os roteiros históricos abaixo. Procure as metas 11, 17, 18 e 19 na aba Redstone. Confira ícones distintos, item na mão, no chão e após recarregar recursos com F3+T.
+
+1. Monte os quatro no piso, paredes e teto. Gire cada peça quatro vezes. Confira a frente com [a tabela da Fase 3](tests-phase3.md#gate-3b--comparação-visual) e `/redlogicslim signal`. Verifique que os ponteiros ficam sobre a placa, sem atravessar outras faces.
+2. Randomizer. Ligue a traseira, compare cada chip amarelo com o bit de saída correspondente e desligue. O padrão deve ficar retido. Mude a configuração com a chave agachado e confira as trilhas desabilitadas.
+3. Timer. Ajuste 4 s, observe a volta e o pulso. Energize a traseira no meio da espera. O ponteiro deve voltar à frente e parar. Solte, mude o período durante a volta e compare com o segundo cliente. Salve, descarregue o chunk e volte.
+4. Sequencer. Ajuste um passo de 1 s. Confira os quatro quadrantes e as tochas. Espelhe e verifique o sentido inverso. Após salto de hora, o ponteiro acompanha a hora do cliente e a saída só corrige no próximo vencimento. Repita com o dia congelado e restaure a regra.
+5. Counter. Com máximo 10 confira 0, 5 e 10 por pulsos ou `/redlogicslim set valor 5`. Espere ângulos de 210°, 270° e 330°. Repita espelhado e altere o máximo com valor parcial. A agulha fica imóvel entre eventos.
+6. Vire a câmera para longe da montagem e retorne. Afaste-se mais de 64 blocos e volte. Confira que as agulhas reaparecem no tempo atual. Com dois jogadores, valide a troca de período, o espelhamento e o retorno após reconexão.
+
 # GATE 5B · Telas e rede
 
 Use o mesmo `redlogicslim-0.5.0-alpha.2.jar` no cliente e no dedicado. O roteiro 5A abaixo permanece como referência histórica. Ao repeti-lo nesta versão, substitua o teste de clique vazio pelos passos seguintes.
