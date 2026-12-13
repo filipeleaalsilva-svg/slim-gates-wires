@@ -104,7 +104,22 @@ public final class WireTicks {
         }
         // Detach first. Callbacks during delivery belong to the next tick.
         WireTicks batch = pending.remove(event.world);
-        if (batch != null) batch.flush(event.world);
+        while (batch != null) {
+            batch.flush(event.world);
+            batch = batch.immediate;
+        }
+    }
+
+    // Only Pulse rising and RS clearing can change output while sampling.
+    // Drain their contacts in this tick, keeping reentrant vanilla notifications detached.
+    private WireTicks immediate;
+
+    void immediate(WireWorld view, Node node, FaceSnapshot old, int connections) {
+        if (immediate == null) immediate = new WireTicks();
+        immediate.before.putIfAbsent(node.pos(), old);
+        for (Node wire : Connections.wires(view, node, connections)) {
+            immediate.before.putIfAbsent(wire.pos(), view.tile(wire.pos()).snapshot());
+        }
     }
 
     private void flush(World world) {
@@ -177,7 +192,7 @@ public final class WireTicks {
         }
         for (BlockPos pos : view.gateListeners) {
             FaceTile tile = view.tile(pos);
-            if (tile != null) tile.sampleGates(view);
+            if (tile != null) tile.sampleGates(view, this);
         }
         long elapsed = System.nanoTime() - start;
         LogManager.getLogger(RedLogicSlim.ID).debug("dim={} tick={} signals={} external={} elapsedNs={} solveNs={} notifyNs={}",

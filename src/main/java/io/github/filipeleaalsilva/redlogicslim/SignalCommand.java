@@ -32,9 +32,15 @@ final class SignalCommand extends CommandBase {
             EnumFacing face = EnumFacing.byIndex(hit.subHit);
             FacePart part = tile.get(face);
             if (part != null && part.gate() != null) {
-                sender.sendMessage(new TextComponentString("gate=" + part.gate() + " id=" + part.gate().ordinal()
+                sender.sendMessage(new TextComponentString("gate=" + part.gate() + " id=" + part.gate().id
                         + " face=" + face.getName() + " shape=" + part.shape() + " rotation=" + part.rotation()
                         + " in=" + (part.state() & 15) + " out=" + (part.state() >>> 4)
+                        + switch (part.gate()) {
+                            case REPEATER -> " index=" + part.shape() + " delay=" + part.gate().delay(part.shape());
+                            case PULSE -> " delay=2";
+                            case RS_LATCH, TOGGLE_LATCH -> " memory=" + part.memory() + " delay=2";
+                            default -> "";
+                        }
                         + " deadline=" + part.deadline()));
                 return;
             }

@@ -124,7 +124,7 @@ public final class FaceTile extends TileEntity {
             FacePart initial = part.withState(part.gate().setup(part.shape(), sample));
             slots[face.getIndex()] = initial;
             expire(face, initial);
-            sampleGate(view, face);
+            sampleGate(view, face, null);
         }
         return true;
     }
@@ -155,8 +155,23 @@ public final class FaceTile extends TileEntity {
         return false;
     }
 
+    void toggle(EnumFacing face) {
+        FacePart part = get(face);
+        replaceGate(face, part.withState(part.logicState().toggle(world.getTotalWorldTime())));
+        click();
+    }
+
+    private void click() {
+        world.playSound(null, pos, net.minecraft.init.SoundEvents.BLOCK_LEVER_CLICK,
+                net.minecraft.util.SoundCategory.BLOCKS, .15f, .5f);
+    }
+
     void configure(EnumFacing face, boolean sneaking) {
-        FacePart part = get(face).configure(sneaking);
+        FacePart old = get(face);
+        if (sneaking && old.gate().shapes() == 1) return;
+        FacePart part = old.configure(sneaking);
+        if (sneaking && old.gate() == GateLogic.RS_LATCH)
+            part = part.withState(old.logicState().mirrorLatch(world.getTotalWorldTime()));
         WireTicks.enqueue(world, pos, snapshot, true);
         WireTicks.orientationChanged(world, pos, face);
         replaceGate(face, part);
@@ -172,8 +187,9 @@ public final class FaceTile extends TileEntity {
 
     void expire(EnumFacing face, FacePart part) {
         // Release the deadline before the scheduled calculation. Never publish the intermediate state.
-        slots[face.getIndex()] = part.withState(new GateLogic.State(part.state(), -1));
-        FacePart next = part.withState(part.gate().expire(part.shape(), part.state()));
+        slots[face.getIndex()] = part.withState(new GateLogic.State(part.state(), -1, part.memory()));
+        FacePart next = part.withState(part.gate().expire(part.shape(), part.logicState(),
+                world.getTotalWorldTime(), world.rand::nextBoolean));
         WireTicks.enqueue(world, pos, snapshot, false);
         replaceGate(face, next);
         if ((part.state() >>> 4) != (next.state() >>> 4) || part.deadline() == 0) {
@@ -181,18 +197,24 @@ public final class FaceTile extends TileEntity {
         }
     }
 
-    void sampleGates(WireWorld view) {
+    void sampleGates(WireWorld view, WireTicks batch) {
         for (EnumFacing face : EnumFacing.values()) {
-            if (get(face) != null && get(face).gate() != null) sampleGate(view, face);
+            if (get(face) != null && get(face).gate() != null) sampleGate(view, face, batch);
         }
     }
 
-    private void sampleGate(WireWorld view, EnumFacing face) {
+    private void sampleGate(WireWorld view, EnumFacing face, WireTicks batch) {
         FacePart part = get(face);
+        if (part.gate() == GateLogic.REPEATER && part.deadline() >= 0) return;
         int sample = view.sample(new Connections.Node(pos, face), part, connMap(face));
-        var state = new GateLogic.State(part.state(), part.deadline());
+        var state = part.logicState();
         var next = part.gate().change(part.shape(), state, sample, world.getTotalWorldTime());
-        if (!state.equals(next)) replaceGate(face, part.withState(next));
+        if (state.equals(next)) return;
+        if (part.gate() == GateLogic.TOGGLE_LATCH && state.memory() != next.memory()) click();
+        if (batch != null && (state.bits() >> 4) != (next.bits() >> 4)) {
+            batch.immediate(view, new Connections.Node(pos, face), snapshot, connMap(face));
+        }
+        replaceGate(face, part.withState(next));
     }
 
     private void sync() {
