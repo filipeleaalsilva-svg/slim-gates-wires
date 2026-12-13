@@ -10,3 +10,5 @@ A base OBJ e os 24 PNGs dos portões listados em ASSETS.md são do Project Red,
 sob a mesma licença MIT. As tochas referenciam o atlas do Minecraft.
 As 13 máscaras, a textura da alavanca e seus dois OBJ da Fase 4 vêm do Project Red
 sob a mesma licença MIT. Os caminhos originais constam em ASSETS.md.
+O ícone do item Pointer vem do Project Red sob a mesma licença MIT. Ver ASSETS.md.
+As 12 máscaras de trilhas, as três texturas de chip e ponteiro e os dois OBJ do GATE 5C vêm do Project Red sob licença MIT. Ver ASSETS.md.

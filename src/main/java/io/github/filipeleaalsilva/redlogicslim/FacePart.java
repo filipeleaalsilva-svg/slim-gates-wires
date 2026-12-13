@@ -3,7 +3,13 @@ package io.github.filipeleaalsilva.redlogicslim;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 
-public record FacePart(int type, int color, int rotation, int shape, long deadline, GateLogic gate, int state, int memory) {
+public record FacePart(int type, int color, int rotation, int shape, long deadline, GateLogic gate,
+                       int state, int memory, GateLogic.Settings settings) {
+    public FacePart(int type, int color, int rotation, int shape, long deadline, GateLogic gate, int state, int memory) {
+        this(type, color, rotation, shape, deadline, gate, state, memory,
+                gate == null ? GateLogic.Settings.NONE : gate.defaults());
+    }
+
     public FacePart(int type, int color, int rotation, int shape, long deadline, GateLogic gate, int state) {
         this(type, color, rotation, shape, deadline, gate, state, 0);
     }
@@ -19,16 +25,16 @@ public record FacePart(int type, int color, int rotation, int shape, long deadli
     }
 
     FacePart withState(GateLogic.State next) {
-        return new FacePart(type, color, rotation, shape, next.deadline(), gate, next.bits() & 255, next.memory());
+        return new FacePart(type, color, rotation, shape, next.deadline(), gate, next.bits() & 255, next.memory(), next.settings());
     }
 
     GateLogic.State logicState() {
-        return new GateLogic.State(state, deadline, memory);
+        return new GateLogic.State(state, deadline, memory, settings);
     }
 
     FacePart configure(boolean sneaking) {
         return new FacePart(type, color, sneaking ? rotation : (rotation + 1) & 3,
-                sneaking ? gate.cycle(shape) : shape, deadline, gate, state, memory);
+                sneaking ? gate.cycle(shape) : shape, deadline, gate, state, memory, settings);
     }
 
     boolean acceptsPort(int face, int direction) {
@@ -78,7 +84,23 @@ public record FacePart(int type, int color, int rotation, int shape, long deadli
         return new ItemStack(type == RED_ALLOY ? RedLogicSlim.RED_ALLOY_WIRE : RedLogicSlim.PLACEHOLDER);
     }
 
-    NBTTagCompound save() {
+    FacePart resume(long now, long day, long elapsed) {
+        if (gate == GateLogic.SEQUENCER)
+            return withState(GateLogic.sequence(shape, settings.max(), now, day));
+        if (gate == GateLogic.COUNTER && deadline < 0)
+            return withState(new GateLogic.State((GateLogic.counterOutput(settings) << 4) | (state & 15), -1, settings));
+        if (gate == GateLogic.TIMER && elapsed < 0 && deadline < 0 && state == 0)
+            return withState(new GateLogic.State(0, now + settings.max(), settings));
+        if (gate == GateLogic.TIMER && elapsed >= 0 && state < 16) {
+            long due = now + Math.max(0, settings.max() - elapsed);
+            return withState(new GateLogic.State(state, due, settings));
+        }
+        return this;
+    }
+
+    NBTTagCompound save() { return save(0); }
+
+    NBTTagCompound save(long now) {
         NBTTagCompound tag = new NBTTagCompound();
         tag.setInteger("Type", type);
         tag.setInteger("Color", color);
@@ -88,6 +110,15 @@ public record FacePart(int type, int color, int rotation, int shape, long deadli
         if (gate != null) {
             tag.setInteger("Gate", gate.id);
             tag.setByte("State", (byte) state);
+            if (gate == GateLogic.TIMER || gate == GateLogic.SEQUENCER)
+                tag.setInteger("PointerMax", settings.max());
+            if (gate == GateLogic.TIMER) tag.setLong("Elapsed", GateLogic.elapsed(logicState(), now));
+            if (gate == GateLogic.COUNTER) {
+                tag.setInteger("Value", settings.value());
+                tag.setInteger("Max", settings.max());
+                tag.setInteger("Incr", settings.incr());
+                tag.setInteger("Decr", settings.decr());
+            }
             if (gate == GateLogic.RS_LATCH || gate == GateLogic.TOGGLE_LATCH)
                 tag.setByte("State2", (byte) memory);
         }
@@ -101,9 +132,20 @@ public record FacePart(int type, int color, int rotation, int shape, long deadli
             int id = tag.getInteger("Gate");
             int shape = tag.getInteger("Shape");
             if (!tag.hasKey("Gate", 3) || !GateLogic.valid(id) || shape < 0 || shape >= GateLogic.byId(id).shapes()) return null;
+            GateLogic gate = GateLogic.byId(id);
+            GateLogic.Settings settings = gate.defaults();
+            if (gate == GateLogic.COUNTER && tag.hasKey("Max")) {
+                int limit = Math.clamp(tag.getInteger("Max"), 1, 32767);
+                settings = new GateLogic.Settings(limit, Math.clamp(tag.getInteger("Value"),0,limit),
+                        Math.clamp(tag.getInteger("Incr"),1,32767), Math.clamp(tag.getInteger("Decr"),1,32767));
+            }
+            if ((gate == GateLogic.TIMER || gate == GateLogic.SEQUENCER) && tag.hasKey("PointerMax")) {
+                int max = Math.max(gate == GateLogic.TIMER ? 2 : 4,tag.getInteger("PointerMax"));
+                settings = GateLogic.Settings.period(gate == GateLogic.TIMER ? Math.min(max,Integer.MAX_VALUE-2) : max);
+            }
             return new FacePart(GATE, -1, tag.getInteger("Rotation") & 3, shape,
                     tag.hasKey("Deadline") ? tag.getLong("Deadline") : -1,
-                    GateLogic.byId(id), Byte.toUnsignedInt(tag.getByte("State")), Byte.toUnsignedInt(tag.getByte("State2")));
+                    gate, Byte.toUnsignedInt(tag.getByte("State")), Byte.toUnsignedInt(tag.getByte("State2")), settings);
         }
         if (type == INSULATED && (!tag.hasKey("Color", 3) || !validColor(tag.getInteger("Color")))) return null;
         return new FacePart(type, tag.hasKey("Color") ? tag.getInteger("Color") : -1,

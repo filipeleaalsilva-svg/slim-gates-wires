@@ -27,7 +27,10 @@ final class GateModel {
     static final String ROOT = "blocks/integration/";
     private final TextureAtlasSprite base, border, off, on, unlit, lit;
     private final Map<Layout, List<List<Rect>>> masks = new HashMap<>();
-    private final TextureAtlasSprite lever;
+    private final TextureAtlasSprite lever, chipOff, chipOn;
+    final TextureAtlasSprite pointerSprite;
+    final List<Vertex[]> pointer;
+    private final List<List<Vertex[]>> chips;
     private final List<Vertex[]> leverOn, leverOff;
     private final List<Vertex[]> plate;
 
@@ -52,7 +55,13 @@ final class GateModel {
         unlit = atlas.getAtlasSprite("minecraft:blocks/redstone_torch_off");
         lit = atlas.getAtlasSprite("minecraft:blocks/redstone_torch_on");
         lever = atlas.getAtlasSprite(root + "lever");
+        chipOff = atlas.getAtlasSprite(root + "yellowchipoff");
+        chipOn = atlas.getAtlasSprite(root + "yellowchipon");
+        pointerSprite = atlas.getAtlasSprite(root + "pointer");
         try {
+            pointer = readObj("pointer",0,0,0);
+            chips = List.of(readObj("chip",8,0,5.5f),readObj("chip",11.5f,0,11.5f),
+                    readObj("chip",4.5f,0,11.5f));
             plate = readObj("base", 8, 0, 8);
             leverOn = readObj("leveron", 11, 2, 8);
             leverOff = readObj("leveroff", 11, 2, 8);
@@ -81,21 +90,63 @@ final class GateModel {
     }
 
     List<BakedQuad> mesh(GateLogic gate, EnumFacing face, int rotation, int shape, int state) {
-        int variant = gate == GateLogic.REPEATER || gate == GateLogic.RS_LATCH ? shape : 0;
+        int variant = gate == GateLogic.REPEATER || gate == GateLogic.RS_LATCH || gate == GateLogic.COUNTER ? shape : 0;
         return cache.computeIfAbsent(new Key(gate, face, rotation, variant, lights(gate, shape, state)), this::assemble);
+    }
+
+    // Cache the needle independently so each angle is shared across all track and torch states.
+    List<BakedQuad> withPointer(List<BakedQuad> body, EnumFacing face, int rotation, int shape, int degrees) {
+        Frame frame = Frame.of(face,rotation);
+        boolean clock = degrees == 0;
+        if (shape == 1) frame = frame.reflected();
+        var needle = components.computeIfAbsent(new Component(frame, degrees, pointerSprite),
+                c -> needle(c.frame, degrees, clock));
+        var result = new ArrayList<BakedQuad>(body.size()+needle.size());
+        result.addAll(body);
+        result.addAll(needle);
+        return result;
+    }
+
+    private List<BakedQuad> needle(Frame frame, int degrees, boolean clock) {
+        double angle = Math.PI - Math.toRadians(degrees);
+        double scale = clock ? 1 : 1.2;
+        float cos = (float)(scale * Math.cos(angle)), sin = (float)(scale * Math.sin(angle));
+        var quads = new ArrayList<BakedQuad>();
+        for (Vertex[] source : pointer) {
+            Vertex[] quad = new Vertex[4];
+            for (int i=0; i<4; i++) {
+                Vertex v = source[i];
+                quad[i] = new Vertex((clock ? 8 : 11)+cos*v.x()+sin*v.z(), 7+v.y(),
+                        8+cos*v.z()-sin*v.x(),v.u(),v.v());
+            }
+            quads.add(bake(frame,pointerSprite,quad,0));
+        }
+        return List.copyOf(quads);
+    }
+
+    private List<BakedQuad> plateMesh(Frame frame) {
+        return components.computeIfAbsent(new Component(frame, plate, base),
+                c -> plate.stream().map(q -> bake(frame, base, q, .0002f)).toList());
     }
 
     private List<BakedQuad> assemble(Key key) {
         Frame regular = Frame.of(key.face, key.rotation);
-        Frame frame = key.gate == GateLogic.RS_LATCH && (key.variant & 1) != 0 ? regular.reflected() : regular;
+        Frame frame = (key.gate == GateLogic.RS_LATCH || key.gate == GateLogic.COUNTER) && (key.variant & 1) != 0 ? regular.reflected() : regular;
         Lights lights = key.lights;
         var result = new ArrayList<BakedQuad>();
-        result.addAll(components.computeIfAbsent(new Component(frame, plate, base),
-                c -> plate.stream().map(q -> bake(frame, base, q, .0002f)).toList()));
+        result.addAll(plateMesh(frame));
         if (key.gate == GateLogic.TOGGLE_LATCH) {
             var handle = (lights.torches() & 1) != 0 ? leverOn : leverOff;
             result.addAll(components.computeIfAbsent(new Component(frame, handle, lever),
                     c -> handle.stream().map(q -> bake(frame, lever, q, 0)).toList()));
+        }
+        if (key.gate == GateLogic.RANDOMIZER) {
+            for (int i=0; i<chips.size(); i++) {
+                var chip = chips.get(i);
+                var sprite = (lights.torches() & 1 << i) == 0 ? chipOff : chipOn;
+                result.addAll(components.computeIfAbsent(new Component(frame,chip,sprite),
+                        c -> chip.stream().map(q -> bake(frame,sprite,q,0)).toList()));
+            }
         }
         var tracks = masks.get(layout(key.gate, key.variant));
         for (int i = 0; i < tracks.size(); i++) {
@@ -134,7 +185,7 @@ final class GateModel {
         var quads = new ArrayList<BakedQuad>(5);
         float x = t.x(), z = t.z();
         quads.add(top(frame, sprite, x-1, z-1, x+1, z+1, t.height(), 7, 6, 9, 8));
-        sides(quads, frame, sprite, x-1, z-1, x+1, z+1, 0, t.height()+1, true);
+        sides(quads, frame, sprite, x-1, z-1, x+1, z+1, Math.max(0,t.height()-10), t.height()+1, true);
         return List.copyOf(quads);
     }
 

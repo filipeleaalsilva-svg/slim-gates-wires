@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PEP",
+    "WWW",
+    "EWE"
+  ],
+  "key": {
+    "P": {
+      "item": "redlogicslim:plate"
+    },
+    "E": {
+      "item": "minecraft:glowstone_dust"
+    },
+    "W": {
+      "item": "redlogicslim:conductive_plate"
+    }
+  },
+  "result": {
+    "item": "redlogicslim:gate",
+    "data": 11,
+    "count": 1
+  }
+}

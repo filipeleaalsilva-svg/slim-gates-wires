@@ -3,6 +3,7 @@ package io.github.filipeleaalsilva.redlogicslim.client;
 import io.github.filipeleaalsilva.redlogicslim.Connections;
 import io.github.filipeleaalsilva.redlogicslim.FacePart;
 import io.github.filipeleaalsilva.redlogicslim.FaceRules;
+import io.github.filipeleaalsilva.redlogicslim.GateLogic;
 import io.github.filipeleaalsilva.redlogicslim.FaceSnapshot;
 import io.github.filipeleaalsilva.redlogicslim.WireAppearance;
 import net.minecraft.block.state.IBlockState;
@@ -94,7 +95,10 @@ final class FaceModel implements IBakedModel {
         var part = slot.part();
         if (part.gate() != null) {
             if (layer != null && layer != BlockRenderLayer.CUTOUT) return List.of();
-            return gates.mesh(part.gate(), face, part.rotation(), part.shape(), part.state());
+            var body = gates.mesh(part.gate(), face, part.rotation(), part.shape(), part.state());
+            if (part.gate() != GateLogic.COUNTER) return body;
+            return gates.withPointer(body,face,part.rotation(),part.shape(),
+                    GateGeometry.counterDegrees(part.settings().value(),part.settings().max()));
         }
         if (layer != null && layer != BlockRenderLayer.SOLID) return List.of();
         if (!slot.part().wire()) {

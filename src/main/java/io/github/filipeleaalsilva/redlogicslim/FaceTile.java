@@ -6,6 +6,7 @@ import net.minecraft.network.NetworkManager;
 import net.minecraft.network.play.server.SPacketUpdateTileEntity;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
+import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraftforge.fml.relauncher.Side;
@@ -19,6 +20,21 @@ public final class FaceTile extends TileEntity {
     private final int[] connections = new int[6];
     private final byte[] signals = new byte[6];
     private volatile int occupied;
+    // World time may not be available yet when Minecraft deserializes a chunk.
+    private long[] paused;
+    private boolean loaded;
+    // Lifetime of the installed part, independent of immutable state replacements.
+    private long[] installations;
+
+    public long installation(EnumFacing face) {
+        return installations == null ? 0 : installations[face.getIndex()];
+    }
+
+    private void identify(EnumFacing face, FacePart part) {
+        if (part == null || !GateAdjustment.supported(part.gate())) return;
+        if (installations == null) installations = new long[6];
+        installations[face.getIndex()] = java.util.concurrent.ThreadLocalRandom.current().nextLong(1, Long.MAX_VALUE);
+    }
 
     public int signal(EnumFacing face) {
         return Byte.toUnsignedInt(signals[face.getIndex()]);
@@ -38,12 +54,29 @@ public final class FaceTile extends TileEntity {
         return snapshot;
     }
 
+    private AxisAlignedBB pointerBounds;
+
+    @Override @SideOnly(Side.CLIENT)
+    public boolean hasFastRenderer() { return true; }
+
+    @Override @SideOnly(Side.CLIENT)
+    public boolean shouldRenderInPass(int pass) { return pass == 0 && pointerBounds != null; }
+
+    @Override @SideOnly(Side.CLIENT)
+    public AxisAlignedBB getRenderBoundingBox() {
+        return pointerBounds == null ? super.getRenderBoundingBox() : pointerBounds;
+    }
+
     private void publish() {
         var visible = new ArrayList<FaceSnapshot.Slot>(6);
+        boolean hasPointer = false;
         for (EnumFacing face : EnumFacing.values()) {
             FacePart part = get(face);
+            if (part != null && (part.gate() == GateLogic.TIMER || part.gate() == GateLogic.SEQUENCER)) hasPointer = true;
             if (part != null) visible.add(new FaceSnapshot.Slot(face, part, connMap(face), signal(face)));
         }
+        if (!hasPointer) pointerBounds = null;
+        else if (pointerBounds == null && world != null && world.isRemote) pointerBounds = new AxisAlignedBB(pos);
         snapshot = new FaceSnapshot(visible);
     }
 
@@ -66,11 +99,28 @@ public final class FaceTile extends TileEntity {
 
     @Override
     public void onLoad() {
-        if (world.isRemote) return;
+        if (world.isRemote || loaded) return;
+        loaded = true;
+        restoreGates();
+    }
+
+    private void restoreGates() {
+        installations = null;
         for (EnumFacing face : EnumFacing.values()) {
             FacePart part = get(face);
-            if (part != null && part.gate() != null) WireTicks.schedule(world, pos, face, part);
+            if (part == null || part.gate() == null) continue;
+            identify(face, part);
+            long elapsed = paused == null ? -1 : paused[face.getIndex()];
+            FacePart restored = part.resume(world.getTotalWorldTime(), world.getWorldTime(), elapsed);
+            if (!restored.equals(part)) {
+                WireTicks.enqueue(world, pos, snapshot, false);
+                slots[face.getIndex()] = restored;
+                markDirty();
+                publish();
+            }
+            WireTicks.schedule(world, pos, face, get(face));
         }
+        paused = null;
         WireWorld.refresh(world, pos);
     }
 
@@ -83,7 +133,9 @@ public final class FaceTile extends TileEntity {
 
     @Override
     public void onChunkUnload() {
+        loaded = false;
         cancelGates();
+        // The chunk has already been saved. markDirty() here would load it again.
         if (!world.isRemote) WireTicks.forget(world, pos);
         WireWorld.refresh(world, pos);
     }
@@ -114,6 +166,7 @@ public final class FaceTile extends TileEntity {
 
     boolean insert(EnumFacing face, FacePart part) {
         if (world.isRemote || !canInsert(face, part.type())) return false;
+        identify(face, part);
         slots[face.getIndex()] = part;
         occupied |= FaceRules.bit(face.getIndex());
         markDirty();
@@ -121,9 +174,14 @@ public final class FaceTile extends TileEntity {
         if (part.gate() != null) {
             WireWorld view = new WireWorld(world);
             int sample = view.sample(new Connections.Node(pos, face), part, connMap(face));
-            FacePart initial = part.withState(part.gate().setup(part.shape(), sample));
-            slots[face.getIndex()] = initial;
-            expire(face, initial);
+            FacePart initial = part.withState(part.gate().initialize(part.shape(), sample,
+                    world.getTotalWorldTime(), world.getWorldTime(), () -> world.rand.nextInt(8)));
+            if (initial.deadline() == 0) {
+                slots[face.getIndex()] = initial;
+                expire(face, initial);
+            } else {
+                replaceGate(face, initial);
+            }
             sampleGate(view, face, null);
         }
         return true;
@@ -137,6 +195,7 @@ public final class FaceTile extends TileEntity {
             WireTicks.schedule(world, pos, face, null);
             WireTicks.orientationChanged(world, pos, face);
         }
+        if (installations != null) installations[face.getIndex()] = 0;
         slots[face.getIndex()] = null;
         setSignal(face, 0);
         occupied &= ~FaceRules.bit(face.getIndex());
@@ -174,8 +233,25 @@ public final class FaceTile extends TileEntity {
             part = part.withState(old.logicState().mirrorLatch(world.getTotalWorldTime()));
         WireTicks.enqueue(world, pos, snapshot, true);
         WireTicks.orientationChanged(world, pos, face);
+        if (sneaking && part.gate() == GateLogic.SEQUENCER)
+            part = part.resume(world.getTotalWorldTime(),world.getWorldTime(),-1);
         replaceGate(face, part);
         WireWorld.refresh(world, pos);
+    }
+
+    FacePart edit(EnumFacing face, String field, int request) {
+        FacePart old = get(face);
+        long now = world.getTotalWorldTime();
+        var next = old.gate().edit(old.shape(),old.logicState(),field,request,now,world.getWorldTime());
+        if (next.equals(old.logicState())) return old;
+        // Direct value editing exists only in the debug command. Publish like an input edge.
+        if (field.equals("valor")) next = new GateLogic.State(next.bits(), next.due(now), next.settings());
+        FacePart part = old.withState(next);
+        if (old.state() != part.state()) WireTicks.enqueue(world, pos, snapshot, false);
+        replaceGate(face, part);
+        if (old.state() != part.state()) WireWorld.refresh(world,pos);
+        if (part.gate() == GateLogic.COUNTER) click();
+        return part;
     }
 
     private void replaceGate(EnumFacing face, FacePart next) {
@@ -187,10 +263,14 @@ public final class FaceTile extends TileEntity {
 
     void expire(EnumFacing face, FacePart part) {
         // Release the deadline before the scheduled calculation. Never publish the intermediate state.
-        slots[face.getIndex()] = part.withState(new GateLogic.State(part.state(), -1, part.memory()));
-        FacePart next = part.withState(part.gate().expire(part.shape(), part.logicState(),
-                world.getTotalWorldTime(), world.rand::nextBoolean));
+        slots[face.getIndex()] = part.withState(new GateLogic.State(part.state(), -1, part.memory(), part.settings()));
+        FacePart next = part.withState(part.gate().fire(part.shape(), part.logicState(),
+                world.getTotalWorldTime(), world.getWorldTime(), () -> world.rand.nextInt(8), world.rand::nextBoolean));
         WireTicks.enqueue(world, pos, snapshot, false);
+        if (part.gate() == GateLogic.COUNTER && GateLogic.counterOutput(part.settings()) != part.state())
+            WireTicks.counterChanged(world,pos,face,part.rotation());
+        if ((part.gate() == GateLogic.TIMER && next.state() >= 16)
+                || (part.gate() == GateLogic.SEQUENCER && part.state() != next.state())) click();
         replaceGate(face, next);
         if ((part.state() >>> 4) != (next.state() >>> 4) || part.deadline() == 0) {
             WireWorld.refresh(world, pos);
@@ -205,11 +285,14 @@ public final class FaceTile extends TileEntity {
 
     private void sampleGate(WireWorld view, EnumFacing face, WireTicks batch) {
         FacePart part = get(face);
+        if (part.gate() == GateLogic.SEQUENCER) return;
         if (part.gate() == GateLogic.REPEATER && part.deadline() >= 0) return;
         int sample = view.sample(new Connections.Node(pos, face), part, connMap(face));
         var state = part.logicState();
-        var next = part.gate().change(part.shape(), state, sample, world.getTotalWorldTime());
+        var next = part.gate().sample(part.shape(), state, sample, world.getTotalWorldTime(),
+                () -> world.rand.nextInt(8));
         if (state.equals(next)) return;
+        if (part.gate() == GateLogic.COUNTER && next.settings().value() != state.settings().value()) click();
         if (part.gate() == GateLogic.TOGGLE_LATCH && state.memory() != next.memory()) click();
         if (batch != null && (state.bits() >> 4) != (next.bits() >> 4)) {
             batch.immediate(view, new Connections.Node(pos, face), snapshot, connMap(face));
@@ -231,7 +314,7 @@ public final class FaceTile extends TileEntity {
         for (EnumFacing face : EnumFacing.values()) {
             FacePart part = get(face);
             if (part != null) {
-                NBTTagCompound data = part.save();
+                NBTTagCompound data = part.save(world == null ? 0 : world.getTotalWorldTime());
                 if (part.wire()) data.setByte("Signal", signals[face.getIndex()]);
                 faces.setTag(face.getName(), data);
             }
@@ -242,11 +325,26 @@ public final class FaceTile extends TileEntity {
 
     @Override
     public void readFromNBT(NBTTagCompound tag) {
+        // /setblock and structure placement can supply NBT after the empty tile's onLoad.
+        if (loaded) {
+            WireTicks.enqueue(world, pos, snapshot, true);
+            cancelGates();
+        }
         super.readFromNBT(tag);
         NBTTagCompound faces = tag.getCompoundTag("Faces");
+        paused = null;
         int mask = 0;
         for (EnumFacing face : EnumFacing.values()) {
-            FacePart part = FacePart.load(faces.getCompoundTag(face.getName()));
+            NBTTagCompound data = faces.getCompoundTag(face.getName());
+            FacePart part = FacePart.load(data);
+            if (part != null && part.gate() == GateLogic.TIMER && data.hasKey("Elapsed")
+                    && (world == null || !world.isRemote)) {
+                if (paused == null) {
+                    paused = new long[6];
+                    java.util.Arrays.fill(paused, -1);
+                }
+                paused[face.getIndex()] = data.getLong("Elapsed");
+            }
             slots[face.getIndex()] = part;
             signals[face.getIndex()] = part != null && part.wire()
                     ? faces.getCompoundTag(face.getName()).getByte("Signal") : 0;
@@ -254,11 +352,19 @@ public final class FaceTile extends TileEntity {
         }
         occupied = mask;
         publish();
+        if (loaded) {
+            restoreGates();
+            sync();
+        }
     }
 
     @Override
     public NBTTagCompound getUpdateTag() {
         NBTTagCompound tag = writeToNBT(new NBTTagCompound());
+        if (installations != null) for (EnumFacing face : EnumFacing.values()) {
+            long id = installation(face);
+            if (id != 0) tag.getCompoundTag("Faces").getCompoundTag(face.getName()).setLong("Installation", id);
+        }
         tag.setIntArray("Connections", connections.clone());
         return tag;
     }
@@ -271,6 +377,13 @@ public final class FaceTile extends TileEntity {
     @Override
     public void handleUpdateTag(NBTTagCompound tag) {
         readFromNBT(tag);
+        installations = null;
+        for (EnumFacing face : EnumFacing.values()) {
+            long id = tag.getCompoundTag("Faces").getCompoundTag(face.getName()).getLong("Installation");
+            if (id == 0) continue;
+            if (installations == null) installations = new long[6];
+            installations[face.getIndex()] = id;
+        }
         int[] maps = tag.getIntArray("Connections");
         if (maps.length == 6) System.arraycopy(maps, 0, connections, 0, 6);
         publish();

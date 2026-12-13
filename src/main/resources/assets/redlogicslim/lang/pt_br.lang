@@ -32,3 +32,14 @@ item.redlogicslim.gate.pulse.name=Formador de Pulso
 item.redlogicslim.gate.repeater.name=Repetidor
 item.redlogicslim.gate.rs_latch.name=Trava RS
 item.redlogicslim.gate.toggle_latch.name=Trava de Alternância
+item.redlogicslim.pointer.name=Ponteiro
+item.redlogicslim.gate.randomizer.name=Aleatorizador
+item.redlogicslim.gate.timer.name=Temporizador
+item.redlogicslim.gate.sequencer.name=Sequenciador
+item.redlogicslim.gate.counter.name=Contador
+
+redlogicslim.gui.maximum=Máximo  %s
+redlogicslim.gui.increment=Incremento  %s
+redlogicslim.gui.decrement=Decremento  %s
+redlogicslim.gui.value=Valor  %s
+redlogicslim.gui.interval=Intervalo  %s s  (%s ticks)
