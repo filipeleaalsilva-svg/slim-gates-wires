@@ -1,0 +1,164 @@
+package io.github.filipeleaalsilva.redlogicslim.client;
+
+import io.github.filipeleaalsilva.redlogicslim.GateLogic;
+import io.github.filipeleaalsilva.redlogicslim.RedLogicSlim;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
+import net.minecraft.client.resources.IResource;
+import net.minecraft.util.EnumFacing;
+import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
+
+import javax.imageio.ImageIO;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+
+import static io.github.filipeleaalsilva.redlogicslim.client.GateGeometry.*;
+
+@SideOnly(Side.CLIENT)
+final class GateModel {
+    static final String ROOT = "blocks/integration/";
+    private final TextureAtlasSprite base, border, off, on, unlit, lit;
+    private final Map<GateLogic, List<List<Rect>>> masks = new EnumMap<>(GateLogic.class);
+    private final List<Vertex[]> plate;
+
+    private record Key(GateLogic gate, EnumFacing face, int rotation, Lights lights) {}
+    private final Map<Key, List<BakedQuad>> cache = new ConcurrentHashMap<>();
+    // Each orientation shares the same base and the same component quads across all states.
+    private record Component(Frame frame, Object shape, TextureAtlasSprite sprite) {}
+    private final Map<Component, List<BakedQuad>> components = new ConcurrentHashMap<>();
+
+    private static IResource resource(String path) throws IOException {
+        return Minecraft.getMinecraft().getResourceManager().getResource(
+                new ResourceLocation(RedLogicSlim.ID, "textures/" + path));
+    }
+
+    GateModel() {
+        var atlas = Minecraft.getMinecraft().getTextureMapBlocks();
+        String root = RedLogicSlim.ID + ":" + ROOT;
+        base = atlas.getAtlasSprite(root + "base");
+        border = atlas.getAtlasSprite(root + "surface/bordermatte");
+        off = atlas.getAtlasSprite(root + "surface/wirematte-off");
+        on = atlas.getAtlasSprite(root + "surface/wirematte-on");
+        unlit = atlas.getAtlasSprite("minecraft:blocks/redstone_torch_off");
+        lit = atlas.getAtlasSprite("minecraft:blocks/redstone_torch_on");
+        try (var obj = resource("obj/integration/base.obj")) {
+            plate = base(new InputStreamReader(obj.getInputStream(), StandardCharsets.UTF_8));
+            for (GateLogic gate : GateLogic.values()) {
+                var tracks = new ArrayList<List<Rect>>();
+                String name = gate.name().toLowerCase(Locale.ROOT);
+                for (int i = 0; i < 4; i++) {
+                    try (var mask = resource(ROOT + "surface/" + name + "-" + i + ".png")) {
+                        tracks.add(rectangles(ImageIO.read(mask.getInputStream())));
+                    }
+                }
+                masks.put(gate, tracks);
+            }
+        } catch (IOException ex) {
+            throw new UncheckedIOException("Loading gate geometry", ex);
+        }
+    }
+
+    List<BakedQuad> mesh(GateLogic gate, EnumFacing face, int rotation, int shape, int state) {
+        return cache.computeIfAbsent(new Key(gate, face, rotation, lights(gate, shape, state)), this::assemble);
+    }
+
+    private List<BakedQuad> assemble(Key key) {
+        Frame frame = Frame.of(key.face, key.rotation);
+        Lights lights = key.lights;
+        var result = new ArrayList<BakedQuad>();
+        result.addAll(components.computeIfAbsent(new Component(frame, plate, base),
+                c -> plate.stream().map(q -> bake(frame, base, q, .0002f)).toList()));
+        for (int i = 0; i < 4; i++) {
+            int bit = 1 << i;
+            var sprite = (lights.disabled() & bit) != 0 ? border : (lights.on() & bit) != 0 ? on : off;
+            for (Rect rect : masks.get(key.gate).get(i)) {
+                result.addAll(components.computeIfAbsent(new Component(frame, rect, sprite),
+                        c -> track(frame, rect, sprite)));
+            }
+        }
+        var torches = torches(key.gate);
+        for (int i = 0; i < torches.size(); i++) {
+            Torch torch = torches.get(i);
+            var sprite = (lights.torches() & 1 << i) != 0 ? lit : unlit;
+            result.addAll(components.computeIfAbsent(new Component(frame, torch, sprite),
+                    c -> torch(frame, torch, sprite)));
+        }
+        return List.copyOf(result);
+    }
+
+    private List<BakedQuad> track(Frame frame, Rect rect, TextureAtlasSprite sprite) {
+        var quads = new ArrayList<BakedQuad>(10);
+        for (int layer = 0; layer < 2; layer++) {
+            Rect r = layer == 0 ? rect.border() : rect;
+            var texture = layer == 0 ? border : sprite;
+            float d = layer == 0 ? .0032f : 0;
+            float x = r.x()/2f + d, z = r.z()/2f + d, endX = r.endX()/2f - d, endZ = r.endZ()/2f - d;
+            float h = layer == 0 ? 2.16f : 2.32f;
+            quads.add(top(frame, texture, x, z, endX, endZ, h, x, z, endX, endZ));
+            sides(quads, frame, texture, x, z, endX, endZ, 2, h, false);
+        }
+        return List.copyOf(quads);
+    }
+
+    private static List<BakedQuad> torch(Frame frame, Torch t, TextureAtlasSprite sprite) {
+        var quads = new ArrayList<BakedQuad>(5);
+        float x = t.x(), z = t.z();
+        quads.add(top(frame, sprite, x-1, z-1, x+1, z+1, t.height(), 7, 6, 9, 8));
+        sides(quads, frame, sprite, x-1, z-1, x+1, z+1, 0, t.height()+1, true);
+        return List.copyOf(quads);
+    }
+
+    private static BakedQuad top(Frame frame, TextureAtlasSprite sprite, float x, float z, float X, float Z,
+                                 float h, float u, float v, float U, float V) {
+        return bake(frame, sprite, new Vertex[]{
+                new Vertex(x,h,Z,u,V), new Vertex(X,h,Z,U,V),
+                new Vertex(X,h,z,U,v), new Vertex(x,h,z,u,v)}, 0);
+    }
+
+    private static void sides(List<BakedQuad> out, Frame frame, TextureAtlasSprite sprite,
+                              float x, float z, float X, float Z, float low, float high, boolean torch) {
+        float pad = torch ? 1 : 0;
+        float[][] edges = {{x-pad,Z,X+pad,Z}, {X,Z+pad,X,z-pad}, {X+pad,z,x-pad,z}, {x,z-pad,x,Z+pad}};
+        for (float[] e : edges) {
+            float u = torch ? 6 : e[0] == e[2] ? Math.min(e[1], e[3]) : Math.min(e[0], e[2]);
+            float U = u + Math.abs(e[2]-e[0]) + Math.abs(e[3]-e[1]);
+            float v = torch ? 5 : 16-high, V = v + high-low;
+            out.add(bake(frame, sprite, new Vertex[]{
+                    new Vertex(e[0],low,e[1],u,V), new Vertex(e[2],low,e[3],U,V),
+                    new Vertex(e[2],high,e[3],U,v), new Vertex(e[0],high,e[1],u,v)}, 0));
+        }
+    }
+
+    // ITEM format stores position, white color, atlas UV and a packed signed normal.
+    private static BakedQuad bake(Frame frame, TextureAtlasSprite sprite, Vertex[] quad, float inset) {
+        var a = quad[0]; var b = quad[1]; var c = quad[2];
+        float x = b.x()-a.x(), y = b.y()-a.y(), z = b.z()-a.z();
+        float X = c.x()-a.x(), Y = c.y()-a.y(), Z = c.z()-a.z();
+        float[] n = frame.vector(y*Z-z*Y, z*X-x*Z, x*Y-y*X);
+        EnumFacing face = EnumFacing.getFacingFromVector(n[0], n[1], n[2]);
+        var normal = face.getDirectionVec();
+        int packed = (127*normal.getX() & 255) | ((127*normal.getY() & 255) << 8) | ((127*normal.getZ() & 255) << 16);
+        float midU = (a.u()+c.u())/2, midV = (a.v()+c.v())/2;
+        int[] data = new int[28];
+        int i = 0;
+        for (Vertex v : quad) {
+            float[] p = frame.vector(v.x()-8, v.y()-8, v.z()-8);
+            data[i++] = Float.floatToRawIntBits(.5f + p[0]/16 - inset*normal.getX());
+            data[i++] = Float.floatToRawIntBits(.5f + p[1]/16 - inset*normal.getY());
+            data[i++] = Float.floatToRawIntBits(.5f + p[2]/16 - inset*normal.getZ());
+            data[i++] = -1;
+            data[i++] = Float.floatToRawIntBits(sprite.getInterpolatedU(v.u()+Math.signum(midU-v.u())*.008));
+            data[i++] = Float.floatToRawIntBits(sprite.getInterpolatedV(v.v()+Math.signum(midV-v.v())*.008));
+            data[i++] = packed;
+        }
+        return new BakedQuad(data, -1, face, sprite, true, DefaultVertexFormats.ITEM);
+    }
+}
