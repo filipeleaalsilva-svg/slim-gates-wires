@@ -1,5 +1,9 @@
 # Recursos distribuídos
 
+## Fase 5A — item Pointer
+
+`assets/redlogicslim/textures/items/pointer.png` é uma cópia byte a byte de `reference/projectred-1.12.x/resources/assets/projectred/textures/items/base/pointer.png`, Project Red sob [MIT](LICENSE-ProjectRed.md). É o ícone do ingrediente de fabricação.
+
 ## Fase 4 — portões temporizados e latches
 
 Project Red, [MIT](LICENSE-ProjectRed.md). Cada arquivo foi copiado sem alteração de `reference/projectred-1.12.x/resources/assets/projectred/textures/` para `assets/redlogicslim/textures/` com o mesmo caminho relativo. As tochas continuam usando o atlas vanilla.
