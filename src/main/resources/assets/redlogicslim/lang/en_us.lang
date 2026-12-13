@@ -28,3 +28,7 @@ item.redlogicslim.gate.nor.name=NOR Gate
 item.redlogicslim.gate.not.name=NOT Gate
 item.redlogicslim.gate.and.name=AND Gate
 item.redlogicslim.gate.nand.name=NAND Gate
+item.redlogicslim.gate.pulse.name=Pulse Former
+item.redlogicslim.gate.repeater.name=Repeater
+item.redlogicslim.gate.rs_latch.name=RS Latch
+item.redlogicslim.gate.toggle_latch.name=Toggle Latch

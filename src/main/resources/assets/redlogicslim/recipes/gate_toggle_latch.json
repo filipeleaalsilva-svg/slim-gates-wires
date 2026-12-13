@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "CPP",
+    "WLW",
+    "CPP"
+  ],
+  "key": {
+    "C": {
+      "item": "redlogicslim:cathode"
+    },
+    "P": {
+      "item": "redlogicslim:plate"
+    },
+    "W": {
+      "item": "redlogicslim:conductive_plate"
+    },
+    "L": {
+      "item": "minecraft:lever"
+    }
+  },
+  "result": {
+    "item": "redlogicslim:gate",
+    "data": 13,
+    "count": 1
+  }
+}

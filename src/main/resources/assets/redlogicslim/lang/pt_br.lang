@@ -28,3 +28,7 @@ item.redlogicslim.gate.nor.name=Portão NOR
 item.redlogicslim.gate.not.name=Portão NOT
 item.redlogicslim.gate.and.name=Portão AND
 item.redlogicslim.gate.nand.name=Portão NAND
+item.redlogicslim.gate.pulse.name=Formador de Pulso
+item.redlogicslim.gate.repeater.name=Repetidor
+item.redlogicslim.gate.rs_latch.name=Trava RS
+item.redlogicslim.gate.toggle_latch.name=Trava de Alternância
