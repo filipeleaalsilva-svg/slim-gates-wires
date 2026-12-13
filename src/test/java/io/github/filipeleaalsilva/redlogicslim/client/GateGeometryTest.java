@@ -8,7 +8,6 @@ import org.junit.Test;
 import javax.imageio.ImageIO;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.util.Locale;
 
 import static io.github.filipeleaalsilva.redlogicslim.client.GateGeometry.*;
 import static io.github.filipeleaalsilva.redlogicslim.GateLogic.*;
@@ -18,6 +17,12 @@ public class GateGeometryTest {
     @Test public void modelFrontAndRightMatchAll24LogicalOrientations() {
         for (EnumFacing face : EnumFacing.values()) for (int r = 0; r < 4; r++) {
             Frame frame = Frame.of(face, r);
+            for (var gate : values()) for (int shape = 0; shape < gate.shapes(); shape++) {
+                Frame actual = gate == RS_LATCH && (shape & 1) != 0 ? frame.reflected() : frame;
+                float[] front = actual.vector(0,0,-1);
+                assertEquals(FaceRules.tangent(face.getIndex(), FaceRules.absolute(0,r)),
+                        EnumFacing.getFacingFromVector(front[0],front[1],front[2]).getIndex());
+            }
             for (int port = 0; port < 4; port++) {
                 float[] v = frame.vector(new int[]{0,1,0,-1}[port], 0, new int[]{-1,0,1,0}[port]);
                 assertEquals(FaceRules.tangent(face.getIndex(), FaceRules.absolute(port, r)),
@@ -37,19 +42,45 @@ public class GateGeometryTest {
         assertEquals(new Lights(6,8,0), lights(NAND,1,12));
     }
 
+    @Test public void latchMirrorTorchPositionsAndPulseStages() {
+        for (int h=0;h<9;h++) assertEquals(12-h,torches(REPEATER,h).get(1).z(),0);
+        assertEquals(new Lights(2,0,6),lights(PULSE,0,20));
+        assertEquals(new Lights(6,0,2),lights(PULSE,0,4));
+        assertEquals(new Lights(2,0,2),lights(RS_LATCH,0,0x60));
+        assertEquals(lights(RS_LATCH,2,0x42),lights(RS_LATCH,3,0x48));
+        assertEquals(new Lights(1,0,1),lights(TOGGLE_LATCH,0,0x18));
+        assertEquals(new Lights(2,0,2),lights(TOGGLE_LATCH,0,0x42));
+    }
+
+    @Test public void mirroredRsTopStillFacesOutward() {
+        Vertex[] top = {new Vertex(0,2,16,0,0), new Vertex(16,2,16,0,0),
+                new Vertex(16,2,0,0,0), new Vertex(0,2,0,0,0)};
+        for (EnumFacing face : EnumFacing.values()) for (int r=0;r<4;r++) {
+            Frame frame = Frame.of(face,r);
+            assertEquals(face.getOpposite(),GateModel.normal(frame,top));
+            assertEquals(face.getOpposite(),GateModel.normal(frame.reflected(),top));
+        }
+    }
+
     @Test public void originalQuadsAndMaskCoverage() throws Exception {
         String root = "/assets/redlogicslim/textures/";
         try (var stream = getClass().getResourceAsStream(root + "obj/integration/base.obj")) {
-            var plate = base(new InputStreamReader(stream, StandardCharsets.UTF_8));
+            var plate = obj(new InputStreamReader(stream, StandardCharsets.UTF_8),8,0,8);
             assertEquals(6, plate.size());
             assertEquals(2, plate.get(5)[0].y(), 0);
             assertEquals(0, plate.get(5)[0].v(), 0);
         }
-        for (GateLogic gate : values()) {
+        for (String lever : new String[]{"leveron","leveroff"}) {
+            try (var stream = getClass().getResourceAsStream(root + "obj/integration/" + lever + ".obj")) {
+                assertEquals(10,obj(new InputStreamReader(stream, StandardCharsets.UTF_8),11,2,8).size());
+            }
+        }
+        for (GateLogic gate : values()) for (int shape : gate == RS_LATCH ? new int[]{0,2} : new int[]{0}) {
             int count = 0;
-            for (int i = 0; i < 4; i++) {
+            var layout = layout(gate,shape);
+            for (int i = 0; i < layout.count(); i++) {
                 var image = ImageIO.read(getClass().getResource(root + "blocks/integration/surface/"
-                        + gate.name().toLowerCase(Locale.ROOT) + "-" + i + ".png"));
+                        + layout.name() + "-" + i + ".png"));
                 var rects = rectangles(image);
                 count += rects.size();
                 boolean[][] covered = new boolean[32][32];
@@ -60,7 +91,7 @@ public class GateGeometryTest {
                 for (int z = 0; z < 32; z++) for (int x = 0; x < 32; x++)
                     assertEquals(image.getRGB(x,z) == -1, covered[z][x]);
             }
-            System.out.println(gate + " rectangles=" + count + " quads=" + (6+10*count+5*torches(gate).size()));
+            System.out.println(gate + " rectangles=" + count + " quads=" + (6+10*count+5*torches(gate,shape).size()+(gate==TOGGLE_LATCH?10:0)));
         }
     }
 }

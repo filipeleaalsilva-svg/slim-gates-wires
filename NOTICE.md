@@ -8,3 +8,5 @@ As texturas conductive_plate, anode, cathode e screwdriver também são do Proje
 sob a mesma licença MIT. Os arquivos originais estão identificados em ASSETS.md.
 A base OBJ e os 24 PNGs dos portões listados em ASSETS.md são do Project Red,
 sob a mesma licença MIT. As tochas referenciam o atlas do Minecraft.
+As 13 máscaras, a textura da alavanca e seus dois OBJ da Fase 4 vêm do Project Red
+sob a mesma licença MIT. Os caminhos originais constam em ASSETS.md.

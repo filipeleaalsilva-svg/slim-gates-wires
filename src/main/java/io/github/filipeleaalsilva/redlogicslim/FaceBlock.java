@@ -199,7 +199,15 @@ public final class FaceBlock extends Block {
         FaceTile tile = FaceTile.at(world, pos);
         if (tile == null || tile.get(face) == null) return false;
         if (tile.get(face).gate() != null) {
-            if (held.getItem() != RedLogicSlim.SCREWDRIVER) return false;
+            if (held.getItem() != RedLogicSlim.SCREWDRIVER) {
+                GateLogic gate = tile.get(face).gate();
+                if (gate != GateLogic.REPEATER && gate != GateLogic.TOGGLE_LATCH) return false;
+                if (!world.isRemote) {
+                    if (gate == GateLogic.REPEATER) tile.configure(face, true);
+                    else tile.toggle(face);
+                }
+                return true;
+            }
             if (!world.isRemote) {
                 tile.configure(face, player.isSneaking());
                 held.damageItem(1, player);

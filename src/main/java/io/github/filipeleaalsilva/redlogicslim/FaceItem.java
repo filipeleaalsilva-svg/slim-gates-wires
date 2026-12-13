@@ -27,7 +27,7 @@ public final class FaceItem extends Item {
     @Override
     public String getTranslationKey(ItemStack stack) {
         if (type == FacePart.GATE && GateLogic.valid(stack.getMetadata())) {
-            return getTranslationKey() + "." + GateLogic.values()[stack.getMetadata()].name().toLowerCase(java.util.Locale.ROOT);
+            return getTranslationKey() + "." + GateLogic.byId(stack.getMetadata()).name().toLowerCase(java.util.Locale.ROOT);
         }
         if (type != FacePart.INSULATED || !FacePart.validColor(stack.getMetadata())) return getTranslationKey();
         return getTranslationKey() + "." + FacePart.COLORS.get(stack.getMetadata());
@@ -38,7 +38,7 @@ public final class FaceItem extends Item {
         if (type == FacePart.PLACEHOLDER) return;
         if (type == FacePart.GATE) {
             if (isInCreativeTab(tab)) {
-                for (GateLogic gate : GateLogic.values()) items.add(new ItemStack(this, 1, gate.ordinal()));
+                for (GateLogic gate : GateLogic.values()) items.add(new ItemStack(this, 1, gate.id));
             }
         } else if (type != FacePart.INSULATED) {
             super.getSubItems(tab, items);

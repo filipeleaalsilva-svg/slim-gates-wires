@@ -1,5 +1,26 @@
 # Recursos distribuídos
 
+## Fase 4 — portões temporizados e latches
+
+Project Red, [MIT](LICENSE-ProjectRed.md). Cada arquivo foi copiado sem alteração de `reference/projectred-1.12.x/resources/assets/projectred/textures/` para `assets/redlogicslim/textures/` com o mesmo caminho relativo. As tochas continuam usando o atlas vanilla.
+
+- `blocks/integration/lever.png`
+- `obj/integration/leveron.obj`
+- `obj/integration/leveroff.obj`
+- `blocks/integration/surface/pulse-0.png`
+- `blocks/integration/surface/pulse-1.png`
+- `blocks/integration/surface/pulse-2.png`
+- `blocks/integration/surface/repeater-0.png`
+- `blocks/integration/surface/repeater-1.png`
+- `blocks/integration/surface/rslatch-0.png`
+- `blocks/integration/surface/rslatch-1.png`
+- `blocks/integration/surface/rslatch2-0.png`
+- `blocks/integration/surface/rslatch2-1.png`
+- `blocks/integration/surface/rslatch2-2.png`
+- `blocks/integration/surface/rslatch2-3.png`
+- `blocks/integration/surface/toglatch-0.png`
+- `blocks/integration/surface/toglatch-1.png`
+
 ## Fase 3B — portões
 
 Project Red, [MIT](LICENSE-ProjectRed.md). Caminhos relativos a `reference/projectred-1.12.x/resources/assets/projectred/textures/` na origem e a `assets/redlogicslim/textures/` no JAR. Cópias idênticas, sem renomear nem recolorir. As máscaras são lidas na preparação dos modelos. Os sprites `minecraft:blocks/redstone_torch_on` e `minecraft:blocks/redstone_torch_off` vêm do atlas do jogo e não integram o JAR.
