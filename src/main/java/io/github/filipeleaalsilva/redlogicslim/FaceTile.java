@@ -19,6 +19,8 @@ public final class FaceTile extends TileEntity {
     private final int[] connections = new int[6];
     private final byte[] signals = new byte[6];
     private volatile int occupied;
+    // World time may not be available yet when Minecraft deserializes a chunk.
+    private long[] paused;
 
     public int signal(EnumFacing face) {
         return Byte.toUnsignedInt(signals[face.getIndex()]);
@@ -69,8 +71,18 @@ public final class FaceTile extends TileEntity {
         if (world.isRemote) return;
         for (EnumFacing face : EnumFacing.values()) {
             FacePart part = get(face);
-            if (part != null && part.gate() != null) WireTicks.schedule(world, pos, face, part);
+            if (part == null || part.gate() == null) continue;
+            long elapsed = paused == null ? -1 : paused[face.getIndex()];
+            FacePart restored = part.resume(world.getTotalWorldTime(), world.getWorldTime(), elapsed);
+            if (!restored.equals(part)) {
+                WireTicks.enqueue(world, pos, snapshot, false);
+                slots[face.getIndex()] = restored;
+                markDirty();
+                publish();
+            }
+            WireTicks.schedule(world, pos, face, get(face));
         }
+        paused = null;
         WireWorld.refresh(world, pos);
     }
 
@@ -84,6 +96,9 @@ public final class FaceTile extends TileEntity {
     @Override
     public void onChunkUnload() {
         cancelGates();
+        if (!world.isRemote) for (FacePart part : slots) {
+            if (part != null && part.gate() == GateLogic.TIMER && part.deadline() >= 0) markDirty();
+        }
         if (!world.isRemote) WireTicks.forget(world, pos);
         WireWorld.refresh(world, pos);
     }
@@ -187,9 +202,9 @@ public final class FaceTile extends TileEntity {
 
     void expire(EnumFacing face, FacePart part) {
         // Release the deadline before the scheduled calculation. Never publish the intermediate state.
-        slots[face.getIndex()] = part.withState(new GateLogic.State(part.state(), -1, part.memory()));
-        FacePart next = part.withState(part.gate().expire(part.shape(), part.logicState(),
-                world.getTotalWorldTime(), world.rand::nextBoolean));
+        slots[face.getIndex()] = part.withState(new GateLogic.State(part.state(), -1, part.memory(), part.settings()));
+        FacePart next = part.withState(part.gate().fire(part.shape(), part.logicState(),
+                world.getTotalWorldTime(), world.getWorldTime(), () -> world.rand.nextInt(8), world.rand::nextBoolean));
         WireTicks.enqueue(world, pos, snapshot, false);
         replaceGate(face, next);
         if ((part.state() >>> 4) != (next.state() >>> 4) || part.deadline() == 0) {
@@ -231,7 +246,7 @@ public final class FaceTile extends TileEntity {
         for (EnumFacing face : EnumFacing.values()) {
             FacePart part = get(face);
             if (part != null) {
-                NBTTagCompound data = part.save();
+                NBTTagCompound data = part.save(world == null ? 0 : world.getTotalWorldTime());
                 if (part.wire()) data.setByte("Signal", signals[face.getIndex()]);
                 faces.setTag(face.getName(), data);
             }
@@ -244,9 +259,19 @@ public final class FaceTile extends TileEntity {
     public void readFromNBT(NBTTagCompound tag) {
         super.readFromNBT(tag);
         NBTTagCompound faces = tag.getCompoundTag("Faces");
+        paused = null;
         int mask = 0;
         for (EnumFacing face : EnumFacing.values()) {
-            FacePart part = FacePart.load(faces.getCompoundTag(face.getName()));
+            NBTTagCompound data = faces.getCompoundTag(face.getName());
+            FacePart part = FacePart.load(data);
+            if (part != null && part.gate() == GateLogic.TIMER && data.hasKey("Elapsed")
+                    && (world == null || !world.isRemote)) {
+                if (paused == null) {
+                    paused = new long[6];
+                    java.util.Arrays.fill(paused, -1);
+                }
+                paused[face.getIndex()] = data.getLong("Elapsed");
+            }
             slots[face.getIndex()] = part;
             signals[face.getIndex()] = part != null && part.wire()
                     ? faces.getCompoundTag(face.getName()).getByte("Signal") : 0;
