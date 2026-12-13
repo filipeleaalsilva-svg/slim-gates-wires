@@ -12,7 +12,7 @@ public class GateLogicTest {
         for (int i = 0; i < 7; i++) {
             int shape = shapes[i];
             assertEquals(shapes[(i + 1) % 7], nextShape(shape));
-            for (GateLogic gate : values()) {
+            for (GateLogic gate : java.util.EnumSet.range(OR, NAND)) {
                 assertEquals(gate == NOT ? 4 : masks[i], gate.inputs(shape));
                 assertEquals(gate == NOT ? inv[i] : 1, gate.outputs(shape));
                 for (int face = 0; face < 6; face++) for (int rot = 0; rot < 4; rot++) {

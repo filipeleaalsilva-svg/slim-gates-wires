@@ -45,7 +45,7 @@ public class GateGeometryTest {
             assertEquals(2, plate.get(5)[0].y(), 0);
             assertEquals(0, plate.get(5)[0].v(), 0);
         }
-        for (GateLogic gate : values()) {
+        for (GateLogic gate : java.util.EnumSet.range(OR, NAND)) {
             int count = 0;
             for (int i = 0; i < 4; i++) {
                 var image = ImageIO.read(getClass().getResource(root + "blocks/integration/surface/"

@@ -90,14 +90,14 @@ public final class ClientEvents {
         var parent = models.getObject(item);
         var gates = new GateModel();
         var base = atlas.getAtlasSprite(RedLogicSlim.ID + ":" + GateModel.ROOT + "base");
-        for (GateLogic gate : GateLogic.values()) {
+        for (GateLogic gate : java.util.EnumSet.range(GateLogic.OR, GateLogic.NAND)) {
             int state = switch (gate) {
-                case OR, AND -> 0;
+                default -> 0;
                 case NOR, NAND -> 0x10;
                 case NOT -> 0xB0;
             };
             var icon = gates.mesh(gate, EnumFacing.DOWN, 0, 0, state);
-            models.putObject(gateItem(gate.ordinal()), new FaceModel(base, parent, icon));
+            models.putObject(gateItem(gate.id), new FaceModel(base, parent, icon));
         }
         models.putObject(block, new FaceModel(wire, plate, insulated, null, false, gates));
         models.putObject(item, new FaceModel(wire, plate, insulated, parent, false, null));

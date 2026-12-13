@@ -106,6 +106,7 @@ final class GateGeometry {
     static List<Torch> torches(GateLogic gate) {
         var center = new Torch(8, 9, 6);
         return switch (gate) {
+            default -> throw new IllegalArgumentException();
             case OR -> List.of(center, new Torch(8, 2.5f, 8));
             case NOR -> List.of(center);
             case NOT -> List.of(new Torch(8, 8, 6));
@@ -130,6 +131,7 @@ final class GateGeometry {
         boolean output = (state & 17) != 0;
         int disabled = shape << 1;
         return switch (gate) {
+            default -> throw new IllegalArgumentException();
             case OR -> new Lights(inputs | ((state & 16) == 0 ? 1 : 0), disabled,
                     (inputs == 0 ? 1 : 0) | ((state & 16) >> 3));
             case NOR -> new Lights(inputs | (output ? 1 : 0), disabled, inputs == 0 ? 1 : 0);

@@ -51,7 +51,7 @@ final class GateModel {
         lit = atlas.getAtlasSprite("minecraft:blocks/redstone_torch_on");
         try (var obj = resource("obj/integration/base.obj")) {
             plate = base(new InputStreamReader(obj.getInputStream(), StandardCharsets.UTF_8));
-            for (GateLogic gate : GateLogic.values()) {
+            for (GateLogic gate : java.util.EnumSet.range(GateLogic.OR, GateLogic.NAND)) {
                 var tracks = new ArrayList<List<Rect>>();
                 String name = gate.name().toLowerCase(Locale.ROOT);
                 for (int i = 0; i < 4; i++) {
