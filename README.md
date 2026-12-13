@@ -1,11 +1,11 @@
 # RedLogic Slim
 
-Mod de circuitos para Minecraft 1.12.2. A versão 3B oferece cinco portões lógicos, fios de liga vermelha e fios isolados em 16 cores, montáveis nas seis faces, com curvas, remoção por peça e integração com redstone vanilla. O container é próprio. Não exige ForgeMultipart, CodeChickenLib, MrTJPCore ou Project Red.
+Mod de circuitos para Minecraft 1.12.2. A Fase 4 oferece nove portões lógicos, fios de liga vermelha e fios isolados em 16 cores, montáveis nas seis faces, com curvas, remoção por peça e integração com redstone vanilla. O container é próprio. Não exige ForgeMultipart, CodeChickenLib, MrTJPCore ou Project Red.
 
 ## Instalação
 
 1. Prepare Minecraft 1.12.2 com Cleanroom 0.6.x e **Java 25**. A versão testada foi 0.6.13-alpha.
-2. Faça backup do mundo e feche o jogo e o servidor. Mantenha uma única versão do RedLogic Slim na pasta `mods` de cada instalação. Use `redlogicslim-0.3.0-alpha.2.jar` no cliente e no servidor.
+2. Faça backup do mundo e feche o jogo e o servidor. Mantenha uma única versão do RedLogic Slim na pasta `mods` de cada instalação. Use `redlogicslim-0.4.0-alpha.1.jar` no cliente e no servidor.
 3. Abra o mundo. Procure o fio na aba Redstone ou use `/give @p redlogicslim:red_alloy_wire 64`. Com permissão de operador de nível 2 ou superior, mire no fio e execute `/redlogicslim signal` para consultar sinal interno, potência vanilla e face de apoio.
 
 ## Como jogar
@@ -14,7 +14,9 @@ Cerque um lingote de ferro com oito pós de redstone para produzir o composto. F
 
 Para produzir 12 fios isolados, preencha a coluna do meio com três lingotes de liga vermelha e as laterais com seis lãs da mesma cor. Um fio isolado e um corante mudam a cor de uma unidade. Cores diferentes só se comunicam por uma ponte de liga vermelha. O isolado não recebe nem fornece potência pelo apoio. O comando de operador também mostra tipo e cor.
 
-Na aba Redstone, escolha OR, NOR, NOT, AND ou NAND. A frente no piso com rotação 0 aponta para o norte. Cada portão tem modelo 3D e ícone próprio. Use a chave de fenda para girar e agache ao usar para mudar as entradas habilitadas (saídas no NOT). O atraso é de dois ticks de jogo. Mire na placa com `/redlogicslim signal` para consultar tipo, orientação, configuração, entradas, saídas e prazo.
+Na aba Redstone, escolha OR, NOR, NOT, AND ou NAND. A frente no piso com rotação 0 aponta para o norte. Cada portão tem modelo 3D e ícone próprio. Use a chave de fenda para girar e agache ao usar para mudar as entradas habilitadas (saídas no NOT). Esses cinco portões usam atraso de dois ticks de jogo. Mire na placa com `/redlogicslim signal` para consultar tipo, orientação, configuração, entradas, saídas e prazo.
+
+O Pulse Former emite um pulso de dois ticks na subida. Clique no Repeater sem a chave para selecionar de 2 a 256 ticks. O RS Latch memoriza o lado acionado e tem quatro configurações. O Toggle Latch alterna com uma subida isolada ou clique sem chave. Consulte `/redlogicslim signal` para conferir memória, atraso e prazo pendente.
 
 ## Limitações
 
@@ -23,7 +25,7 @@ Na aba Redstone, escolha OR, NOR, NOT, AND ou NAND. A frente no piso com rotaç�
 - Muitas lâmpadas mudando juntas podem causar picos de tempo no servidor. Não há orçamento de processamento por rodada.
 - Os ensaios com Fugue e Scalar usaram ambientes isolados. A combinação completa de mods do usuário permanece sem validação nesta versão.
 
-Consulte o [relatório](docs/phase3b-report.md), o [roteiro manual](docs/tests-phase3.md) e o [inventário de recursos](ASSETS.md).
+Consulte o [relatório](docs/phase4-report.md), o [roteiro manual](docs/tests-phase4.md) e o [inventário de recursos](ASSETS.md).
 
 ## Compilar no Windows
 
