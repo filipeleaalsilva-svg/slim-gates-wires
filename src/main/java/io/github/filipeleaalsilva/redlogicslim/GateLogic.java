@@ -72,7 +72,7 @@ public enum GateLogic {
             case NOR, NOT -> active == 0;
             case AND -> active == mask;
             case NAND -> active != mask;
-            case PULSE, COMPARATOR -> false;
+            case PULSE -> false;
             default -> throw new IllegalStateException("Gate requires additional state");
         };
         return high ? outputs(shape) : 0;
@@ -189,6 +189,7 @@ public enum GateLogic {
 
     State initialize(int shape, int sample, long now, long day, IntSupplier random) {
         return switch (this) {
+            case COMPARATOR -> sample(shape,new State(0,-1),sample,now,random);
             case RANDOMIZER -> new State((sample & 4) == 0 ? 0 : draw(shape,random) << 4, -1);
             case TIMER -> new State(0,now + defaults().max,defaults());
             case SEQUENCER -> sequence(shape,defaults().max,now,day);
@@ -202,6 +203,7 @@ public enum GateLogic {
         int high = old.bits & 240;
         Settings cfg = old.settings;
         switch (this) {
+            case COMPARATOR: return compareInputs(shape,old,sample,now);
             case SEQUENCER: return old;
             case TIMER:
                 long due = old.deadline;
@@ -226,6 +228,30 @@ public enum GateLogic {
         }
     }
 
+    // State2 packs output, side 1, rear and side 3 from least to most significant.
+    static int rear(int packed) { return packed >> 8 & 15; }
+    static int sides(int packed) { return Math.max(packed >> 4 & 15, packed >> 12 & 15); }
+
+    private static int compare(int shape, int packed) {
+        int a = rear(packed), b = sides(packed);
+        if (a < b) return 0;
+        return shape == 0 ? a : a - b;
+    }
+
+    private static State compareInputs(int shape, State old, int inputs, long now) {
+        int packed = (inputs & 0xfff0) | (old.memory & 15);
+        int expected = compare(shape,packed);
+        int bits = old.bits;
+        // The reference refreshes the prediction bit only when analog inputs change.
+        if (packed != old.memory) {
+            bits = (bits & 0xf0) | (expected == 0 ? 0 : 1);
+            for (int port=1; port<=3; port++)
+                if ((packed & (15 << (4*port))) != 0) bits |= 1 << port;
+        }
+        long due = expected == (packed & 15) ? old.deadline : old.due(now);
+        return new State(bits,due,packed);
+    }
+
     static int counterOutput(Settings cfg) {
         return cfg.value == cfg.max ? 1 : cfg.value == 0 ? 4 : 0;
     }
@@ -234,6 +260,11 @@ public enum GateLogic {
         int input = old.bits & 15;
         Settings cfg = old.settings;
         return switch (this) {
+            case COMPARATOR -> {
+                int level = compare(shape,old.memory);
+                int bits = (old.bits & 15) | (level == 0 ? 0 : 16);
+                yield new State(bits,-1,(old.memory & 0xfff0) | level);
+            }
             case TIMER -> old.bits < 16 ? new State(176 | input,now + 2,cfg) : new State(input,-1,cfg);
             case SEQUENCER -> sequence(shape,cfg.max,now,day);
             case RANDOMIZER -> {
