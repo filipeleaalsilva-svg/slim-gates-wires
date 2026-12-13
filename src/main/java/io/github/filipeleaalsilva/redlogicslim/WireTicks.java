@@ -104,10 +104,26 @@ public final class WireTicks {
         }
         // Detach first. Callbacks during delivery belong to the next tick.
         WireTicks batch = pending.remove(event.world);
-        while (batch != null) {
-            batch.flush(event.world);
-            batch = batch.immediate;
+        if (batch == null) return;
+        WireTicks rest = drain(batch, current -> {
+            current.flush(event.world);
+            return current.immediate;
+        });
+        if (rest != null) {
+            // Reentrant changes already waiting for next tick must keep their earlier snapshots.
+            WireTicks next = pending.computeIfAbsent(event.world, w -> new WireTicks());
+            rest.before.forEach(next.before::putIfAbsent);
+            LogManager.getLogger(RedLogicSlim.ID).warn(
+                    "dim={} immediate contact limit {} reached, deferring {} positions",
+                    event.world.provider.getDimension(), MAX_ROUNDS, rest.before.size());
         }
+    }
+
+    static final int MAX_ROUNDS = 10_000;
+
+    static WireTicks drain(WireTicks batch, java.util.function.UnaryOperator<WireTicks> step) {
+        for (int i = 0; batch != null && i < MAX_ROUNDS; i++) batch = step.apply(batch);
+        return batch;
     }
 
     // Only Pulse rising and RS clearing can change output while sampling.
