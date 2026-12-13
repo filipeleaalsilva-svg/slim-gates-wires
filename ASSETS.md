@@ -1,5 +1,7 @@
 # Recursos distribuídos
 
+No GATE 6B há **102 PNGs e 5 OBJs**. Os 107 arquivos gráficos coincidem byte a byte com o Project Red sob [MIT](LICENSE-ProjectRed.md). As contagens nas seções históricas referem-se às respectivas etapas. O [inventário do JAR](docs/phase6-jar.txt) lista os caminhos distribuídos. Texturas vanilla aparecem apenas como referências por nome.
+
 ## Fase 5A — item Pointer
 
 `assets/redlogicslim/textures/items/pointer.png` é uma cópia byte a byte de `reference/projectred-1.12.x/resources/assets/projectred/textures/items/base/pointer.png`, Project Red sob [MIT](LICENSE-ProjectRed.md). É o ícone do ingrediente de fabricação.
