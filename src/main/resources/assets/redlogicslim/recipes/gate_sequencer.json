@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PCP",
+    "CTC",
+    "PCP"
+  ],
+  "key": {
+    "P": {
+      "item": "redlogicslim:plate"
+    },
+    "C": {
+      "item": "redlogicslim:cathode"
+    },
+    "T": {
+      "item": "redlogicslim:pointer"
+    }
+  },
+  "result": {
+    "item": "redlogicslim:gate",
+    "data": 18,
+    "count": 1
+  }
+}

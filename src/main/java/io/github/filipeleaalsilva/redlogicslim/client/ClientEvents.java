@@ -39,6 +39,7 @@ public final class ClientEvents {
         registerModel(RedLogicSlim.PLATE);
         registerModel(RedLogicSlim.CONDUCTIVE_PLATE);
         registerModel(RedLogicSlim.ANODE);
+        registerModel(RedLogicSlim.POINTER);
         registerModel(RedLogicSlim.CATHODE);
         registerModel(RedLogicSlim.SCREWDRIVER);
         ModelBakery.registerItemVariants(RedLogicSlim.GATE);
