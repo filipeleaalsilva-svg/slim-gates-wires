@@ -106,8 +106,8 @@ final class WireWorld implements Connections.View, WireSignal.Graph<Node> {
             FaceTile wire = tile(target.pos());
             if (wire != null) level = WireSignal.level(wire.signal(target.face()));
         } else if (adjacent != null) {
+            if (!rear) return comparatorSide(adjacent,p,side);
             level = adjacent.getStrongPower(world,p,side);
-            if (!rear) return level;
             level = Math.max(level,adjacent.getWeakPower(world,p,side));
             if (level == 0 && adjacent.isNormalCube()) {
                 for (EnumFacing d : EnumFacing.values()) {
@@ -130,6 +130,22 @@ final class WireWorld implements Connections.View, WireSignal.Graph<Node> {
             frame = candidate.getAnalogOutput();
         }
         return frame < 0 ? level : frame;
+    }
+
+    // Project Red's "strong" path uses World.getRedstonePower, including dust POWER.
+    // Check loaded neighbors individually when a conductor requests strong power.
+    private int comparatorSide(IBlockState state, BlockPos pos, EnumFacing side) {
+        if (state.getBlock().shouldCheckWeakPower(state,world,pos,side)) {
+            int level = 0;
+            for (EnumFacing d : EnumFacing.values()) {
+                BlockPos source = pos.offset(d);
+                if (available(source)) level = Math.max(level,world.getStrongPower(source,d));
+            }
+            return level;
+        }
+        int direct = state.getWeakPower(world,pos,side);
+        return state.getBlock() == Blocks.REDSTONE_WIRE
+                ? Math.max(direct,state.getValue(BlockRedstoneWire.POWER)) : direct;
     }
 
     private boolean gateInput(BlockPos pos, EnumFacing side) {
