@@ -107,3 +107,25 @@ A origem abaixo é relativa a `reference/projectred-1.12.x/resources/assets/proj
 Os PNGs conferem byte a byte com os originais. O render aplica a cor do fio em tempo de execução. A geometria do fio e da peça de teste é gerada em Java.
 
 A peça de teste referencia `minecraft:items/redstone_dust` no JSON e `minecraft:blocks/redstone_block` no atlas do cliente. O jogo fornece essas texturas. Nenhum sprite de Minecraft é redistribuído.
+
+## GATE 5C
+
+Project Red, [MIT](LICENSE-ProjectRed.md). Cada caminho abaixo é relativo a `reference/projectred-1.12.x/resources/assets/projectred/textures/` na origem e `assets/redlogicslim/textures/` no JAR. Cópias binárias sem alterações nem renomeações.
+
+- `obj/integration/chip.obj`
+- `obj/integration/pointer.obj`
+- `blocks/integration/pointer.png`
+- `blocks/integration/yellowchipoff.png`
+- `blocks/integration/yellowchipon.png`
+- `blocks/integration/surface/rand-0.png`
+- `blocks/integration/surface/rand-1.png`
+- `blocks/integration/surface/rand-2.png`
+- `blocks/integration/surface/rand-3.png`
+- `blocks/integration/surface/rand-4.png`
+- `blocks/integration/surface/rand-5.png`
+- `blocks/integration/surface/rand-6.png`
+- `blocks/integration/surface/time-0.png`
+- `blocks/integration/surface/time-1.png`
+- `blocks/integration/surface/time-2.png`
+- `blocks/integration/surface/count-0.png`
+- `blocks/integration/surface/count-1.png`
