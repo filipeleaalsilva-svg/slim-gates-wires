@@ -12,3 +12,4 @@ As 13 máscaras, a textura da alavanca e seus dois OBJ da Fase 4 vêm do Project
 sob a mesma licença MIT. Os caminhos originais constam em ASSETS.md.
 O ícone do item Pointer vem do Project Red sob a mesma licença MIT. Ver ASSETS.md.
 As 12 máscaras de trilhas, as três texturas de chip e ponteiro e os dois OBJ do GATE 5C vêm do Project Red sob licença MIT. Ver ASSETS.md.
+As quatro máscaras e os quatro sprites dos chips do Comparator vêm do Project Red sob licença MIT. Ver ASSETS.md.

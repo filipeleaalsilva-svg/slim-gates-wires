@@ -129,3 +129,16 @@ Project Red, [MIT](LICENSE-ProjectRed.md). Cada caminho abaixo é relativo a `re
 - `blocks/integration/surface/time-2.png`
 - `blocks/integration/surface/count-0.png`
 - `blocks/integration/surface/count-1.png`
+
+## Comparator · 6.4
+
+Project Red, MIT. Cópias integrais de `reference/projectred-1.12.x/resources/assets/projectred/textures/` para `assets/redlogicslim/textures/` nos caminhos abaixo. Ambos os chips reutilizam `obj/integration/chip.obj`.
+
+- `blocks/integration/minuschipoff.png`
+- `blocks/integration/minuschipon.png`
+- `blocks/integration/pluschipoff.png`
+- `blocks/integration/pluschipon.png`
+- `blocks/integration/surface/comparator-0.png`
+- `blocks/integration/surface/comparator-1.png`
+- `blocks/integration/surface/comparator-2.png`
+- `blocks/integration/surface/comparator-3.png`
