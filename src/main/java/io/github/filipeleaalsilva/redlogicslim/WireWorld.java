@@ -71,15 +71,8 @@ final class WireWorld implements Connections.View, WireSignal.Graph<Node> {
             }
             return inputs;
         });
-        int face = node.face().getIndex();
-        int level = levels[face];
-        int map = tile(pos).connMap(node.face());
-        for (int r = 0; r < 4; r++) {
-            if ((map & Connections.STRAIGHT << r) != 0) {
-                level = Math.max(level, levels[FaceRules.tangent(face, r)]);
-            }
-        }
-        return WireSignal.vanilla(level);
+        FaceTile tile = tile(pos);
+        return WireSignal.input(tile.get(node.face()), node.face().getIndex(), tile.connMap(node.face()), levels);
     }
 
     private int input(BlockPos pos, EnumFacing side, BlockPos receiver) {

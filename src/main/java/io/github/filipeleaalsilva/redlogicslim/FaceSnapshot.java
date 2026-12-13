@@ -25,15 +25,20 @@ public record FaceSnapshot(List<Slot> slots) {
     int power(EnumFacing direction) {
         int weak = 0, strong = 0;
         for (Slot slot : slots) {
-            if (slot.part.type() != FacePart.RED_ALLOY) continue;
+            if (!slot.part.wire()) continue;
             int level = WireSignal.level(slot.signal);
-            if (slot.face == direction) strong = level;
+            boolean alloy = slot.part.type() == FacePart.RED_ALLOY;
+            if (alloy && slot.face == direction) strong = level;
+            boolean connected = false;
             boolean internal = false;
             for (int r = 0; r < 4; r++) {
-                if (FaceRules.tangent(slot.face.getIndex(), r) == direction.getIndex()
-                        && (slot.connections & Connections.INTERNAL << r) != 0) internal = true;
+                if (FaceRules.tangent(slot.face.getIndex(), r) != direction.getIndex()) continue;
+                int contact = slot.connections >>> r;
+                internal = (contact & Connections.INTERNAL) != 0;
+                connected = (contact & (Connections.STRAIGHT | Connections.CORNER)) != 0;
+                break;
             }
-            if (!internal) weak = Math.max(weak, level);
+            if (!internal && (alloy || connected)) weak = Math.max(weak, level);
         }
         return strong << 4 | weak;
     }

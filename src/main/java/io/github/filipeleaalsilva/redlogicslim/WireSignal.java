@@ -30,6 +30,16 @@ final class WireSignal<N> {
         return Math.clamp(level, 0, 15) * 17;
     }
 
+    static int input(FacePart part, int face, int map, int[] levels) {
+        int level = part.type() == FacePart.RED_ALLOY ? levels[face] : 0;
+        for (int r = 0; r < 4; r++) {
+            if ((map & Connections.STRAIGHT << r) != 0) {
+                level = Math.max(level, levels[FaceRules.tangent(face, r)]);
+            }
+        }
+        return vanilla(level);
+    }
+
     private int read(N node) {
         Integer value = values.get(node);
         return value == null ? graph.signal(node) : value;

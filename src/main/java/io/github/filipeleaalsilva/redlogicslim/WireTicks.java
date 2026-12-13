@@ -90,7 +90,7 @@ public final class WireTicks {
                 continue;
             }
             for (var slot : tile.snapshot().slots()) {
-                if (slot.part().type() == FacePart.RED_ALLOY) {
+                if (slot.part().wire()) {
                     seeds.put(new Node(pos, slot.face()), forced.contains(pos) ? Mode.FORCE : Mode.RISING);
                 }
             }

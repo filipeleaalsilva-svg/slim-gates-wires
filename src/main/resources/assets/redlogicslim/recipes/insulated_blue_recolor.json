@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    [
+      {"item": "redlogicslim:insulated_wire", "data": 0},
+      {"item": "redlogicslim:insulated_wire", "data": 1},
+      {"item": "redlogicslim:insulated_wire", "data": 2},
+      {"item": "redlogicslim:insulated_wire", "data": 3},
+      {"item": "redlogicslim:insulated_wire", "data": 4},
+      {"item": "redlogicslim:insulated_wire", "data": 5},
+      {"item": "redlogicslim:insulated_wire", "data": 6},
+      {"item": "redlogicslim:insulated_wire", "data": 7},
+      {"item": "redlogicslim:insulated_wire", "data": 8},
+      {"item": "redlogicslim:insulated_wire", "data": 9},
+      {"item": "redlogicslim:insulated_wire", "data": 10},
+      {"item": "redlogicslim:insulated_wire", "data": 11},
+      {"item": "redlogicslim:insulated_wire", "data": 12},
+      {"item": "redlogicslim:insulated_wire", "data": 13},
+      {"item": "redlogicslim:insulated_wire", "data": 14},
+      {"item": "redlogicslim:insulated_wire", "data": 15}
+    ],
+    {"item": "minecraft:dye", "data": 4}
+  ],
+  "result": {"item": "redlogicslim:insulated_wire", "data": 11, "count": 1}
+}

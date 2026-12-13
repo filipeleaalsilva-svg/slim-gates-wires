@@ -22,6 +22,7 @@ public final class RedLogicSlim {
     public static final FaceBlock CONTAINER = new FaceBlock();
     public static final Item PLACEHOLDER = new FaceItem("placeholder", FacePart.PLACEHOLDER);
     public static final Item RED_ALLOY_WIRE = new FaceItem("red_alloy_wire", FacePart.RED_ALLOY);
+    public static final Item INSULATED_WIRE = new FaceItem("insulated_wire", FacePart.INSULATED);
     public static final Item RED_IRON_COMPOUND = material("red_iron_compound");
     public static final Item RED_INGOT = material("red_ingot");
     public static final Item PLATE = material("plate");
@@ -39,7 +40,7 @@ public final class RedLogicSlim {
 
     @SubscribeEvent
     public static void registerItems(RegistryEvent.Register<Item> event) {
-        event.getRegistry().registerAll(RED_IRON_COMPOUND, RED_INGOT, PLATE, PLACEHOLDER, RED_ALLOY_WIRE);
+        event.getRegistry().registerAll(RED_IRON_COMPOUND, RED_INGOT, PLATE, PLACEHOLDER, RED_ALLOY_WIRE, INSULATED_WIRE);
         OreDictionary.registerOre("ingotRedAlloy", RED_INGOT);
     }
 
