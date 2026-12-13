@@ -17,6 +17,14 @@ import java.util.*;
 
 @Mod.EventBusSubscriber(modid = RedLogicSlim.ID)
 public final class WireTicks {
+    private static final boolean DEBUG_ROUNDS = Boolean.getBoolean("redlogicslim.debug");
+    private static long rounds, signals, notifications, totalNs;
+
+    static String stats() {
+        return "rounds=" + rounds + " signals=" + signals + " external=" + notifications
+                + " elapsedNs=" + totalNs + " debug=" + DEBUG_ROUNDS;
+    }
+
     private static final Map<World, PartScheduler> deadlines = new IdentityHashMap<>();
 
     static void schedule(World world, BlockPos pos, EnumFacing face, FacePart part) {
@@ -216,6 +224,11 @@ public final class WireTicks {
             if (tile != null) tile.sampleGates(view, this);
         }
         long elapsed = System.nanoTime() - start;
+        rounds++;
+        signals += changes.size();
+        notifications += sent;
+        totalNs += elapsed;
+        if (!DEBUG_ROUNDS) return;
         LogManager.getLogger(RedLogicSlim.ID).debug("dim={} tick={} signals={} external={} elapsedNs={} solveNs={} notifyNs={}",
                 world.provider.getDimension(), world.getTotalWorldTime(), changes.size(), sent, elapsed, solveNs, notifyNs);
     }

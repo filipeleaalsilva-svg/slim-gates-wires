@@ -15,11 +15,27 @@ import static io.github.filipeleaalsilva.redlogicslim.GateLogic.*;
 import static org.junit.Assert.*;
 
 public class GateGeometryTest {
+    @Test public void comparatorReflectsTracksButKeepsSignsAndSeparatesPredictionFromOutput() {
+        assertEquals(new Lights(1,0,0),lights(COMPARATOR,0,0));
+        for (int shape=0; shape<2; shape++) for (int state=0; state<32; state++) {
+            Lights actual = lights(COMPARATOR,shape,state);
+            assertEquals((state & 16)==0, (actual.on() & 1)!=0);
+            assertEquals((state & 16)!=0, (actual.torches() & 1)!=0);
+            assertEquals((state & 1)==0 ? 0 : shape==0 ? 4 : 2,actual.torches() & 6);
+            for (int port=1;port<=3;port++) {
+                int track = shape==0 ? port : 4-port;
+                assertEquals(state >> port & 1, actual.on() >> track & 1);
+            }
+        }
+        for (var face : EnumFacing.values()) for (int r=0;r<4;r++)
+            assertTrue(oriented(Frame.of(face,r),COMPARATOR,1).mirrored());
+    }
+
     @Test public void modelFrontAndRightMatchAll24LogicalOrientations() {
         for (EnumFacing face : EnumFacing.values()) for (int r = 0; r < 4; r++) {
             Frame frame = Frame.of(face, r);
             for (var gate : values()) for (int shape = 0; shape < gate.shapes(); shape++) {
-                Frame actual = (gate == RS_LATCH || gate == COUNTER) && (shape & 1) != 0 ? frame.reflected() : frame;
+                Frame actual = oriented(frame,gate,shape);
                 float[] front = actual.vector(0,0,-1);
                 assertEquals(FaceRules.tangent(face.getIndex(), FaceRules.absolute(0,r)),
                         EnumFacing.getFacingFromVector(front[0],front[1],front[2]).getIndex());
@@ -122,7 +138,7 @@ public class GateGeometryTest {
                 for (int z = 0; z < 32; z++) for (int x = 0; x < 32; x++)
                     assertEquals(image.getRGB(x,z) == -1, covered[z][x]);
             }
-            System.out.println(gate + " rectangles=" + count + " quads=" + (6+10*count+5*torches(gate,shape).size()+(gate==RANDOMIZER?30:gate==TOGGLE_LATCH||gate==COUNTER?10:0)));
+            System.out.println(gate + " rectangles=" + count + " quads=" + (6+10*count+5*torches(gate,shape).size()+(gate==COMPARATOR?20:gate==RANDOMIZER?30:gate==TOGGLE_LATCH||gate==COUNTER?10:0)));
         }
     }
 }

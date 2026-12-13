@@ -46,6 +46,7 @@ public record FacePart(int type, int color, int rotation, int shape, long deadli
     int gateOutput(int face, int direction) {
         if (gate == null) return 0;
         int bit = GateLogic.port(face, rotation, direction);
+        if (gate == GateLogic.COMPARATOR) return bit == 1 ? memory & 15 : 0;
         return ((state >>> 4) & gate.outputs(shape) & bit) != 0 ? 15 : 0;
     }
 
@@ -119,6 +120,7 @@ public record FacePart(int type, int color, int rotation, int shape, long deadli
                 tag.setInteger("Incr", settings.incr());
                 tag.setInteger("Decr", settings.decr());
             }
+            if (gate == GateLogic.COMPARATOR) tag.setShort("State2", (short) memory);
             if (gate == GateLogic.RS_LATCH || gate == GateLogic.TOGGLE_LATCH)
                 tag.setByte("State2", (byte) memory);
         }
@@ -145,7 +147,9 @@ public record FacePart(int type, int color, int rotation, int shape, long deadli
             }
             return new FacePart(GATE, -1, tag.getInteger("Rotation") & 3, shape,
                     tag.hasKey("Deadline") ? tag.getLong("Deadline") : -1,
-                    gate, Byte.toUnsignedInt(tag.getByte("State")), Byte.toUnsignedInt(tag.getByte("State2")), settings);
+                    gate, Byte.toUnsignedInt(tag.getByte("State")),
+                    gate == GateLogic.COMPARATOR ? Short.toUnsignedInt(tag.getShort("State2"))
+                            : Byte.toUnsignedInt(tag.getByte("State2")), settings);
         }
         if (type == INSULATED && (!tag.hasKey("Color", 3) || !validColor(tag.getInteger("Color")))) return null;
         return new FacePart(type, tag.hasKey("Color") ? tag.getInteger("Color") : -1,

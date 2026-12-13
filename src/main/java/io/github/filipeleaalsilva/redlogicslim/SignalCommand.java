@@ -12,7 +12,7 @@ import net.minecraft.util.text.TextComponentString;
 
 final class SignalCommand extends CommandBase {
     @Override public String getName() { return RedLogicSlim.ID; }
-    @Override public String getUsage(ICommandSender sender) { return "/redlogicslim signal | /redlogicslim set <max|incr|decr|valor> <valor>"; }
+    @Override public String getUsage(ICommandSender sender) { return "/redlogicslim signal | /redlogicslim stats | /redlogicslim set <max|incr|decr|valor> <valor>"; }
     @Override public int getRequiredPermissionLevel() { return 2; }
 
     @Override
@@ -24,6 +24,10 @@ final class SignalCommand extends CommandBase {
 
     @Override
     public void execute(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
+        if (args.length == 1 && args[0].equals("stats")) {
+            sender.sendMessage(new TextComponentString(WireTicks.stats()));
+            return;
+        }
         boolean edit = args.length == 3 && args[0].equals("set");
         if (!edit && (args.length != 1 || !args[0].equals("signal"))) throw new WrongUsageException(getUsage(sender));
         EntityPlayerMP player = getCommandSenderAsPlayer(sender);
@@ -47,6 +51,8 @@ final class SignalCommand extends CommandBase {
                         + " in=" + (part.state() & 15) + " out=" + (part.state() >>> 4)
                         + switch (part.gate()) {
                             case REPEATER -> " index=" + part.shape() + " delay=" + part.gate().delay(part.shape());
+                            case COMPARATOR -> " A=" + GateLogic.rear(part.memory()) + " B=" + GateLogic.sides(part.memory())
+                                    + " analog=" + (part.memory() & 15);
                             case TIMER -> " max=" + (cfg.max()+2) + " pointer_max=" + cfg.max()
                                     + " elapsed=" + GateLogic.elapsed(part.logicState(), player.world.getTotalWorldTime());
                             case SEQUENCER -> " max=" + cfg.max() + " day=" + player.world.getWorldTime();

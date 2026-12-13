@@ -6,12 +6,12 @@ import java.util.function.IntSupplier;
 public enum GateLogic {
     OR(0), NOR(1), NOT(2), AND(3), NAND(4),
     PULSE(9), REPEATER(10), RS_LATCH(12), TOGGLE_LATCH(13),
-    RANDOMIZER(11), TIMER(17), SEQUENCER(18), COUNTER(19);
+    RANDOMIZER(11), TIMER(17), SEQUENCER(18), COUNTER(19), COMPARATOR(26);
 
     public final int id;
     GateLogic(int id) { this.id = id; }
 
-    private static final GateLogic[] BY_ID = new GateLogic[20];
+    private static final GateLogic[] BY_ID = new GateLogic[27];
     static { for (var gate : values()) BY_ID[gate.id] = gate; }
     public static GateLogic byId(int id) { return id >= 0 && id < BY_ID.length ? BY_ID[id] : null; }
     private static final int[] DELAYS = {2,4,6,8,16,32,64,128,256};
@@ -26,7 +26,7 @@ public enum GateLogic {
     public int shapes() {
         return switch (this) {
             case PULSE, TOGGLE_LATCH, TIMER -> 1;
-            case SEQUENCER, COUNTER -> 2;
+            case SEQUENCER, COUNTER, COMPARATOR -> 2;
             case REPEATER -> DELAYS.length;
             case RS_LATCH -> 4;
             default -> 7;
@@ -35,7 +35,7 @@ public enum GateLogic {
 
     int cycle(int shape) {
         return switch (this) {
-            case PULSE, REPEATER, RS_LATCH, TOGGLE_LATCH, TIMER, SEQUENCER, COUNTER -> (shape + 1) % shapes();
+            case PULSE, REPEATER, RS_LATCH, TOGGLE_LATCH, TIMER, SEQUENCER, COUNTER, COMPARATOR -> (shape + 1) % shapes();
             default -> nextShape(shape);
         };
     }
@@ -46,7 +46,7 @@ public enum GateLogic {
         return switch (this) {
             case NOT, PULSE, REPEATER, RANDOMIZER -> 4;
             case SEQUENCER -> 0;
-            case TIMER -> 14;
+            case TIMER, COMPARATOR -> 14;
             case RS_LATCH, TOGGLE_LATCH, COUNTER -> 10;
             default -> (~shape << 1) & 14;
         };
@@ -189,6 +189,7 @@ public enum GateLogic {
 
     State initialize(int shape, int sample, long now, long day, IntSupplier random) {
         return switch (this) {
+            case COMPARATOR -> sample(shape,new State(0,-1),sample,now,random);
             case RANDOMIZER -> new State((sample & 4) == 0 ? 0 : draw(shape,random) << 4, -1);
             case TIMER -> new State(0,now + defaults().max,defaults());
             case SEQUENCER -> sequence(shape,defaults().max,now,day);
@@ -202,6 +203,7 @@ public enum GateLogic {
         int high = old.bits & 240;
         Settings cfg = old.settings;
         switch (this) {
+            case COMPARATOR: return compareInputs(shape,old,sample,now);
             case SEQUENCER: return old;
             case TIMER:
                 long due = old.deadline;
@@ -226,6 +228,30 @@ public enum GateLogic {
         }
     }
 
+    // State2 packs output, side 1, rear and side 3 from least to most significant.
+    static int rear(int packed) { return packed >> 8 & 15; }
+    static int sides(int packed) { return Math.max(packed >> 4 & 15, packed >> 12 & 15); }
+
+    private static int compare(int shape, int packed) {
+        int a = rear(packed), b = sides(packed);
+        if (a < b) return 0;
+        return shape == 0 ? a : a - b;
+    }
+
+    private static State compareInputs(int shape, State old, int inputs, long now) {
+        int packed = (inputs & 0xfff0) | (old.memory & 15);
+        int expected = compare(shape,packed);
+        int bits = old.bits;
+        // The reference refreshes the prediction bit only when analog inputs change.
+        if (packed != old.memory) {
+            bits = (bits & 0xf0) | (expected == 0 ? 0 : 1);
+            for (int port=1; port<=3; port++)
+                if ((packed & (15 << (4*port))) != 0) bits |= 1 << port;
+        }
+        long due = expected == (packed & 15) ? old.deadline : old.due(now);
+        return new State(bits,due,packed);
+    }
+
     static int counterOutput(Settings cfg) {
         return cfg.value == cfg.max ? 1 : cfg.value == 0 ? 4 : 0;
     }
@@ -234,6 +260,11 @@ public enum GateLogic {
         int input = old.bits & 15;
         Settings cfg = old.settings;
         return switch (this) {
+            case COMPARATOR -> {
+                int level = compare(shape,old.memory);
+                int bits = (old.bits & 15) | (level == 0 ? 0 : 16);
+                yield new State(bits,-1,(old.memory & 0xfff0) | level);
+            }
             case TIMER -> old.bits < 16 ? new State(176 | input,now + 2,cfg) : new State(input,-1,cfg);
             case SEQUENCER -> sequence(shape,cfg.max,now,day);
             case RANDOMIZER -> {

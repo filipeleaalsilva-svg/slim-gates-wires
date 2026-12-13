@@ -1,6 +1,9 @@
 package io.github.filipeleaalsilva.redlogicslim;
 
 import net.minecraft.block.BlockRedstoneWire;
+import net.minecraft.block.material.Material;
+import net.minecraft.entity.item.EntityItemFrame;
+import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.init.Blocks;
 import io.github.filipeleaalsilva.redlogicslim.Connections.Node;
 import net.minecraft.block.state.IBlockState;
@@ -56,7 +59,7 @@ final class WireWorld implements Connections.View, WireSignal.Graph<Node> {
     }
 
     private final Map<Node, List<Node>> links = new HashMap<>();
-    private final Set<Node> driven = new HashSet<>();
+    private final Map<Node, Integer> driven = new HashMap<>();
     final Set<BlockPos> gateListeners = new LinkedHashSet<>();
 
     @Override public List<Node> neighbors(Node node) {
@@ -64,7 +67,8 @@ final class WireWorld implements Connections.View, WireSignal.Graph<Node> {
                 (target, back) -> {
                     gateListeners.add(target.pos());
                     FacePart part = part(target.pos(), target.face());
-                    if (part.gateOutput(target.face().getIndex(), back.getIndex()) > 0) driven.add(n);
+                    int output = part.gateOutput(target.face().getIndex(), back.getIndex());
+                    if (output > 0) driven.merge(n, WireSignal.vanilla(output), Math::max);
                 }));
     }
 
@@ -76,7 +80,10 @@ final class WireWorld implements Connections.View, WireSignal.Graph<Node> {
             int r = FaceRules.absolute(i, part.rotation());
             EnumFacing d = EnumFacing.byIndex(FaceRules.tangent(node.face().getIndex(), r));
             int kind = Integer.lowestOneBit((map >>> r) & 0x111);
-            if (kind != 0) {
+            if (part.gate() == GateLogic.COMPARATOR) {
+                int level = analog(node,d,kind,i == 2);
+                sample |= Math.clamp(level,0,15) << (4*i);
+            } else if (kind != 0) {
                 Node target = Connections.target(node, d, kind);
                 FaceTile t = tile(target.pos());
                 if (t != null && t.signal(target.face()) > 0) sample |= 1 << i;
@@ -85,6 +92,60 @@ final class WireWorld implements Connections.View, WireSignal.Graph<Node> {
             }
         }
         return sample;
+    }
+
+    private int analog(Node node, EnumFacing side, int kind, boolean rear) {
+        BlockPos p = node.pos().offset(side);
+        IBlockState adjacent = available(p) ? world.getBlockState(p) : null;
+        if (rear && adjacent != null && adjacent.hasComparatorInputOverride())
+            return adjacent.getComparatorInputOverride(world,p);
+
+        int level = 0;
+        if (kind != 0) {
+            Node target = Connections.target(node,side,kind);
+            FaceTile wire = tile(target.pos());
+            if (wire != null) level = WireSignal.level(wire.signal(target.face()));
+        } else if (adjacent != null) {
+            if (!rear) return comparatorSide(adjacent,p,side);
+            level = adjacent.getStrongPower(world,p,side);
+            level = Math.max(level,adjacent.getWeakPower(world,p,side));
+            if (level == 0 && adjacent.isNormalCube()) {
+                for (EnumFacing d : EnumFacing.values()) {
+                    BlockPos q = p.offset(d);
+                    if (available(q)) level = Math.max(level,world.getBlockState(q).getStrongPower(world,q,d));
+                }
+            }
+        }
+        if (!rear || level >= 15 || adjacent == null || !adjacent.isNormalCube()) return level;
+        BlockPos beyond = p.offset(side);
+        if (!available(beyond)) return level;
+        IBlockState state = world.getBlockState(beyond);
+        if (state.hasComparatorInputOverride()) return state.getComparatorInputOverride(world,beyond);
+        if (state.getMaterial() != Material.AIR || side.getAxis().isVertical()) return level;
+
+        int frame = -1;
+        for (EntityItemFrame candidate : world.getEntitiesWithinAABB(EntityItemFrame.class,new AxisAlignedBB(beyond))) {
+            if (candidate.getHorizontalFacing() != side) continue;
+            if (frame >= 0) return level;
+            frame = candidate.getAnalogOutput();
+        }
+        return frame < 0 ? level : frame;
+    }
+
+    // Project Red's "strong" path uses World.getRedstonePower, including dust POWER.
+    // Check loaded neighbors individually when a conductor requests strong power.
+    private int comparatorSide(IBlockState state, BlockPos pos, EnumFacing side) {
+        if (state.getBlock().shouldCheckWeakPower(state,world,pos,side)) {
+            int level = 0;
+            for (EnumFacing d : EnumFacing.values()) {
+                BlockPos source = pos.offset(d);
+                if (available(source)) level = Math.max(level,world.getStrongPower(source,d));
+            }
+            return level;
+        }
+        int direct = state.getWeakPower(world,pos,side);
+        return state.getBlock() == Blocks.REDSTONE_WIRE
+                ? Math.max(direct,state.getValue(BlockRedstoneWire.POWER)) : direct;
     }
 
     private boolean gateInput(BlockPos pos, EnumFacing side) {
@@ -105,7 +166,8 @@ final class WireWorld implements Connections.View, WireSignal.Graph<Node> {
 
     @Override public int source(Node node) {
         neighbors(node);
-        if (driven.contains(node)) return 255;
+        int gate = driven.getOrDefault(node,0);
+        if (gate == 255) return gate;
         BlockPos pos = node.pos();
         int[] levels = sources.computeIfAbsent(pos, p -> {
             WireTicks.forget(world, p);
@@ -116,7 +178,7 @@ final class WireWorld implements Connections.View, WireSignal.Graph<Node> {
             return inputs;
         });
         FaceTile tile = tile(pos);
-        return WireSignal.input(tile.get(node.face()), node.face().getIndex(), tile.connMap(node.face()), levels);
+        return Math.max(gate, WireSignal.input(tile.get(node.face()), node.face().getIndex(), tile.connMap(node.face()), levels));
     }
 
     private int input(BlockPos pos, EnumFacing side, BlockPos receiver) {

@@ -73,7 +73,7 @@ public final class ClientEvents {
 
     @SubscribeEvent
     public static void stitch(TextureStitchEvent.Pre event) {
-        for (String name : new String[]{"base", "lever", "yellowchipoff", "yellowchipon", "pointer", "surface/bordermatte", "surface/wirematte-off", "surface/wirematte-on"}) {
+        for (String name : new String[]{"base", "lever", "yellowchipoff", "yellowchipon", "minuschipoff", "minuschipon", "pluschipoff", "pluschipon", "pointer", "surface/bordermatte", "surface/wirematte-off", "surface/wirematte-on"}) {
             event.getMap().registerSprite(new ResourceLocation(RedLogicSlim.ID, GateModel.ROOT + name));
         }
         for (int i = 0; i < 32; i++) event.getMap().registerSprite(sprite(i));
