@@ -4,3 +4,8 @@ build/
 run/
 .idea/
 *.iml
+
+logs/
+*.log
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
