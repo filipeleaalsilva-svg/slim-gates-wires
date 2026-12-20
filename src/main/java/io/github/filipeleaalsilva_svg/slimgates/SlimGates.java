@@ -14,7 +14,7 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.registry.GameRegistry;
 import net.minecraftforge.oredict.OreDictionary;
 
-@Mod(modid = SlimGates.ID, name = "SlimGates", useMetadata = true,
+@Mod(modid = SlimGates.ID, name = "Slim Gates & Wires", useMetadata = true,
         acceptedMinecraftVersions = "[1.12.2]")
 @Mod.EventBusSubscriber(modid = SlimGates.ID)
 public final class SlimGates {

@@ -1,9 +1,13 @@
 [
   {
     "modid": "slimgates",
-    "name": "SlimGates",
+    "name": "Slim Gates & Wires",
     "version": "${version}",
     "mcversion": "1.12.2",
+    "description": "Compact logic gates and redstone wires.",
+    "authorList": ["filipeleaalsilva-svg"],
+    "credits": "Based on Project Red by MrTJP, ChickenBones and covers1624",
+    "url": "https://github.com/filipeleaalsilva-svg/slim-gates-wires",
     "dependencies": []
   }
 ]
