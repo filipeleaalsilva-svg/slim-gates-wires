@@ -37,28 +37,6 @@ Coloque o JAR de distribuição na pasta mods do cliente e do servidor. Mantenha
 - Red Alloy Wire conecta circuitos e cria pontes entre cores.
 - Insulated Wire oferece 16 cores que mantêm circuitos separados.
 
-## Como usar
-
-Coloque peças sobre apoios sólidos nas seis faces. Quebre uma face para remover apenas aquela peça. Use o Screwdriver para girar e agache ao usar para configurar. Clique sem a ferramenta no Repeater para ajustar o atraso. Clique no Timer, Sequencer ou Counter para abrir suas telas de ajustes.
-
-Use pontes de Red Alloy Wire para conectar fios isolados de cores diferentes. O Comparator lê A pela traseira e B pela maior entrada lateral. Agache e use o Screwdriver para alternar comparação e subtração.
-
-## Fontes laterais do Comparator
-
-| Fonte lateral | Alimenta? | Condição |
-| --- | --- | --- |
-| Red Alloy Wire | Sim | Conectado, 255 internos equivalem a 15. |
-| Insulated Wire | Sim | Conectado, em qualquer cor. |
-| Repetidor vanilla | Sim | Saída voltada para a lateral, nível 15. |
-| Comparador vanilla | Sim | Saída voltada para a lateral, nível da saída. |
-| Alavanca | Sim | Ligada e voltada para a lateral. |
-| Botão | Sim | Pressionado e fornecendo potência à lateral. |
-| Placa de pressão | Sim | Sobre apoio válido e fornecendo potência à lateral. |
-| Bloco de redstone | Sim | Diretamente ao lado, nível 15. |
-| Tocha de redstone | Sim | Acesa e fornecendo potência à lateral. |
-| Poeira de redstone | Sim | Nível da poeira adjacente. |
-| Pedra alimentada fracamente por trás | Não | A leitura lateral indireta retorna zero. |
-
 ## Compatibilidade e desempenho
 
 Interage com lâmpadas, pistões, comparadores e repetidores vanilla. Construções do Project Red não são lidas nem convertidas. Microblocos e peças de outros mods não compartilham o bloco.
