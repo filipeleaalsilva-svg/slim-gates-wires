@@ -1,7 +1,7 @@
 package io.github.filipeleaalsilva_svg.slimgates.client;
 
 import io.github.filipeleaalsilva_svg.slimgates.GateLogic;
-import io.github.filipeleaalsilva_svg.slimgates.RedLogicSlim;
+import io.github.filipeleaalsilva_svg.slimgates.SlimGates;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -43,12 +43,12 @@ final class GateModel {
 
     private static IResource resource(String path) throws IOException {
         return Minecraft.getMinecraft().getResourceManager().getResource(
-                new ResourceLocation(RedLogicSlim.ID, "textures/" + path));
+                new ResourceLocation(SlimGates.ID, "textures/" + path));
     }
 
     GateModel() {
         var atlas = Minecraft.getMinecraft().getTextureMapBlocks();
-        String root = RedLogicSlim.ID + ":" + ROOT;
+        String root = SlimGates.ID + ":" + ROOT;
         base = atlas.getAtlasSprite(root + "base");
         border = atlas.getAtlasSprite(root + "surface/bordermatte");
         off = atlas.getAtlasSprite(root + "surface/wirematte-off");

@@ -15,9 +15,9 @@ import org.apache.logging.log4j.LogManager;
 
 import java.util.*;
 
-@Mod.EventBusSubscriber(modid = RedLogicSlim.ID)
+@Mod.EventBusSubscriber(modid = SlimGates.ID)
 public final class WireTicks {
-    private static final boolean DEBUG_ROUNDS = Boolean.getBoolean("redlogicslim.debug");
+    private static final boolean DEBUG_ROUNDS = Boolean.getBoolean("slimgates.debug");
     private static long rounds, signals, notifications, totalNs;
 
     static String stats() {
@@ -126,7 +126,7 @@ public final class WireTicks {
             // Reentrant changes already waiting for next tick must keep their earlier snapshots.
             WireTicks next = pending.computeIfAbsent(event.world, w -> new WireTicks());
             rest.before.forEach(next.before::putIfAbsent);
-            LogManager.getLogger(RedLogicSlim.ID).warn(
+            LogManager.getLogger(SlimGates.ID).warn(
                     "dim={} immediate contact limit {} reached, deferring {} positions",
                     event.world.provider.getDimension(), MAX_ROUNDS, rest.before.size());
         }
@@ -215,7 +215,7 @@ public final class WireTicks {
             }
             BlockPos from = entry.getValue();
             long callStart = System.nanoTime();
-            world.neighborChanged(dest, RedLogicSlim.CONTAINER, from);
+            world.neighborChanged(dest, SlimGates.CONTAINER, from);
             notifyNs += System.nanoTime() - callStart;
             sent++;
         }
@@ -229,7 +229,7 @@ public final class WireTicks {
         notifications += sent;
         totalNs += elapsed;
         if (!DEBUG_ROUNDS) return;
-        LogManager.getLogger(RedLogicSlim.ID).debug("dim={} tick={} signals={} external={} elapsedNs={} solveNs={} notifyNs={}",
+        LogManager.getLogger(SlimGates.ID).debug("dim={} tick={} signals={} external={} elapsedNs={} solveNs={} notifyNs={}",
                 world.provider.getDimension(), world.getTotalWorldTime(), changes.size(), sent, elapsed, solveNs, notifyNs);
     }
 }

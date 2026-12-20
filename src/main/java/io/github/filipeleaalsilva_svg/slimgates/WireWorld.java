@@ -44,7 +44,7 @@ final class WireWorld implements Connections.View, WireSignal.Graph<Node> {
 
     @Override
     public boolean container(BlockPos pos) {
-        return available(pos) && world.getBlockState(pos).getBlock() == RedLogicSlim.CONTAINER;
+        return available(pos) && world.getBlockState(pos).getBlock() == SlimGates.CONTAINER;
     }
 
     @Override
@@ -184,7 +184,7 @@ final class WireWorld implements Connections.View, WireSignal.Graph<Node> {
     private int input(BlockPos pos, EnumFacing side, BlockPos receiver) {
         if (!available(pos)) return 0;
         IBlockState state = world.getBlockState(pos);
-        if (state.getBlock() == RedLogicSlim.CONTAINER || state.getBlock() == Blocks.AIR) return 0;
+        if (state.getBlock() == SlimGates.CONTAINER || state.getBlock() == Blocks.AIR) return 0;
         if (state.getBlock() == Blocks.REDSTONE_WIRE && receiver == null) return 0;
         int level = Math.max(state.getWeakPower(world, pos, side), state.getStrongPower(world, pos, side));
         if (state.getBlock() == Blocks.REDSTONE_WIRE) return externalDust(pos, level, receiver);
@@ -194,7 +194,7 @@ final class WireWorld implements Connections.View, WireSignal.Graph<Node> {
                 BlockPos q = pos.offset(d);
                 if (!available(q)) continue;
                 IBlockState other = world.getBlockState(q);
-                if (other.getBlock() == RedLogicSlim.CONTAINER) continue;
+                if (other.getBlock() == SlimGates.CONTAINER) continue;
                 if (other.getBlock() == Blocks.REDSTONE_WIRE && receiver == null) continue;
                 int strong = other.getStrongPower(world, q, d);
                 if (other.getBlock() == Blocks.REDSTONE_WIRE) strong = externalDust(q, strong, receiver);

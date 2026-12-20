@@ -80,9 +80,9 @@ public record FacePart(int type, int color, int rotation, int shape, long deadli
     }
 
     public ItemStack stack() {
-        if (type == GATE) return new ItemStack(RedLogicSlim.GATE, 1, gate.id);
-        if (type == INSULATED) return new ItemStack(RedLogicSlim.INSULATED_WIRE, 1, color);
-        return new ItemStack(type == RED_ALLOY ? RedLogicSlim.RED_ALLOY_WIRE : RedLogicSlim.PLACEHOLDER);
+        if (type == GATE) return new ItemStack(SlimGates.GATE, 1, gate.id);
+        if (type == INSULATED) return new ItemStack(SlimGates.INSULATED_WIRE, 1, color);
+        return new ItemStack(type == RED_ALLOY ? SlimGates.RED_ALLOY_WIRE : SlimGates.PLACEHOLDER);
     }
 
     FacePart resume(long now, long day, long elapsed) {

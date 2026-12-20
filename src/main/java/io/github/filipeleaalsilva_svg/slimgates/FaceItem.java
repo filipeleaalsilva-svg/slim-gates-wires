@@ -19,8 +19,8 @@ public final class FaceItem extends Item {
     public FaceItem(String name, int type) {
         this.type = type;
         setHasSubtypes(type == FacePart.INSULATED || type == FacePart.GATE);
-        setRegistryName(RedLogicSlim.ID, name);
-        setTranslationKey(RedLogicSlim.ID + "." + name);
+        setRegistryName(SlimGates.ID, name);
+        setTranslationKey(SlimGates.ID + "." + name);
         if (type != FacePart.PLACEHOLDER) setCreativeTab(CreativeTabs.REDSTONE);
     }
 
@@ -66,8 +66,8 @@ public final class FaceItem extends Item {
         }
 
         if (!world.isRemote) {
-            boolean fresh = world.getBlockState(pos).getBlock() != RedLogicSlim.CONTAINER;
-            if (fresh && !world.setBlockState(pos, RedLogicSlim.CONTAINER.getDefaultState(), 3)) {
+            boolean fresh = world.getBlockState(pos).getBlock() != SlimGates.CONTAINER;
+            if (fresh && !world.setBlockState(pos, SlimGates.CONTAINER.getDefaultState(), 3)) {
                 return EnumActionResult.FAIL;
             }
             FaceTile tile = FaceTile.at(world, pos);
@@ -107,8 +107,8 @@ public final class FaceItem extends Item {
                 || !world.isBlockModifiable(player, pos) || !player.canPlayerEdit(pos, normal, stack)
                 || !FaceBlock.supported(world, pos, face, type)
                 || !world.checkNoEntityCollision(FaceBounds.selection(face, type).offset(pos))) return false;
-        if (world.getBlockState(pos).getBlock() != RedLogicSlim.CONTAINER) {
-            return world.mayPlace(RedLogicSlim.CONTAINER, pos, true, normal, player);
+        if (world.getBlockState(pos).getBlock() != SlimGates.CONTAINER) {
+            return world.mayPlace(SlimGates.CONTAINER, pos, true, normal, player);
         }
         FaceTile tile = FaceTile.at(world, pos);
         return tile != null && tile.canInsert(face, type);

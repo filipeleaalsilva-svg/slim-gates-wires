@@ -9,7 +9,7 @@ import net.minecraftforge.fml.common.network.simpleimpl.*;
 import net.minecraftforge.fml.relauncher.Side;
 
 public final class GateNetwork {
-    private static final SimpleNetworkWrapper CHANNEL = NetworkRegistry.INSTANCE.newSimpleChannel(RedLogicSlim.ID);
+    private static final SimpleNetworkWrapper CHANNEL = NetworkRegistry.INSTANCE.newSimpleChannel(SlimGates.ID);
 
     static void init() {
         CHANNEL.registerMessage(Handler.class, Press.class, 0, Side.SERVER);
@@ -50,7 +50,7 @@ public final class GateNetwork {
             var world = player.getServerWorld();
             if (!player.isEntityAlive() || player.isSpectator() || player.hasDisconnected()
                     || !press.reachable(player.dimension, player.getDistanceSqToCenter(pos))
-                    || !world.isBlockLoaded(pos) || world.getBlockState(pos).getBlock() != RedLogicSlim.CONTAINER
+                    || !world.isBlockLoaded(pos) || world.getBlockState(pos).getBlock() != SlimGates.CONTAINER
                     || !world.isBlockModifiable(player,pos)) return;
             FaceTile tile = FaceTile.at(world,pos);
             if (tile == null || tile.isInvalid()) return;

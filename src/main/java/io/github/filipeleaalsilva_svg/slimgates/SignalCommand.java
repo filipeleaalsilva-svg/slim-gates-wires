@@ -11,8 +11,8 @@ import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.text.TextComponentString;
 
 final class SignalCommand extends CommandBase {
-    @Override public String getName() { return RedLogicSlim.ID; }
-    @Override public String getUsage(ICommandSender sender) { return "/redlogicslim signal | /redlogicslim stats | /redlogicslim set <max|incr|decr|valor> <valor>"; }
+    @Override public String getName() { return SlimGates.ID; }
+    @Override public String getUsage(ICommandSender sender) { return "/slimgates signal | /slimgates stats | /slimgates set <max|incr|decr|valor> <valor>"; }
     @Override public int getRequiredPermissionLevel() { return 2; }
 
     @Override

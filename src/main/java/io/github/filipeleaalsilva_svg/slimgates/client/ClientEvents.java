@@ -7,7 +7,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.client.event.TextureStitchEvent;
 import io.github.filipeleaalsilva_svg.slimgates.FaceTile;
-import io.github.filipeleaalsilva_svg.slimgates.RedLogicSlim;
+import io.github.filipeleaalsilva_svg.slimgates.SlimGates;
 import io.github.filipeleaalsilva_svg.slimgates.WireAppearance;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.math.RayTraceResult;
@@ -27,7 +27,7 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
 @SideOnly(Side.CLIENT)
-@Mod.EventBusSubscriber(modid = RedLogicSlim.ID, value = Side.CLIENT)
+@Mod.EventBusSubscriber(modid = SlimGates.ID, value = Side.CLIENT)
 public final class ClientEvents {
     public static void openGate(FaceTile tile, EnumFacing face) {
         if (tile.installation(face) != 0)
@@ -40,41 +40,41 @@ public final class ClientEvents {
 
     @SubscribeEvent
     public static void register(ModelRegistryEvent event) {
-        registerModel(RedLogicSlim.RED_IRON_COMPOUND);
-        registerModel(RedLogicSlim.RED_INGOT);
-        registerModel(RedLogicSlim.PLATE);
-        registerModel(RedLogicSlim.CONDUCTIVE_PLATE);
-        registerModel(RedLogicSlim.ANODE);
-        registerModel(RedLogicSlim.POINTER);
-        registerModel(RedLogicSlim.CATHODE);
-        registerModel(RedLogicSlim.SCREWDRIVER);
-        ModelBakery.registerItemVariants(RedLogicSlim.GATE);
-        ModelLoader.setCustomMeshDefinition(RedLogicSlim.GATE, stack ->
+        registerModel(SlimGates.RED_IRON_COMPOUND);
+        registerModel(SlimGates.RED_INGOT);
+        registerModel(SlimGates.PLATE);
+        registerModel(SlimGates.CONDUCTIVE_PLATE);
+        registerModel(SlimGates.ANODE);
+        registerModel(SlimGates.POINTER);
+        registerModel(SlimGates.CATHODE);
+        registerModel(SlimGates.SCREWDRIVER);
+        ModelBakery.registerItemVariants(SlimGates.GATE);
+        ModelLoader.setCustomMeshDefinition(SlimGates.GATE, stack ->
                 gateItem(GateLogic.valid(stack.getMetadata()) ? stack.getMetadata() : 0));
-        registerModel(RedLogicSlim.PLACEHOLDER);
-        registerModel(RedLogicSlim.RED_ALLOY_WIRE);
-        ModelBakery.registerItemVariants(RedLogicSlim.INSULATED_WIRE);
-        ModelLoader.setCustomMeshDefinition(RedLogicSlim.INSULATED_WIRE, stack ->
+        registerModel(SlimGates.PLACEHOLDER);
+        registerModel(SlimGates.RED_ALLOY_WIRE);
+        ModelBakery.registerItemVariants(SlimGates.INSULATED_WIRE);
+        ModelLoader.setCustomMeshDefinition(SlimGates.INSULATED_WIRE, stack ->
                 insulatedItem(FacePart.validColor(stack.getMetadata()) ? stack.getMetadata() : 0));
     }
 
     private static ModelResourceLocation gateItem(int meta) {
-        return new ModelResourceLocation(RedLogicSlim.ID + ":gate/" + meta, "inventory");
+        return new ModelResourceLocation(SlimGates.ID + ":gate/" + meta, "inventory");
     }
 
     private static ModelResourceLocation insulatedItem(int color) {
-        return new ModelResourceLocation(RedLogicSlim.ID + ":insulated_wire/" + FacePart.COLORS.get(color), "inventory");
+        return new ModelResourceLocation(SlimGates.ID + ":insulated_wire/" + FacePart.COLORS.get(color), "inventory");
     }
 
     private static ResourceLocation sprite(int index) {
-        return new ResourceLocation(RedLogicSlim.ID, "blocks/insulated/" + FacePart.COLORS.get(index / 2)
+        return new ResourceLocation(SlimGates.ID, "blocks/insulated/" + FacePart.COLORS.get(index / 2)
                 + (index % 2 == 0 ? "off" : "on"));
     }
 
     @SubscribeEvent
     public static void stitch(TextureStitchEvent.Pre event) {
         for (String name : new String[]{"base", "lever", "yellowchipoff", "yellowchipon", "minuschipoff", "minuschipon", "pluschipoff", "pluschipon", "pointer", "surface/bordermatte", "surface/wirematte-off", "surface/wirematte-on"}) {
-            event.getMap().registerSprite(new ResourceLocation(RedLogicSlim.ID, GateModel.ROOT + name));
+            event.getMap().registerSprite(new ResourceLocation(SlimGates.ID, GateModel.ROOT + name));
         }
         for (int i = 0; i < 32; i++) event.getMap().registerSprite(sprite(i));
     }
@@ -87,17 +87,17 @@ public final class ClientEvents {
     @SubscribeEvent
     public static void bake(ModelBakeEvent event) {
         var models = event.getModelRegistry();
-        var block = new ModelResourceLocation(RedLogicSlim.CONTAINER.getRegistryName(), "normal");
-        var item = new ModelResourceLocation(RedLogicSlim.RED_ALLOY_WIRE.getRegistryName(), "inventory");
+        var block = new ModelResourceLocation(SlimGates.CONTAINER.getRegistryName(), "normal");
+        var item = new ModelResourceLocation(SlimGates.RED_ALLOY_WIRE.getRegistryName(), "inventory");
         var atlas = Minecraft.getMinecraft().getTextureMapBlocks();
-        var wire = atlas.getAtlasSprite(RedLogicSlim.ID + ":blocks/redalloy");
+        var wire = atlas.getAtlasSprite(SlimGates.ID + ":blocks/redalloy");
         var plate = atlas.getAtlasSprite("minecraft:blocks/redstone_block");
         TextureAtlasSprite[] insulated = new TextureAtlasSprite[32];
         for (int i = 0; i < insulated.length; i++) insulated[i] = atlas.getAtlasSprite(sprite(i).toString());
         var parent = models.getObject(item);
         var gates = new GateModel();
         ClientRegistry.bindTileEntitySpecialRenderer(FaceTile.class, new PointerRenderer(gates));
-        var base = atlas.getAtlasSprite(RedLogicSlim.ID + ":" + GateModel.ROOT + "base");
+        var base = atlas.getAtlasSprite(SlimGates.ID + ":" + GateModel.ROOT + "base");
         for (GateLogic gate : GateLogic.values()) {
             int state = switch (gate) {
                 default -> 0;
@@ -127,11 +127,11 @@ public final class ClientEvents {
                 snapshot = tile.snapshot();
             }
             return WireAppearance.color(snapshot == null ? 0 : snapshot.signal(tint));
-        }, RedLogicSlim.CONTAINER);
+        }, SlimGates.CONTAINER);
     }
 
     @SubscribeEvent
     public static void itemColors(ColorHandlerEvent.Item event) {
-        event.getItemColors().registerItemColorHandler((stack, tint) -> 0xC80000, RedLogicSlim.RED_ALLOY_WIRE);
+        event.getItemColors().registerItemColorHandler((stack, tint) -> 0xC80000, SlimGates.RED_ALLOY_WIRE);
     }
 }

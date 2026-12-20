@@ -32,7 +32,7 @@ import java.util.List;
 public final class FaceBlock extends Block {
     public FaceBlock() {
         super(Material.CIRCUITS);
-        setRegistryName(RedLogicSlim.ID, "container");
+        setRegistryName(SlimGates.ID, "container");
         setHardness(0.5F);
     }
 
@@ -225,7 +225,7 @@ public final class FaceBlock extends Block {
         FaceTile tile = FaceTile.at(world, pos);
         if (tile == null || tile.get(face) == null) return false;
         if (tile.get(face).gate() != null) {
-            if (held.getItem() != RedLogicSlim.SCREWDRIVER) {
+            if (held.getItem() != SlimGates.SCREWDRIVER) {
                 GateLogic gate = tile.get(face).gate();
                 if (GateAdjustment.supported(gate)) {
                     if (world.isRemote) ClientEvents.openGate(tile,face);

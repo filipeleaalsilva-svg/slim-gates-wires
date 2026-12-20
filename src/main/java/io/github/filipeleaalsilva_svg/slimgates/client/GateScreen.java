@@ -71,20 +71,20 @@ public final class GateScreen extends GuiScreen {
         drawRect(left, top, left+266, bottom, 0xff202129);
         drawRect(left, top, left+266, top+22, 0xff542529);
         drawRect(left, top+21, left+266, top+22, 0xffe05c51);
-        String name = I18n.format("item.redlogicslim.gate."+gate.name().toLowerCase(Locale.ROOT)+".name");
+        String name = I18n.format("item.slimgates.gate."+gate.name().toLowerCase(Locale.ROOT)+".name");
         drawCenteredString(fontRenderer,name,left+133,top+7,0xffffff);
         var s = tile.get(face).settings();
         if (counter) {
             for (int i=0; i<3; i++) {
                 int n = i == 0 ? s.max() : i == 1 ? s.incr() : s.decr();
-                drawCenteredString(fontRenderer,I18n.format("redlogicslim.gui."+FIELDS[i],n),
+                drawCenteredString(fontRenderer,I18n.format("slimgates.gui."+FIELDS[i],n),
                         left+133,top+30+i*37,0xffffff);
             }
-            drawCenteredString(fontRenderer,I18n.format("redlogicslim.gui.value",s.value()),left+133,top+146,0xffd894);
+            drawCenteredString(fontRenderer,I18n.format("slimgates.gui.value",s.value()),left+133,top+146,0xffd894);
         } else {
             int ticks = s.max() + (gate == GateLogic.TIMER ? 2 : 0);
             String seconds = String.format(Locale.ROOT,"%.2f",ticks / 20.0);
-            drawCenteredString(fontRenderer,I18n.format("redlogicslim.gui.interval",seconds,ticks),
+            drawCenteredString(fontRenderer,I18n.format("slimgates.gui.interval",seconds,ticks),
                     left+133,top+30,0xffd894);
         }
         super.drawScreen(mouseX,mouseY,partialTicks);

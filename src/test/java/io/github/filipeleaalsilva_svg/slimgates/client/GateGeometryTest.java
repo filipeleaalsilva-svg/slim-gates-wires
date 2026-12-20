@@ -105,7 +105,7 @@ public class GateGeometryTest {
     }
 
     @Test public void originalQuadsAndMaskCoverage() throws Exception {
-        String root = "/assets/redlogicslim/textures/";
+        String root = "/assets/slimgates/textures/";
         try (var stream = getClass().getResourceAsStream(root + "obj/integration/base.obj")) {
             var plate = obj(new InputStreamReader(stream, StandardCharsets.UTF_8),8,0,8);
             assertEquals(6, plate.size());

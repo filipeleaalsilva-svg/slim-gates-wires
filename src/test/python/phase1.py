@@ -9,14 +9,14 @@ from pathlib import Path
 
 
 def verify_jar(path):
-    package = 'io/github/filipeleaalsilva/redlogicslim/'
+    package = 'io/github/filipeleaalsilva/slimgates/'
     with zipfile.ZipFile(path) as jar:
         assert jar.testzip() is None
         entries = sorted(n for n in jar.namelist() if not n.endswith('/'))
         assert len(entries) == len(set(entries))
         assert entries == Path('docs/phase1-jar.txt').read_text().splitlines()
         meta, = json.loads(jar.read('mcmod.info'))
-        assert meta['modid'] == 'redlogicslim' and meta['dependencies'] == []
+        assert meta['modid'] == 'slimgates' and meta['dependencies'] == []
         for name in ('NOTICE.md', 'LICENSE-ProjectRed.md'):
             assert jar.read(name) == Path(name).read_bytes()
         assert package + 'SignalCommand.class' in entries

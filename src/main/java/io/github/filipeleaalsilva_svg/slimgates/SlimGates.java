@@ -14,11 +14,11 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.registry.GameRegistry;
 import net.minecraftforge.oredict.OreDictionary;
 
-@Mod(modid = RedLogicSlim.ID, name = "RedLogic Slim", useMetadata = true,
+@Mod(modid = SlimGates.ID, name = "SlimGates", useMetadata = true,
         acceptedMinecraftVersions = "[1.12.2]")
-@Mod.EventBusSubscriber(modid = RedLogicSlim.ID)
-public final class RedLogicSlim {
-    public static final String ID = "redlogicslim";
+@Mod.EventBusSubscriber(modid = SlimGates.ID)
+public final class SlimGates {
+    public static final String ID = "slimgates";
     public static final FaceBlock CONTAINER = new FaceBlock();
     public static final Item PLACEHOLDER = new FaceItem("placeholder", FacePart.PLACEHOLDER);
     public static final Item RED_ALLOY_WIRE = new FaceItem("red_alloy_wire", FacePart.RED_ALLOY);

@@ -9,8 +9,8 @@ import net.minecraft.world.IBlockAccess;
 
 final class Screwdriver extends Item {
     Screwdriver() {
-        setRegistryName(RedLogicSlim.ID, "screwdriver");
-        setTranslationKey(RedLogicSlim.ID + ".screwdriver");
+        setRegistryName(SlimGates.ID, "screwdriver");
+        setTranslationKey(SlimGates.ID + ".screwdriver");
         setCreativeTab(CreativeTabs.REDSTONE);
         setMaxStackSize(1);
         setMaxDamage(128);
