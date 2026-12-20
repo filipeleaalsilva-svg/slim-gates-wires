@@ -2,9 +2,11 @@
 
 [English](README.md) | **Português**
 
-Mod independente de circuitos para Minecraft 1.12.2.
-Inclui 14 portões e dois tipos de fio para construções compactas.
-Funciona sem outros mods de conteúdo.
+SlimGates é um projeto independente e não oficial, sem vínculo com o Project Red ou seus autores. O mod reúne fios e circuitos básicos para Minecraft 1.12.2, com foco em desempenho, simplicidade e construções compactas.
+
+O SlimGates possui um sistema próprio de peças por face. Fios e portões podem ocupar as seis faces de um bloco sem depender de ForgeMultipart ou de outros mods de conteúdo.
+
+As texturas e os modelos reutilizados são distribuídos sob licença MIT, com créditos aos autores originais do Project Red.
 
 ## REQUISITOS
 

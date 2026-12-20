@@ -2,9 +2,11 @@
 
 **English** | [Português](README.pt-BR.md)
 
-An independent circuit mod for Minecraft 1.12.2.
-It includes 14 gates and two wire types for compact builds.
-It runs without additional content mods.
+SlimGates is an independent, unofficial project with no affiliation to Project Red or its authors. It brings together wires and basic circuits for Minecraft 1.12.2, with a focus on performance, simplicity and compact builds.
+
+SlimGates uses its own face-based part system. Wires and gates can occupy the six faces of a block without requiring ForgeMultipart or other content mods.
+
+The textures and models are reused under the MIT license, with credit to the original Project Red authors.
 
 ## REQUIREMENTS
 
