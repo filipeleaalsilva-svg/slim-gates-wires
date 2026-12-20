@@ -1,5 +1,6 @@
 package io.github.filipeleaalsilva_svg.slimgates;
 
+
 /** Face indices follow EnumFacing: down, up, north, south, west, east. */
 public final class FaceRules {
     private static final int[][] TANGENTS = {
@@ -11,7 +12,7 @@ public final class FaceRules {
     private FaceRules() {}
 
     public static int bit(int face) {
-        return 1 << java.util.Objects.checkIndex(face, 6);
+        return 1 << Java8.checkIndex(face, 6);
     }
 
     public static int tangent(int face, int absolute) {
@@ -27,11 +28,11 @@ public final class FaceRules {
     }
 
     public static boolean supports(String blockId, boolean solidFace, boolean gate) {
-        return solidFace || switch (blockId) {
-            case "minecraft:glowstone", "minecraft:piston", "minecraft:sticky_piston",
-                    "minecraft:piston_extension" -> true;
-            case "minecraft:glass" -> gate;
-            default -> false;
-        };
+        if (solidFace) return true;
+        switch (blockId) {
+            case "minecraft:glowstone": case "minecraft:piston": case "minecraft:sticky_piston": case "minecraft:piston_extension": return true;
+            case "minecraft:glass": return gate;
+            default: return false;
+        }
     }
 }

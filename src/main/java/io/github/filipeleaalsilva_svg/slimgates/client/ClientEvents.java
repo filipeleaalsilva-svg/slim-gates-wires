@@ -25,7 +25,6 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
-
 @SideOnly(Side.CLIENT)
 @Mod.EventBusSubscriber(modid = SlimGates.ID, value = Side.CLIENT)
 public final class ClientEvents {
@@ -86,27 +85,28 @@ public final class ClientEvents {
 
     @SubscribeEvent
     public static void bake(ModelBakeEvent event) {
-        var models = event.getModelRegistry();
-        var block = new ModelResourceLocation(SlimGates.CONTAINER.getRegistryName(), "normal");
-        var item = new ModelResourceLocation(SlimGates.RED_ALLOY_WIRE.getRegistryName(), "inventory");
-        var atlas = Minecraft.getMinecraft().getTextureMapBlocks();
-        var wire = atlas.getAtlasSprite(SlimGates.ID + ":blocks/redalloy");
-        var plate = atlas.getAtlasSprite("minecraft:blocks/redstone_block");
+        net.minecraft.util.registry.IRegistry<net.minecraft.client.renderer.block.model.ModelResourceLocation,net.minecraft.client.renderer.block.model.IBakedModel> models = event.getModelRegistry();
+        net.minecraft.client.renderer.block.model.ModelResourceLocation block = new ModelResourceLocation(SlimGates.CONTAINER.getRegistryName(), "normal");
+        net.minecraft.client.renderer.block.model.ModelResourceLocation item = new ModelResourceLocation(SlimGates.RED_ALLOY_WIRE.getRegistryName(), "inventory");
+        net.minecraft.client.renderer.texture.TextureMap atlas = Minecraft.getMinecraft().getTextureMapBlocks();
+        net.minecraft.client.renderer.texture.TextureAtlasSprite wire = atlas.getAtlasSprite(SlimGates.ID + ":blocks/redalloy");
+        net.minecraft.client.renderer.texture.TextureAtlasSprite plate = atlas.getAtlasSprite("minecraft:blocks/redstone_block");
         TextureAtlasSprite[] insulated = new TextureAtlasSprite[32];
         for (int i = 0; i < insulated.length; i++) insulated[i] = atlas.getAtlasSprite(sprite(i).toString());
-        var parent = models.getObject(item);
-        var gates = new GateModel();
+        net.minecraft.client.renderer.block.model.IBakedModel parent = models.getObject(item);
+        io.github.filipeleaalsilva_svg.slimgates.client.GateModel gates = new GateModel();
         ClientRegistry.bindTileEntitySpecialRenderer(FaceTile.class, new PointerRenderer(gates));
-        var base = atlas.getAtlasSprite(SlimGates.ID + ":" + GateModel.ROOT + "base");
+        net.minecraft.client.renderer.texture.TextureAtlasSprite base = atlas.getAtlasSprite(SlimGates.ID + ":" + GateModel.ROOT + "base");
         for (GateLogic gate : GateLogic.values()) {
-            int state = switch (gate) {
-                default -> 0;
-                case RS_LATCH -> 0x60;
-                case COUNTER -> 0x40;
-                case NOR, NAND, TOGGLE_LATCH, SEQUENCER -> 0x10;
-                case NOT -> 0xB0;
-            };
-            var icon = gates.mesh(gate, EnumFacing.DOWN, 0, 0, state);
+            int state;
+            switch (gate) {
+            default: state = 0; break;
+            case RS_LATCH: state = 0x60; break;
+            case COUNTER: state = 0x40; break;
+            case NOR: case NAND: case TOGGLE_LATCH: case SEQUENCER: state = 0x10; break;
+            case NOT: state = 0xB0; break;
+        }
+            java.util.List<net.minecraft.client.renderer.block.model.BakedQuad> icon = gates.mesh(gate, EnumFacing.DOWN, 0, 0, state);
             if (gate == GateLogic.COUNTER || gate == GateLogic.TIMER || gate == GateLogic.SEQUENCER)
                 icon = gates.withPointer(icon,EnumFacing.DOWN,0,0,gate == GateLogic.COUNTER ? 220 : 0);
             models.putObject(gateItem(gate.id), new FaceModel(base, parent, icon));
@@ -121,10 +121,11 @@ public final class ClientEvents {
     @SubscribeEvent
     public static void blockColors(ColorHandlerEvent.Block event) {
         event.getBlockColors().registerBlockColorHandler((state, world, pos, tint) -> {
-            FaceSnapshot snapshot = state instanceof IExtendedBlockState ext
-                    ? ext.getValue(FaceSnapshot.PROPERTY) : null;
-            if (snapshot == null && world != null && pos != null && world.getTileEntity(pos) instanceof FaceTile tile) {
-                snapshot = tile.snapshot();
+            FaceSnapshot snapshot = state instanceof IExtendedBlockState
+                    ? ((IExtendedBlockState) state).getValue(FaceSnapshot.PROPERTY) : null;
+            if (snapshot == null && world != null && pos != null) {
+                FaceTile tile = FaceTile.at(world, pos);
+                if (tile != null) snapshot = tile.snapshot();
             }
             return WireAppearance.color(snapshot == null ? 0 : snapshot.signal(tint));
         }, SlimGates.CONTAINER);

@@ -1,7 +1,6 @@
 package io.github.filipeleaalsilva_svg.slimgates;
 
 import java.util.*;
-
 /** One server turn. Intermediate zeroes exist only in the working set. */
 final class WireSignal<N> {
     enum Mode { RISING, DROPPING, FORCE, FORCED }
@@ -11,7 +10,42 @@ final class WireSignal<N> {
         List<N> neighbors(N node);
     }
 
-    private record Work<N>(N node, N from, Mode mode) {}
+    private static final class Work<N> {
+        private final N node;
+        private final N from;
+        private final Mode mode;
+
+        private Work(N node, N from, Mode mode) {
+            this.node = node;
+            this.from = from;
+            this.mode = mode;
+        }
+
+        public N node() { return node; }
+
+        public N from() { return from; }
+
+        public Mode mode() { return mode; }
+
+        @Override public boolean equals(Object other) {
+            if (this == other) return true;
+            if (!(other instanceof Work<?>)) return false;
+            Work<?> that = (Work<?>) other;
+            return java.util.Objects.equals(node, that.node) && java.util.Objects.equals(from, that.from) && java.util.Objects.equals(mode, that.mode);
+        }
+
+        @Override public int hashCode() {
+            int result = 1;
+            result = 31 * result + java.util.Objects.hashCode(node);
+            result = 31 * result + java.util.Objects.hashCode(from);
+            result = 31 * result + java.util.Objects.hashCode(mode);
+            return result;
+        }
+
+        @Override public String toString() {
+            return "Work[node=" + node + ", " + "from=" + from + ", " + "mode=" + mode + "]";
+        }
+}
 
     private final Graph<N> graph;
     private final Map<N, Integer> values = new LinkedHashMap<>();
@@ -27,7 +61,7 @@ final class WireSignal<N> {
     }
 
     static int vanilla(int level) {
-        return Math.clamp(level, 0, 15) * 17;
+        return Java8.clamp(level, 0, 15) * 17;
     }
 
     static int input(FacePart part, int face, int map, int[] levels) {

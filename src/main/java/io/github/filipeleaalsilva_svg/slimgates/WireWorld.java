@@ -11,9 +11,7 @@ import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
-
 import java.util.*;
-
 final class WireWorld implements Connections.View, WireSignal.Graph<Node> {
     private final World world;
 
@@ -27,8 +25,8 @@ final class WireWorld implements Connections.View, WireSignal.Graph<Node> {
 
     FaceTile tile(BlockPos pos) {
         if (!container(pos)) return null;
-        return world.getChunk(pos).getTileEntity(pos, Chunk.EnumCreateEntityType.CHECK)
-                instanceof FaceTile tile && !tile.isInvalid() ? tile : null;
+        net.minecraft.tileentity.TileEntity tile = world.getChunk(pos).getTileEntity(pos, Chunk.EnumCreateEntityType.CHECK);
+        return tile instanceof FaceTile && !tile.isInvalid() ? (FaceTile) tile : null;
     }
 
     @Override
@@ -54,7 +52,7 @@ final class WireWorld implements Connections.View, WireSignal.Graph<Node> {
         if (state.getBlock().canConnectRedstone(state, world, pos, direction)) return true;
         // Some mod switches provide power while declining Forge's visual connection hook.
         // Keep the arm present when switched off; input() still reads directional power.
-        var name = state.getBlock().getRegistryName();
+        net.minecraft.util.ResourceLocation name = state.getBlock().getRegistryName();
         return name != null && !"minecraft".equals(name.getNamespace()) && state.canProvidePower();
     }
 
@@ -86,7 +84,7 @@ final class WireWorld implements Connections.View, WireSignal.Graph<Node> {
             int kind = Integer.lowestOneBit((map >>> r) & 0x111);
             if (part.gate() == GateLogic.COMPARATOR) {
                 int level = analog(node,d,kind,i == 2);
-                sample |= Math.clamp(level,0,15) << (4*i);
+                sample |= Java8.clamp(level,0,15) << (4*i);
             } else if (kind != 0) {
                 Node target = Connections.target(node, d, kind);
                 FaceTile t = tile(target.pos());

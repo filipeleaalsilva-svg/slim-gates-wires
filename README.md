@@ -10,8 +10,7 @@ The textures and models are reused under the MIT license, with credit to the ori
 
 ## REQUIREMENTS
 
-**Minecraft 1.12.2, Cleanroom 0.6.x and Java 25.** Tested on Cleanroom 0.6.13-alpha.
-Standard Forge and Java 8 are unsupported.
+**Minecraft 1.12.2 and Forge 14.23.5 with Java 8**, or **Cleanroom 0.6.x with Java 25**. The same JAR targets Java 8 in both environments. Cleanroom is optional. Full in-game validation of the compatibility build is pending.
 
 ## Installation
 

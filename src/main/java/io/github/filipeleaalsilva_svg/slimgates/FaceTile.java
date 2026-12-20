@@ -11,10 +11,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
-
 import javax.annotation.Nullable;
 import java.util.ArrayList;
-
 public final class FaceTile extends TileEntity {
     private final FacePart[] slots = new FacePart[6];
     private final int[] connections = new int[6];
@@ -68,7 +66,7 @@ public final class FaceTile extends TileEntity {
     }
 
     private void publish() {
-        var visible = new ArrayList<FaceSnapshot.Slot>(6);
+        ArrayList<FaceSnapshot.Slot> visible = new ArrayList<FaceSnapshot.Slot>(6);
         boolean hasPointer = false;
         for (EnumFacing face : EnumFacing.values()) {
             FacePart part = get(face);
@@ -81,8 +79,9 @@ public final class FaceTile extends TileEntity {
     }
 
     @Nullable
-    static FaceTile at(IBlockAccess world, BlockPos pos) {
-        return world.getTileEntity(pos) instanceof FaceTile tile ? tile : null;
+    public static FaceTile at(IBlockAccess world, BlockPos pos) {
+        net.minecraft.tileentity.TileEntity tile = world.getTileEntity(pos);
+        return tile instanceof FaceTile ? (FaceTile) tile : null;
     }
 
     public FacePart get(EnumFacing face) {
@@ -242,7 +241,7 @@ public final class FaceTile extends TileEntity {
     FacePart edit(EnumFacing face, String field, int request) {
         FacePart old = get(face);
         long now = world.getTotalWorldTime();
-        var next = old.gate().edit(old.shape(),old.logicState(),field,request,now,world.getWorldTime());
+        GateLogic.State next = old.gate().edit(old.shape(),old.logicState(),field,request,now,world.getWorldTime());
         if (next.equals(old.logicState())) return old;
         // Direct value editing exists only in the debug command. Publish like an input edge.
         if (field.equals("valor")) next = new GateLogic.State(next.bits(), next.due(now), next.settings());
@@ -289,8 +288,8 @@ public final class FaceTile extends TileEntity {
         if (part.gate() == GateLogic.SEQUENCER) return;
         if (part.gate() == GateLogic.REPEATER && part.deadline() >= 0) return;
         int sample = view.sample(new Connections.Node(pos, face), part, connMap(face));
-        var state = part.logicState();
-        var next = part.gate().sample(part.shape(), state, sample, world.getTotalWorldTime(),
+        GateLogic.State state = part.logicState();
+        GateLogic.State next = part.gate().sample(part.shape(), state, sample, world.getTotalWorldTime(),
                 () -> world.rand.nextInt(8));
         if (state.equals(next)) return;
         if (part.gate() == GateLogic.COUNTER && next.settings().value() != state.settings().value()) click();

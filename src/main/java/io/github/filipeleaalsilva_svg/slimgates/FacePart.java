@@ -2,9 +2,72 @@ package io.github.filipeleaalsilva_svg.slimgates;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+public final class FacePart {
+        private final int type;
+        private final int color;
+        private final int rotation;
+        private final int shape;
+        private final long deadline;
+        private final GateLogic gate;
+        private final int state;
+        private final int memory;
+        private final GateLogic.Settings settings;
 
-public record FacePart(int type, int color, int rotation, int shape, long deadline, GateLogic gate,
-                       int state, int memory, GateLogic.Settings settings) {
+        public FacePart(int type, int color, int rotation, int shape, long deadline, GateLogic gate, int state, int memory, GateLogic.Settings settings) {
+            this.type = type;
+            this.color = color;
+            this.rotation = rotation;
+            this.shape = shape;
+            this.deadline = deadline;
+            this.gate = gate;
+            this.state = state;
+            this.memory = memory;
+            this.settings = settings;
+        }
+
+        public int type() { return type; }
+
+        public int color() { return color; }
+
+        public int rotation() { return rotation; }
+
+        public int shape() { return shape; }
+
+        public long deadline() { return deadline; }
+
+        public GateLogic gate() { return gate; }
+
+        public int state() { return state; }
+
+        public int memory() { return memory; }
+
+        public GateLogic.Settings settings() { return settings; }
+
+        @Override public boolean equals(Object other) {
+            if (this == other) return true;
+            if (!(other instanceof FacePart)) return false;
+            FacePart that = (FacePart) other;
+            return type == that.type && color == that.color && rotation == that.rotation && shape == that.shape && deadline == that.deadline && java.util.Objects.equals(gate, that.gate) && state == that.state && memory == that.memory && java.util.Objects.equals(settings, that.settings);
+        }
+
+        @Override public int hashCode() {
+            int result = 1;
+            result = 31 * result + type;
+            result = 31 * result + color;
+            result = 31 * result + rotation;
+            result = 31 * result + shape;
+            result = 31 * result + Long.hashCode(deadline);
+            result = 31 * result + java.util.Objects.hashCode(gate);
+            result = 31 * result + state;
+            result = 31 * result + memory;
+            result = 31 * result + java.util.Objects.hashCode(settings);
+            return result;
+        }
+
+        @Override public String toString() {
+            return "FacePart[type=" + type + ", " + "color=" + color + ", " + "rotation=" + rotation + ", " + "shape=" + shape + ", " + "deadline=" + deadline + ", " + "gate=" + gate + ", " + "state=" + state + ", " + "memory=" + memory + ", " + "settings=" + settings + "]";
+        }
+
     public FacePart(int type, int color, int rotation, int shape, long deadline, GateLogic gate, int state, int memory) {
         this(type, color, rotation, shape, deadline, gate, state, memory,
                 gate == null ? GateLogic.Settings.NONE : gate.defaults());
@@ -54,7 +117,7 @@ public record FacePart(int type, int color, int rotation, int shape, long deadli
     public static final int RED_ALLOY = 1;
 
     public static final int INSULATED = 2;
-    public static final java.util.List<String> COLORS = java.util.List.of(
+    public static final java.util.List<String> COLORS = Java8.list(
             "white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray",
             "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black");
 
@@ -63,7 +126,7 @@ public record FacePart(int type, int color, int rotation, int shape, long deadli
     }
 
     public static FacePart insulated(int color) {
-        return new FacePart(INSULATED, java.util.Objects.checkIndex(color, COLORS.size()), 0, 0, -1);
+        return new FacePart(INSULATED, Java8.checkIndex(color, COLORS.size()), 0, 0, -1);
     }
 
     public int conductionMask() {
@@ -137,9 +200,9 @@ public record FacePart(int type, int color, int rotation, int shape, long deadli
             GateLogic gate = GateLogic.byId(id);
             GateLogic.Settings settings = gate.defaults();
             if (gate == GateLogic.COUNTER && tag.hasKey("Max")) {
-                int limit = Math.clamp(tag.getInteger("Max"), 1, 32767);
-                settings = new GateLogic.Settings(limit, Math.clamp(tag.getInteger("Value"),0,limit),
-                        Math.clamp(tag.getInteger("Incr"),1,32767), Math.clamp(tag.getInteger("Decr"),1,32767));
+                int limit = Java8.clamp(tag.getInteger("Max"), 1, 32767);
+                settings = new GateLogic.Settings(limit, Java8.clamp(tag.getInteger("Value"),0,limit),
+                        Java8.clamp(tag.getInteger("Incr"),1,32767), Java8.clamp(tag.getInteger("Decr"),1,32767));
             }
             if ((gate == GateLogic.TIMER || gate == GateLogic.SEQUENCER) && tag.hasKey("PointerMax")) {
                 int max = Math.max(gate == GateLogic.TIMER ? 2 : 4,tag.getInteger("PointerMax"));

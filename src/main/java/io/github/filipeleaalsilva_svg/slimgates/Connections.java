@@ -2,13 +2,10 @@ package io.github.filipeleaalsilva_svg.slimgates;
 
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
-
 import static io.github.filipeleaalsilva_svg.slimgates.FacePart.*;
-
 /** Reads only occupancy and block properties, never another slot's cached connections. */
 public final class Connections {
     public interface View {
@@ -21,24 +18,54 @@ public final class Connections {
     // Each constant marks the first direction in a group of four bits.
     public static final int CORNER = 1, STRAIGHT = 16, INTERNAL = 256, OPEN = 4096, DRAW_CORNER = 1 << 20;
 
-    record Node(BlockPos pos, EnumFacing face) {}
+    static final class Node {
+        private final BlockPos pos;
+        private final EnumFacing face;
+
+        Node(BlockPos pos, EnumFacing face) {
+            this.pos = pos;
+            this.face = face;
+        }
+
+        public BlockPos pos() { return pos; }
+
+        public EnumFacing face() { return face; }
+
+        @Override public boolean equals(Object other) {
+            if (this == other) return true;
+            if (!(other instanceof Node)) return false;
+            Node that = (Node) other;
+            return java.util.Objects.equals(pos, that.pos) && java.util.Objects.equals(face, that.face);
+        }
+
+        @Override public int hashCode() {
+            int result = 1;
+            result = 31 * result + java.util.Objects.hashCode(pos);
+            result = 31 * result + java.util.Objects.hashCode(face);
+            return result;
+        }
+
+        @Override public String toString() {
+            return "Node[pos=" + pos + ", " + "face=" + face + "]";
+        }
+}
 
     static Node target(Node node, EnumFacing d, int kind) {
-        return switch (kind) {
-            case INTERNAL -> new Node(node.pos, d);
-            case STRAIGHT -> new Node(node.pos.offset(d), node.face);
-            case CORNER -> new Node(node.pos.offset(d).offset(node.face), d.getOpposite());
-            default -> throw new IllegalArgumentException();
-        };
+        switch (kind) {
+            case INTERNAL: return new Node(node.pos, d);
+            case STRAIGHT: return new Node(node.pos.offset(d), node.face);
+            case CORNER: return new Node(node.pos.offset(d).offset(node.face), d.getOpposite());
+            default: throw new IllegalArgumentException();
+        }
     }
 
     static EnumFacing back(EnumFacing face, EnumFacing d, int kind) {
-        return switch (kind) {
-            case INTERNAL -> face;
-            case STRAIGHT -> d.getOpposite();
-            case CORNER -> face.getOpposite();
-            default -> throw new IllegalArgumentException();
-        };
+        switch (kind) {
+            case INTERNAL: return face;
+            case STRAIGHT: return d.getOpposite();
+            case CORNER: return face.getOpposite();
+            default: throw new IllegalArgumentException();
+        }
     }
 
     static List<Node> wires(View world, Node node, int map) {
@@ -47,7 +74,7 @@ public final class Connections {
 
     // Wire contacts can include an internal and a straight arm on the same edge.
     static List<Node> wires(View world, Node node, int map, BiConsumer<Node, EnumFacing> gate) {
-        var result = new ArrayList<Node>(4);
+        ArrayList<Connections.Node> result = new ArrayList<Node>(4);
         for (int r = 0; r < 4; r++) {
             EnumFacing d = EnumFacing.byIndex(FaceRules.tangent(node.face.getIndex(), r));
             int contacts = (map >>> r) & (INTERNAL | STRAIGHT | CORNER);

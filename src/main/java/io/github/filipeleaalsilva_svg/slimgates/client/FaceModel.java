@@ -1,5 +1,6 @@
 package io.github.filipeleaalsilva_svg.slimgates.client;
 
+import io.github.filipeleaalsilva_svg.slimgates.Java8;
 import io.github.filipeleaalsilva_svg.slimgates.Connections;
 import io.github.filipeleaalsilva_svg.slimgates.FacePart;
 import io.github.filipeleaalsilva_svg.slimgates.FaceRules;
@@ -17,14 +18,12 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import org.apache.commons.lang3.tuple.Pair;
 import org.lwjgl.util.vector.Vector3f;
-
 import javax.vecmath.Matrix4f;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.EnumMap;
 import net.minecraft.client.renderer.block.model.ItemCameraTransforms.TransformType;
 import java.util.concurrent.ConcurrentHashMap;
-
 @SideOnly(Side.CLIENT)
 final class FaceModel implements IBakedModel {
     private final TextureAtlasSprite wire;
@@ -59,16 +58,16 @@ final class FaceModel implements IBakedModel {
             if (original == null) continue;
             Matrix4f view = new Matrix4f(original);
             switch (type) {
-                case FIRST_PERSON_LEFT_HAND, FIRST_PERSON_RIGHT_HAND -> {
+            case FIRST_PERSON_LEFT_HAND: case FIRST_PERSON_RIGHT_HAND: {
                     Matrix4f tilt = new Matrix4f();
                     tilt.rotX(.35f);
                     view.mul(tilt, original);
                     view.m13 += .24f;
-                }
-                case THIRD_PERSON_LEFT_HAND, THIRD_PERSON_RIGHT_HAND -> view.m13 += .1f;
-                case GUI -> view.m13 += .15f;
-                default -> { }
-            }
+                } break;
+            case THIRD_PERSON_LEFT_HAND: case THIRD_PERSON_RIGHT_HAND: view.m13 += .1f;; break;
+            case GUI: view.m13 += .15f;; break;
+            default: { } break;
+        }
             gateViews.put(type, Pair.of(this, view));
         }
         gates = null;
@@ -78,12 +77,13 @@ final class FaceModel implements IBakedModel {
 
     @Override
     public List<BakedQuad> getQuads(IBlockState state, EnumFacing side, long seed) {
-        if (side != null) return List.of();
+        if (side != null) return java.util.Collections.emptyList();
         if (inventory != null) return inventory;
-        if (!(state instanceof IExtendedBlockState extended)) return List.of();
+        if (!(state instanceof IExtendedBlockState)) return java.util.Collections.emptyList();
+        IExtendedBlockState extended = (IExtendedBlockState) state;
         FaceSnapshot snapshot = extended.getValue(FaceSnapshot.PROPERTY);
-        if (snapshot == null || snapshot.slots().isEmpty()) return List.of();
-        if (snapshot.slots().size() == 1) return mesh(snapshot, snapshot.slots().getFirst());
+        if (snapshot == null || snapshot.slots().isEmpty()) return java.util.Collections.emptyList();
+        if (snapshot.slots().size() == 1) return mesh(snapshot, snapshot.slots().get(0));
         List<BakedQuad> result = new ArrayList<>();
         for (FaceSnapshot.Slot slot : snapshot.slots()) result.addAll(mesh(snapshot, slot));
         return result;
@@ -91,16 +91,16 @@ final class FaceModel implements IBakedModel {
 
     private List<BakedQuad> mesh(FaceSnapshot snapshot, FaceSnapshot.Slot slot) {
         EnumFacing face = slot.face();
-        var layer = MinecraftForgeClient.getRenderLayer();
-        var part = slot.part();
+        net.minecraft.util.BlockRenderLayer layer = MinecraftForgeClient.getRenderLayer();
+        io.github.filipeleaalsilva_svg.slimgates.FacePart part = slot.part();
         if (part.gate() != null) {
-            if (layer != null && layer != BlockRenderLayer.CUTOUT) return List.of();
-            var body = gates.mesh(part.gate(), face, part.rotation(), part.shape(), part.state());
+            if (layer != null && layer != BlockRenderLayer.CUTOUT) return java.util.Collections.emptyList();
+            List<net.minecraft.client.renderer.block.model.BakedQuad> body = gates.mesh(part.gate(), face, part.rotation(), part.shape(), part.state());
             if (part.gate() != GateLogic.COUNTER) return body;
             return gates.withPointer(body,face,part.rotation(),part.shape(),
                     GateGeometry.counterDegrees(part.settings().value(),part.settings().max()));
         }
-        if (layer != null && layer != BlockRenderLayer.SOLID) return List.of();
+        if (layer != null && layer != BlockRenderLayer.SOLID) return java.util.Collections.emptyList();
         if (!slot.part().wire()) {
             return meshes.computeIfAbsent(-1 - face.getIndex(), key -> bakePlate(face));
         }
@@ -109,7 +109,7 @@ final class FaceModel implements IBakedModel {
         // At a mixed internal bend the narrower wire cannot fill the last 3/16.
         // Extend the insulated arm to the edge using the existing straight geometry.
         if (thick && snapshot.slots().size() > 1) {
-            for (var other : snapshot.slots()) {
+            for (io.github.filipeleaalsilva_svg.slimgates.FaceSnapshot.Slot other : snapshot.slots()) {
                 if (other.part().type() != FacePart.RED_ALLOY) continue;
                 for (int r = 0; r < 4; r++) {
                     if ((slot.connections() & Connections.INTERNAL << r) != 0
@@ -126,8 +126,8 @@ final class FaceModel implements IBakedModel {
         int index = 2 * slot.part().color() + (slot.signal() > 0 ? 1 : 0);
         return variants.computeIfAbsent(geometry | index << 12, key -> {
             List<BakedQuad> result = new ArrayList<>(base.size());
-            for (var quad : base) result.add(new BakedQuadRetextured(quad, insulated[index]));
-            return List.copyOf(result);
+            for (net.minecraft.client.renderer.block.model.BakedQuad quad : base) result.add(new BakedQuadRetextured(quad, insulated[index]));
+            return Java8.copyOf(result);
         });
     }
 
@@ -138,7 +138,7 @@ final class FaceModel implements IBakedModel {
         for (EnumFacing normal : EnumFacing.values()) {
             box.add(quads, normal, plate, -1, 0, 0, 16, 16, 0);
         }
-        return List.copyOf(quads);
+        return Java8.copyOf(quads);
     }
 
     private List<BakedQuad> bakeWire(EnumFacing face, int shape, boolean item, boolean thick) {
@@ -168,12 +168,13 @@ final class FaceModel implements IBakedModel {
             }
 
             // A single arm fills the shared 2x2 corner, avoiding coincident faces.
-            int length = switch (kind) {
-                case WireAppearance.NONE -> 4;
-                case WireAppearance.CORNER -> 8 + height;
-                case WireAppearance.INTERNAL -> face.getIndex() < dir.getIndex() ? 8 : 8 - height;
-                default -> 8;
-            };
+            int length;
+            switch (kind) {
+            case WireAppearance.NONE: length = 4; break;
+            case WireAppearance.CORNER: length = 8 + height; break;
+            case WireAppearance.INTERNAL: length = face.getIndex() < dir.getIndex() ? 8 : 8 - height; break;
+            default: length = 8; break;
+        }
             Box arm = new Box(8 - radius, 8 + radius);
             if (!item) arm.range(face, 8 - height, 8);
             arm.range(dir, radius, length);
@@ -192,7 +193,7 @@ final class FaceModel implements IBakedModel {
                 }
             }
         }
-        return List.copyOf(quads);
+        return Java8.copyOf(quads);
     }
 
     /** Bounds in sixteenths. Distances are measured from the center along a signed axis. */
@@ -210,10 +211,10 @@ final class FaceModel implements IBakedModel {
             float min = positive ? 8 + near : 8 - far;
             float max = positive ? 8 + far : 8 - near;
             switch (direction.getAxis()) {
-                case X -> { from.x = min; to.x = max; }
-                case Y -> { from.y = min; to.y = max; }
-                case Z -> { from.z = min; to.z = max; }
-            }
+            case X: { from.x = min; to.x = max; } break;
+            case Y: { from.y = min; to.y = max; } break;
+            case Z: { from.z = min; to.z = max; } break;
+        }
         }
 
         void add(List<BakedQuad> quads, EnumFacing normal, TextureAtlasSprite sprite, int tint,

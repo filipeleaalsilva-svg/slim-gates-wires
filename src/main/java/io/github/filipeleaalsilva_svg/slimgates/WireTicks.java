@@ -12,9 +12,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import org.apache.logging.log4j.LogManager;
-
 import java.util.*;
-
 @Mod.EventBusSubscriber(modid = SlimGates.ID)
 public final class WireTicks {
     private static final boolean DEBUG_ROUNDS = Boolean.getBoolean("slimgates.debug");
@@ -161,13 +159,13 @@ public final class WireTicks {
                 forget(world, pos);
                 continue;
             }
-            for (var slot : tile.snapshot().slots()) {
+            for (FaceSnapshot.Slot slot : tile.snapshot().slots()) {
                 if (slot.part().wire()) {
                     seeds.put(new Node(pos, slot.face()), forced.contains(pos) ? Mode.FORCE : Mode.RISING);
                 }
             }
         }
-        var changes = new WireSignal<>(view).settle(seeds);
+        Map<Connections.Node,java.lang.Integer> changes = new WireSignal<>(view).settle(seeds);
         long solveNs = System.nanoTime() - start;
         Map<BlockPos, FaceSnapshot> replacements = new HashMap<>();
         Set<FaceTile> dirty = new LinkedHashSet<>();
@@ -205,7 +203,7 @@ public final class WireTicks {
         });
         long notifyNs = 0;
         int sent = 0;
-        for (var entry : targets.entrySet()) {
+        for (java.util.Map.Entry<net.minecraft.util.math.BlockPos,net.minecraft.util.math.BlockPos> entry : targets.entrySet()) {
             BlockPos dest = entry.getKey();
             if (!view.available(dest) || view.air(dest)) continue;
             if (view.container(dest)) {

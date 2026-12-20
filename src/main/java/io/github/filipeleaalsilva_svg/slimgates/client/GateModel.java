@@ -1,5 +1,6 @@
 package io.github.filipeleaalsilva_svg.slimgates.client;
 
+import io.github.filipeleaalsilva_svg.slimgates.Java8;
 import io.github.filipeleaalsilva_svg.slimgates.GateLogic;
 import io.github.filipeleaalsilva_svg.slimgates.SlimGates;
 import net.minecraft.client.Minecraft;
@@ -11,7 +12,6 @@ import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
-
 import javax.imageio.ImageIO;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -19,9 +19,7 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
-
 import static io.github.filipeleaalsilva_svg.slimgates.client.GateGeometry.*;
-
 @SideOnly(Side.CLIENT)
 final class GateModel {
     static final String ROOT = "blocks/integration/";
@@ -35,10 +33,90 @@ final class GateModel {
     private final List<Vertex[]> leverOn, leverOff;
     private final List<Vertex[]> plate;
 
-    private record Key(GateLogic gate, EnumFacing face, int rotation, int variant, Lights lights) {}
+    private static final class Key {
+        private final GateLogic gate;
+        private final EnumFacing face;
+        private final int rotation;
+        private final int variant;
+        private final Lights lights;
+
+        private Key(GateLogic gate, EnumFacing face, int rotation, int variant, Lights lights) {
+            this.gate = gate;
+            this.face = face;
+            this.rotation = rotation;
+            this.variant = variant;
+            this.lights = lights;
+        }
+
+        public GateLogic gate() { return gate; }
+
+        public EnumFacing face() { return face; }
+
+        public int rotation() { return rotation; }
+
+        public int variant() { return variant; }
+
+        public Lights lights() { return lights; }
+
+        @Override public boolean equals(Object other) {
+            if (this == other) return true;
+            if (!(other instanceof Key)) return false;
+            Key that = (Key) other;
+            return java.util.Objects.equals(gate, that.gate) && java.util.Objects.equals(face, that.face) && rotation == that.rotation && variant == that.variant && java.util.Objects.equals(lights, that.lights);
+        }
+
+        @Override public int hashCode() {
+            int result = 1;
+            result = 31 * result + java.util.Objects.hashCode(gate);
+            result = 31 * result + java.util.Objects.hashCode(face);
+            result = 31 * result + rotation;
+            result = 31 * result + variant;
+            result = 31 * result + java.util.Objects.hashCode(lights);
+            return result;
+        }
+
+        @Override public String toString() {
+            return "Key[gate=" + gate + ", " + "face=" + face + ", " + "rotation=" + rotation + ", " + "variant=" + variant + ", " + "lights=" + lights + "]";
+        }
+}
     private final Map<Key, List<BakedQuad>> cache = new ConcurrentHashMap<>();
     // Each orientation shares the same base and the same component quads across all states.
-    private record Component(Frame frame, Object shape, TextureAtlasSprite sprite) {}
+    private static final class Component {
+        private final Frame frame;
+        private final Object shape;
+        private final TextureAtlasSprite sprite;
+
+        private Component(Frame frame, Object shape, TextureAtlasSprite sprite) {
+            this.frame = frame;
+            this.shape = shape;
+            this.sprite = sprite;
+        }
+
+        public Frame frame() { return frame; }
+
+        public Object shape() { return shape; }
+
+        public TextureAtlasSprite sprite() { return sprite; }
+
+        @Override public boolean equals(Object other) {
+            if (this == other) return true;
+            if (!(other instanceof Component)) return false;
+            Component that = (Component) other;
+            return java.util.Objects.equals(frame, that.frame) && java.util.Objects.equals(shape, that.shape) && java.util.Objects.equals(sprite, that.sprite);
+        }
+
+        @Override public int hashCode() {
+            int result = 1;
+            result = 31 * result + java.util.Objects.hashCode(frame);
+            result = 31 * result + java.util.Objects.hashCode(shape);
+            result = 31 * result + java.util.Objects.hashCode(sprite);
+            return result;
+        }
+
+        @Override public String toString() {
+            return "Component[frame=" + frame + ", " + "shape=" + shape + ", " + "sprite=" + sprite + "]";
+        }
+}
     private final Map<Component, List<BakedQuad>> components = new ConcurrentHashMap<>();
 
     private static IResource resource(String path) throws IOException {
@@ -47,7 +125,7 @@ final class GateModel {
     }
 
     GateModel() {
-        var atlas = Minecraft.getMinecraft().getTextureMapBlocks();
+        net.minecraft.client.renderer.texture.TextureMap atlas = Minecraft.getMinecraft().getTextureMapBlocks();
         String root = SlimGates.ID + ":" + ROOT;
         base = atlas.getAtlasSprite(root + "base");
         border = atlas.getAtlasSprite(root + "surface/bordermatte");
@@ -63,8 +141,8 @@ final class GateModel {
         pointerSprite = atlas.getAtlasSprite(root + "pointer");
         try {
             pointer = readObj("pointer",0,0,0);
-            comparatorChips = List.of(readObj("chip",5,0,8),readObj("chip",11,0,8));
-            chips = List.of(readObj("chip",8,0,5.5f),readObj("chip",11.5f,0,11.5f),
+            comparatorChips = Java8.list(readObj("chip",5,0,8),readObj("chip",11,0,8));
+            chips = Java8.list(readObj("chip",8,0,5.5f),readObj("chip",11.5f,0,11.5f),
                     readObj("chip",4.5f,0,11.5f));
             plate = readObj("base", 8, 0, 8);
             leverOn = readObj("leveron", 11, 2, 8);
@@ -73,9 +151,9 @@ final class GateModel {
                 for (int h = 0; h < gate.shapes(); h++) {
                     Layout layout = layout(gate, h);
                     if (masks.containsKey(layout)) continue;
-                    var tracks = new ArrayList<List<Rect>>();
+                    ArrayList<List<Rect>> tracks = new ArrayList<List<Rect>>();
                     for (int i = 0; i < layout.count(); i++) {
-                        try (var mask = resource(ROOT + "surface/" + layout.name() + "-" + i + ".png")) {
+                        try (net.minecraft.client.resources.IResource mask = resource(ROOT + "surface/" + layout.name() + "-" + i + ".png")) {
                             tracks.add(rectangles(ImageIO.read(mask.getInputStream())));
                         }
                     }
@@ -88,7 +166,7 @@ final class GateModel {
     }
 
     private static List<Vertex[]> readObj(String name, float x, float y, float z) throws IOException {
-        try (var file = resource("obj/integration/" + name + ".obj")) {
+        try (net.minecraft.client.resources.IResource file = resource("obj/integration/" + name + ".obj")) {
             return obj(new InputStreamReader(file.getInputStream(), StandardCharsets.UTF_8), x, y, z);
         }
     }
@@ -103,9 +181,9 @@ final class GateModel {
         Frame frame = Frame.of(face,rotation);
         boolean clock = degrees == 0;
         if (shape == 1) frame = frame.reflected();
-        var needle = components.computeIfAbsent(new Component(frame, degrees, pointerSprite),
+        List<net.minecraft.client.renderer.block.model.BakedQuad> needle = components.computeIfAbsent(new Component(frame, degrees, pointerSprite),
                 c -> needle(c.frame, degrees, clock));
-        var result = new ArrayList<BakedQuad>(body.size()+needle.size());
+        ArrayList<net.minecraft.client.renderer.block.model.BakedQuad> result = new ArrayList<BakedQuad>(body.size()+needle.size());
         result.addAll(body);
         result.addAll(needle);
         return result;
@@ -115,7 +193,7 @@ final class GateModel {
         double angle = Math.PI - Math.toRadians(degrees);
         double scale = clock ? 1 : 1.2;
         float cos = (float)(scale * Math.cos(angle)), sin = (float)(scale * Math.sin(angle));
-        var quads = new ArrayList<BakedQuad>();
+        ArrayList<net.minecraft.client.renderer.block.model.BakedQuad> quads = new ArrayList<BakedQuad>();
         for (Vertex[] source : pointer) {
             Vertex[] quad = new Vertex[4];
             for (int i=0; i<4; i++) {
@@ -125,81 +203,81 @@ final class GateModel {
             }
             quads.add(bake(frame,pointerSprite,quad,0));
         }
-        return List.copyOf(quads);
+        return Java8.copyOf(quads);
     }
 
     private List<BakedQuad> plateMesh(Frame frame) {
         return components.computeIfAbsent(new Component(frame, plate, base),
-                c -> plate.stream().map(q -> bake(frame, base, q, .0002f)).toList());
+                c -> plate.stream().map(q -> bake(frame, base, q, .0002f)).collect(java.util.stream.Collectors.collectingAndThen(java.util.stream.Collectors.toList(), java.util.Collections::unmodifiableList)));
     }
 
     private List<BakedQuad> assemble(Key key) {
         Frame regular = Frame.of(key.face, key.rotation);
         Frame frame = oriented(regular,key.gate,key.variant);
         Lights lights = key.lights;
-        var result = new ArrayList<BakedQuad>();
+        ArrayList<net.minecraft.client.renderer.block.model.BakedQuad> result = new ArrayList<BakedQuad>();
         result.addAll(plateMesh(frame));
         if (key.gate == GateLogic.TOGGLE_LATCH) {
-            var handle = (lights.torches() & 1) != 0 ? leverOn : leverOff;
+            List<Vertex[]> handle = (lights.torches() & 1) != 0 ? leverOn : leverOff;
             result.addAll(components.computeIfAbsent(new Component(frame, handle, lever),
-                    c -> handle.stream().map(q -> bake(frame, lever, q, 0)).toList()));
+                    c -> handle.stream().map(q -> bake(frame, lever, q, 0)).collect(java.util.stream.Collectors.collectingAndThen(java.util.stream.Collectors.toList(), java.util.Collections::unmodifiableList))));
         }
         if (key.gate == GateLogic.RANDOMIZER) {
             for (int i=0; i<chips.size(); i++) {
-                var chip = chips.get(i);
-                var sprite = (lights.torches() & 1 << i) == 0 ? chipOff : chipOn;
+                List<Vertex[]> chip = chips.get(i);
+                net.minecraft.client.renderer.texture.TextureAtlasSprite sprite = (lights.torches() & 1 << i) == 0 ? chipOff : chipOn;
                 result.addAll(components.computeIfAbsent(new Component(frame,chip,sprite),
-                        c -> chip.stream().map(q -> bake(frame,sprite,q,0)).toList()));
+                        c -> chip.stream().map(q -> bake(frame,sprite,q,0)).collect(java.util.stream.Collectors.collectingAndThen(java.util.stream.Collectors.toList(), java.util.Collections::unmodifiableList))));
             }
         }
         if (key.gate == GateLogic.COMPARATOR) {
             // The signs keep their original positions even on a mirrored board.
             for (int i=0; i<2; i++) {
-                var chip = comparatorChips.get(i);
-                var sprite = (i == 0 ? minus : plus)[lights.torches() >> (i+1) & 1];
+                List<Vertex[]> chip = comparatorChips.get(i);
+                net.minecraft.client.renderer.texture.TextureAtlasSprite sprite = (i == 0 ? minus : plus)[lights.torches() >> (i+1) & 1];
                 result.addAll(components.computeIfAbsent(new Component(regular,chip,sprite),
-                        c -> chip.stream().map(q -> bake(regular,sprite,q,0)).toList()));
+                        c -> chip.stream().map(q -> bake(regular,sprite,q,0)).collect(java.util.stream.Collectors.collectingAndThen(java.util.stream.Collectors.toList(), java.util.Collections::unmodifiableList))));
             }
         }
-        var tracks = masks.get(layout(key.gate, key.variant));
+        List<List<Rect>> tracks = masks.get(layout(key.gate, key.variant));
         for (int i = 0; i < tracks.size(); i++) {
             int bit = 1 << i;
-            var sprite = (lights.disabled() & bit) != 0 ? border : (lights.on() & bit) != 0 ? on : off;
+            net.minecraft.client.renderer.texture.TextureAtlasSprite sprite = (lights.disabled() & bit) != 0 ? border : (lights.on() & bit) != 0 ? on : off;
             for (Rect rect : tracks.get(i)) {
                 result.addAll(components.computeIfAbsent(new Component(frame, rect, sprite),
                         c -> track(frame, rect, sprite)));
             }
         }
-        var torches = torches(key.gate, key.variant);
+        List<Torch> torches = torches(key.gate, key.variant);
         for (int i = 0; i < torches.size(); i++) {
             Torch torch = torches.get(i);
-            var sprite = (lights.torches() & 1 << i) != 0 ? lit : unlit;
+            net.minecraft.client.renderer.texture.TextureAtlasSprite sprite = (lights.torches() & 1 << i) != 0 ? lit : unlit;
             result.addAll(components.computeIfAbsent(new Component(frame, torch, sprite),
                     c -> torch(frame, torch, sprite)));
         }
-        return List.copyOf(result);
+        return Java8.copyOf(result);
     }
 
     private List<BakedQuad> track(Frame frame, Rect rect, TextureAtlasSprite sprite) {
-        var quads = new ArrayList<BakedQuad>(10);
+        ArrayList<net.minecraft.client.renderer.block.model.BakedQuad> quads = new ArrayList<BakedQuad>(10);
         for (int layer = 0; layer < 2; layer++) {
             Rect r = layer == 0 ? rect.border() : rect;
-            var texture = layer == 0 ? border : sprite;
+            net.minecraft.client.renderer.texture.TextureAtlasSprite texture = layer == 0 ? border : sprite;
             float d = layer == 0 ? .0032f : 0;
             float x = r.x()/2f + d, z = r.z()/2f + d, endX = r.endX()/2f - d, endZ = r.endZ()/2f - d;
             float h = layer == 0 ? 2.16f : 2.32f;
             quads.add(top(frame, texture, x, z, endX, endZ, h, x, z, endX, endZ));
             sides(quads, frame, texture, x, z, endX, endZ, 2, h, false);
         }
-        return List.copyOf(quads);
+        return Java8.copyOf(quads);
     }
 
     private static List<BakedQuad> torch(Frame frame, Torch t, TextureAtlasSprite sprite) {
-        var quads = new ArrayList<BakedQuad>(5);
+        ArrayList<net.minecraft.client.renderer.block.model.BakedQuad> quads = new ArrayList<BakedQuad>(5);
         float x = t.x(), z = t.z();
         quads.add(top(frame, sprite, x-1, z-1, x+1, z+1, t.height(), 7, 6, 9, 8));
         sides(quads, frame, sprite, x-1, z-1, x+1, z+1, Math.max(0,t.height()-10), t.height()+1, true);
-        return List.copyOf(quads);
+        return Java8.copyOf(quads);
     }
 
     private static BakedQuad top(Frame frame, TextureAtlasSprite sprite, float x, float z, float X, float Z,
@@ -226,8 +304,8 @@ final class GateModel {
     // ITEM format stores position, white color, atlas UV and a packed signed normal.
     private static BakedQuad bake(Frame frame, TextureAtlasSprite sprite, Vertex[] quad, float inset) {
         EnumFacing face = normal(frame, quad);
-        var a = quad[0]; var c = quad[2];
-        var normal = face.getDirectionVec();
+        Vertex a = quad[0]; Vertex c = quad[2];
+        net.minecraft.util.math.Vec3i normal = face.getDirectionVec();
         if (frame.mirrored()) quad = new Vertex[]{quad[3],quad[2],quad[1],quad[0]};
 
         int packed = (127*normal.getX() & 255) | ((127*normal.getY() & 255) << 8) | ((127*normal.getZ() & 255) << 16);
@@ -249,7 +327,7 @@ final class GateModel {
 
     static EnumFacing normal(Frame frame, Vertex[] quad) {
         // Reflect the outward normal directly. Only the emitted vertices need reversed winding.
-        var a = quad[0]; var b = quad[1]; var c = quad[2];
+        Vertex a = quad[0]; Vertex b = quad[1]; Vertex c = quad[2];
         float x = b.x()-a.x(), y = b.y()-a.y(), z = b.z()-a.z();
         float X = c.x()-a.x(), Y = c.y()-a.y(), Z = c.z()-a.z();
         float[] n = frame.vector(y*Z-z*Y, z*X-x*Z, x*Y-y*X);

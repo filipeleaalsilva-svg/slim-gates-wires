@@ -12,7 +12,6 @@ import net.minecraft.util.SoundCategory;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-
 public final class FaceItem extends Item {
     private final int type;
 
@@ -53,11 +52,13 @@ public final class FaceItem extends Item {
         ItemStack stack = player.getHeldItem(hand);
         if (type == FacePart.GATE && !GateLogic.valid(stack.getMetadata())) return EnumActionResult.FAIL;
         if (stack.isEmpty() || type == FacePart.INSULATED && !FacePart.validColor(stack.getMetadata())) return EnumActionResult.FAIL;
-        float depth = switch (normal.getAxis()) {
-            case X -> x;
-            case Y -> y;
-            case Z -> z;
-        };
+        float depth;
+        switch (normal.getAxis()) {
+            case X: depth = x; break;
+            case Y: depth = y; break;
+            case Z: depth = z; break;
+            default: throw new IncompatibleClassChangeError();
+        }
         if (normal.getAxisDirection() == EnumFacing.AxisDirection.NEGATIVE) depth = 1 - depth;
         BlockPos pos = clicked;
         if (depth >= 1 || !canInsert(world, pos, normal, player, stack)) {
@@ -71,11 +72,12 @@ public final class FaceItem extends Item {
                 return EnumActionResult.FAIL;
             }
             FaceTile tile = FaceTile.at(world, pos);
-            FacePart part = switch (type) {
-                case FacePart.GATE -> FacePart.gate(stack.getMetadata(), placementRotation(player, normal.getOpposite()));
-                case FacePart.INSULATED -> FacePart.insulated(stack.getMetadata());
-                default -> FacePart.create(type);
-            };
+            FacePart part;
+            switch (type) {
+            case FacePart.GATE: part = FacePart.gate(stack.getMetadata(), placementRotation(player, normal.getOpposite())); break;
+            case FacePart.INSULATED: part = FacePart.insulated(stack.getMetadata()); break;
+            default: part = FacePart.create(type); break;
+        }
             if (tile == null || !tile.insert(normal.getOpposite(), part)) {
                 if (fresh && tile != null && tile.mask() == 0) world.setBlockToAir(pos);
                 return EnumActionResult.FAIL;
@@ -87,7 +89,7 @@ public final class FaceItem extends Item {
     }
 
     private static int placementRotation(EntityPlayer player, EnumFacing face) {
-        var look = player.getLook(1);
+        net.minecraft.util.math.Vec3d look = player.getLook(1);
         double best = 0;
         int rotation = 0;
         for (int r = 0; r < 4; r++) {

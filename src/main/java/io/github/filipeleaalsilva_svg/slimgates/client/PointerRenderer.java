@@ -7,9 +7,7 @@ import net.minecraft.util.EnumFacing;
 import net.minecraftforge.client.model.animation.FastTESR;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
-
 import static io.github.filipeleaalsilva_svg.slimgates.client.GateGeometry.*;
-
 @SideOnly(Side.CLIENT)
 final class PointerRenderer extends FastTESR<FaceTile> {
     private final Frame[] frames = new Frame[24];
@@ -31,17 +29,17 @@ final class PointerRenderer extends FastTESR<FaceTile> {
     // Forge checks the render pass, frustum and distance before dispatching this batch.
     @Override public void renderTileEntityFast(FaceTile tile, double x, double y, double z, float partial,
                                                int destroyStage, float alpha, BufferBuilder buffer) {
-        var slots = tile.snapshot().slots();
-        var world = tile.getWorld();
+        java.util.List<io.github.filipeleaalsilva_svg.slimgates.FaceSnapshot.Slot> slots = tile.snapshot().slots();
+        net.minecraft.world.World world = tile.getWorld();
         int light = world.getCombinedLight(tile.getPos(),0);
         for (int i=0; i<slots.size(); i++) {
-            var slot = slots.get(i);
-            var part = slot.part();
+            io.github.filipeleaalsilva_svg.slimgates.FaceSnapshot.Slot slot = slots.get(i);
+            io.github.filipeleaalsilva_svg.slimgates.FacePart part = slot.part();
             if (part.gate() != GateLogic.TIMER && part.gate() != GateLogic.SEQUENCER) continue;
             Frame frame = frames[slot.face().getIndex()*4+part.rotation()];
-            var right = frame.right();
-            var up = frame.up();
-            var front = frame.front();
+            net.minecraft.util.EnumFacing right = frame.right();
+            net.minecraft.util.EnumFacing up = frame.up();
+            net.minecraft.util.EnumFacing front = frame.front();
             double a = Math.PI - angle(part,world.getTotalWorldTime(),world.getWorldTime(),partial);
             double sin = Math.sin(a), cos = Math.cos(a);
             for (Vertex v : vertices) {

@@ -26,9 +26,7 @@ import net.minecraftforge.common.property.IExtendedBlockState;
 import net.minecraftforge.common.property.IUnlistedProperty;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
-
 import java.util.List;
-
 public final class FaceBlock extends Block {
     public FaceBlock() {
         super(Material.CIRCUITS);
@@ -73,7 +71,7 @@ public final class FaceBlock extends Block {
         if (side == null) return false;
         FaceTile tile = FaceTile.at(world, pos);
         if (tile == null) return false;
-        for (var slot : tile.snapshot().slots()) {
+        for (FaceSnapshot.Slot slot : tile.snapshot().slots()) {
             if (slot.part().acceptsPort(slot.face().getIndex(), side.getOpposite().getIndex())) return true;
         }
         return false;
@@ -105,7 +103,8 @@ public final class FaceBlock extends Block {
 
     @Override
     public void breakBlock(World world, BlockPos pos, IBlockState state) {
-        if (!world.isRemote && world.getTileEntity(pos) instanceof FaceTile tile) {
+        FaceTile tile = FaceTile.at(world, pos);
+        if (!world.isRemote && tile != null) {
             tile.cancelGates();
             WireTicks.enqueue(world, pos, tile.snapshot(), true);
         }
@@ -118,17 +117,19 @@ public final class FaceBlock extends Block {
     public boolean getWeakChanges(IBlockAccess world, BlockPos pos) {
         FaceTile tile = FaceTile.at(world,pos);
         if (tile == null) return false;
-        for (var slot : tile.snapshot().slots())
+        for (FaceSnapshot.Slot slot : tile.snapshot().slots())
             if (slot.part().gate() == GateLogic.COMPARATOR) return true;
         return false;
     }
 
     @Override
     public void onNeighborChange(IBlockAccess access, BlockPos pos, BlockPos neighbor) {
-        if (!(access instanceof World world) || world.isRemote || !world.isBlockLoaded(pos)) return;
+        if (!(access instanceof World)) return;
+        World world = (World) access;
+        if (world.isRemote || !world.isBlockLoaded(pos)) return;
         FaceTile tile = FaceTile.at(world,pos);
         if (tile == null) return;
-        for (var slot : tile.snapshot().slots()) {
+        for (FaceSnapshot.Slot slot : tile.snapshot().slots()) {
             FacePart part = slot.part();
             if (part.gate() != GateLogic.COMPARATOR) continue;
             int r = FaceRules.absolute(2,part.rotation());

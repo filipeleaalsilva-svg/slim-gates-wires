@@ -7,9 +7,7 @@ import net.minecraft.client.resources.I18n;
 import net.minecraft.util.EnumFacing;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
-
 import java.util.Locale;
-
 @SideOnly(Side.CLIENT)
 public final class GateScreen extends GuiScreen {
     private static final int[] PERIOD = {-200,-20,-1,1,20,200};
@@ -73,7 +71,7 @@ public final class GateScreen extends GuiScreen {
         drawRect(left, top+21, left+266, top+22, 0xffe05c51);
         String name = I18n.format("item.slimgates.gate."+gate.name().toLowerCase(Locale.ROOT)+".name");
         drawCenteredString(fontRenderer,name,left+133,top+7,0xffffff);
-        var s = tile.get(face).settings();
+        GateLogic.Settings s = tile.get(face).settings();
         if (counter) {
             for (int i=0; i<3; i++) {
                 int n = i == 0 ? s.max() : i == 1 ? s.incr() : s.decr();

@@ -10,8 +10,7 @@ As texturas e os modelos reutilizados são distribuídos sob licença MIT, com c
 
 ## REQUISITOS
 
-**Minecraft 1.12.2, Cleanroom 0.6.x e Java 25.** Testado no Cleanroom 0.6.13-alpha.
-Forge comum e Java 8 não são compatíveis.
+**Minecraft 1.12.2 e Forge 14.23.5 com Java 8**, ou **Cleanroom 0.6.x com Java 25**. O mesmo JAR usa bytecode Java 8 nos dois ambientes. Cleanroom é opcional. A validação completa desta compilação dentro do jogo está pendente.
 
 ## Instalação
 

@@ -7,7 +7,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraftforge.fml.common.network.NetworkRegistry;
 import net.minecraftforge.fml.common.network.simpleimpl.*;
 import net.minecraftforge.fml.relauncher.Side;
-
 public final class GateNetwork {
     private static final SimpleNetworkWrapper CHANNEL = NetworkRegistry.INSTANCE.newSimpleChannel(SlimGates.ID);
 
@@ -47,7 +46,7 @@ public final class GateNetwork {
 
         private static void apply(EntityPlayerMP player, GateAdjustment press) {
             BlockPos pos = press.pos();
-            var world = player.getServerWorld();
+            net.minecraft.world.WorldServer world = player.getServerWorld();
             if (!player.isEntityAlive() || player.isSpectator() || player.hasDisconnected()
                     || !press.reachable(player.dimension, player.getDistanceSqToCenter(pos))
                     || !world.isBlockLoaded(pos) || world.getBlockState(pos).getBlock() != SlimGates.CONTAINER

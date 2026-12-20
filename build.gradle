@@ -31,7 +31,7 @@ minecraft {
 }
 
 tasks.named('compileJava') {
-    options.release.set(25)
+    options.release.set(8)
     options.encoding = 'UTF-8'
 }
 
@@ -46,4 +46,56 @@ jar {
     preserveFileTimestamps = false
     reproducibleFileOrder = true
     from 'LICENSE', 'NOTICE.md', 'LICENSE-ProjectRed.md'
+}
+
+def compileJava8Checks = tasks.register('compileJava8Checks', JavaCompile) {
+    source files(
+        'src/test/java/io/github/filipeleaalsilva_svg/slimgates/GateLogicTest.java',
+        'src/test/java/io/github/filipeleaalsilva_svg/slimgates/FaceRulesTest.java'
+    )
+    classpath = sourceSets.test.compileClasspath
+    destinationDirectory = layout.buildDirectory.dir('classes/java8Checks')
+    options.release.set(8)
+    options.encoding = 'UTF-8'
+}
+
+tasks.register('testJava8', JavaExec) {
+    dependsOn compileJava8Checks, 'reobfJar'
+    javaLauncher = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(8)
+    }
+    classpath = files(compileJava8Checks.flatMap { it.destinationDirectory },
+            tasks.named('jar').flatMap { it.archiveFile }, configurations.testRuntimeClasspath)
+    mainClass = 'org.junit.runner.JUnitCore'
+    args 'io.github.filipeleaalsilva_svg.slimgates.GateLogicTest',
+         'io.github.filipeleaalsilva_svg.slimgates.FaceRulesTest'
+}
+
+tasks.register('verifyJava8Bytecode') {
+    dependsOn 'reobfJar'
+    doLast {
+        def archive = tasks.named('jar').get().archiveFile.get().asFile
+        def zip = new java.util.zip.ZipFile(archive)
+        try {
+            zip.entries().each { entry ->
+                if (entry.name.endsWith('.class')) {
+                    def input = new DataInputStream(zip.getInputStream(entry))
+                    try {
+                        if (input.readInt() != (int) 0xCAFEBABE) throw new GradleException("Invalid class: ${entry.name}")
+                        input.readUnsignedShort()
+                        def major = input.readUnsignedShort()
+                        if (major > 52) throw new GradleException("Java 8 incompatible class: ${entry.name} (version ${major})")
+                    } finally {
+                        input.close()
+                    }
+                }
+            }
+        } finally {
+            zip.close()
+        }
+    }
+}
+
+tasks.named('check') {
+    dependsOn 'verifyJava8Bytecode'
 }

@@ -2,7 +2,6 @@ package io.github.filipeleaalsilva_svg.slimgates;
 
 import java.util.function.BooleanSupplier;
 import java.util.function.IntSupplier;
-
 public enum GateLogic {
     OR(0), NOR(1), NOT(2), AND(3), NAND(4),
     PULSE(9), REPEATER(10), RS_LATCH(12), TOGGLE_LATCH(13),
@@ -12,7 +11,7 @@ public enum GateLogic {
     GateLogic(int id) { this.id = id; }
 
     private static final GateLogic[] BY_ID = new GateLogic[27];
-    static { for (var gate : values()) BY_ID[gate.id] = gate; }
+    static { for (GateLogic gate : values()) BY_ID[gate.id] = gate; }
     public static GateLogic byId(int id) { return id >= 0 && id < BY_ID.length ? BY_ID[id] : null; }
     private static final int[] DELAYS = {2,4,6,8,16,32,64,128,256};
 
@@ -24,79 +23,160 @@ public enum GateLogic {
     public static int nextShape(int shape) { return NEXT[shape]; }
 
     public int shapes() {
-        return switch (this) {
-            case PULSE, TOGGLE_LATCH, TIMER -> 1;
-            case SEQUENCER, COUNTER, COMPARATOR -> 2;
-            case REPEATER -> DELAYS.length;
-            case RS_LATCH -> 4;
-            default -> 7;
-        };
+        switch (this) {
+            case PULSE: case TOGGLE_LATCH: case TIMER: return 1;
+            case SEQUENCER: case COUNTER: case COMPARATOR: return 2;
+            case REPEATER: return DELAYS.length;
+            case RS_LATCH: return 4;
+            default: return 7;
+        }
     }
 
     int cycle(int shape) {
-        return switch (this) {
-            case PULSE, REPEATER, RS_LATCH, TOGGLE_LATCH, TIMER, SEQUENCER, COUNTER, COMPARATOR -> (shape + 1) % shapes();
-            default -> nextShape(shape);
-        };
+        switch (this) {
+            case PULSE: case REPEATER: case RS_LATCH: case TOGGLE_LATCH: case TIMER: case SEQUENCER: case COUNTER: case COMPARATOR: return (shape + 1) % shapes();
+            default: return nextShape(shape);
+        }
     }
 
     int delay(int shape) { return this == REPEATER ? DELAYS[shape] : DELAY; }
 
     public int inputs(int shape) {
-        return switch (this) {
-            case NOT, PULSE, REPEATER, RANDOMIZER -> 4;
-            case SEQUENCER -> 0;
-            case TIMER, COMPARATOR -> 14;
-            case RS_LATCH, TOGGLE_LATCH, COUNTER -> 10;
-            default -> (~shape << 1) & 14;
-        };
+        switch (this) {
+            case NOT: case PULSE: case REPEATER: case RANDOMIZER: return 4;
+            case SEQUENCER: return 0;
+            case TIMER: case COMPARATOR: return 14;
+            case RS_LATCH: case TOGGLE_LATCH: case COUNTER: return 10;
+            default: return (~shape << 1) & 14;
+        }
     }
 
     public int outputs(int shape) {
-        return switch (this) {
-            case NOT, RANDOMIZER -> NOT_OUTPUTS[shape];
-            case TIMER -> 11;
-            case SEQUENCER -> 15;
-            case RS_LATCH -> shape < 2 ? 15 : 5;
-            case TOGGLE_LATCH, COUNTER -> 5;
-            default -> 1;
-        };
+        switch (this) {
+            case NOT: case RANDOMIZER: return NOT_OUTPUTS[shape];
+            case TIMER: return 11;
+            case SEQUENCER: return 15;
+            case RS_LATCH: return shape < 2 ? 15 : 5;
+            case TOGGLE_LATCH: case COUNTER: return 5;
+            default: return 1;
+        }
     }
     public int feedback(int shape) { return this == NOR || this == NOT || this == RANDOMIZER ? outputs(shape) : 0; }
 
     int result(int shape, int sample) {
         int mask = inputs(shape);
         int active = sample & mask;
-        boolean high = switch (this) {
-            case OR, REPEATER -> active != 0;
-            case NOR, NOT -> active == 0;
-            case AND -> active == mask;
-            case NAND -> active != mask;
-            case PULSE -> false;
-            default -> throw new IllegalStateException("Gate requires additional state");
-        };
+        boolean high;
+        switch (this) {
+            case OR: case REPEATER: high = active != 0; break;
+            case NOR: case NOT: high = active == 0; break;
+            case AND: high = active == mask; break;
+            case NAND: high = active != mask; break;
+            case PULSE: high = false; break;
+            default: throw new IllegalStateException("Gate requires additional state");
+        }
         return high ? outputs(shape) : 0;
     }
 
-    public record Settings(int max, int value, int incr, int decr) {
+    public static final class Settings {
+        private final int max;
+        private final int value;
+        private final int incr;
+        private final int decr;
+
+        public Settings(int max, int value, int incr, int decr) {
+            this.max = max;
+            this.value = value;
+            this.incr = incr;
+            this.decr = decr;
+        }
+
+        public int max() { return max; }
+
+        public int value() { return value; }
+
+        public int incr() { return incr; }
+
+        public int decr() { return decr; }
+
+        @Override public boolean equals(Object other) {
+            if (this == other) return true;
+            if (!(other instanceof Settings)) return false;
+            Settings that = (Settings) other;
+            return max == that.max && value == that.value && incr == that.incr && decr == that.decr;
+        }
+
+        @Override public int hashCode() {
+            int result = 1;
+            result = 31 * result + max;
+            result = 31 * result + value;
+            result = 31 * result + incr;
+            result = 31 * result + decr;
+            return result;
+        }
+
+        @Override public String toString() {
+            return "Settings[max=" + max + ", " + "value=" + value + ", " + "incr=" + incr + ", " + "decr=" + decr + "]";
+        }
+
         static final Settings NONE = new Settings(0,0,0,0);
         static Settings period(int ticks) { return new Settings(ticks,0,0,0); }
 
         Settings count(int next) {
-            return new Settings(max, Math.clamp(next,0,max), incr, decr);
+            return new Settings(max, Java8.clamp(next,0,max), incr, decr);
         }
     }
 
     Settings defaults() {
-        return switch (this) {
-            case TIMER -> Settings.period(38);
-            case SEQUENCER -> Settings.period(40);
-            case COUNTER -> new Settings(10,0,1,1);
-            default -> Settings.NONE;
-        };
+        switch (this) {
+            case TIMER: return Settings.period(38);
+            case SEQUENCER: return Settings.period(40);
+            case COUNTER: return new Settings(10,0,1,1);
+            default: return Settings.NONE;
+        }
     }
 
-    record State(int bits, long deadline, int memory, Settings settings) {
+    static final class State {
+        private final int bits;
+        private final long deadline;
+        private final int memory;
+        private final Settings settings;
+
+        State(int bits, long deadline, int memory, Settings settings) {
+            this.bits = bits;
+            this.deadline = deadline;
+            this.memory = memory;
+            this.settings = settings;
+        }
+
+        public int bits() { return bits; }
+
+        public long deadline() { return deadline; }
+
+        public int memory() { return memory; }
+
+        public Settings settings() { return settings; }
+
+        @Override public boolean equals(Object other) {
+            if (this == other) return true;
+            if (!(other instanceof State)) return false;
+            State that = (State) other;
+            return bits == that.bits && deadline == that.deadline && memory == that.memory && java.util.Objects.equals(settings, that.settings);
+        }
+
+        @Override public int hashCode() {
+            int result = 1;
+            result = 31 * result + bits;
+            result = 31 * result + Long.hashCode(deadline);
+            result = 31 * result + memory;
+            result = 31 * result + java.util.Objects.hashCode(settings);
+            return result;
+        }
+
+        @Override public String toString() {
+            return "State[bits=" + bits + ", " + "deadline=" + deadline + ", " + "memory=" + memory + ", " + "settings=" + settings + "]";
+        }
+
         State(int bits, long deadline, int memory) { this(bits,deadline,memory,Settings.NONE); }
         State(int bits, long deadline, Settings settings) { this(bits,deadline,0,settings); }
         State(int bits, long deadline) { this(bits, deadline, 0); }
@@ -188,14 +268,14 @@ public enum GateLogic {
     }
 
     State initialize(int shape, int sample, long now, long day, IntSupplier random) {
-        return switch (this) {
-            case COMPARATOR -> sample(shape,new State(0,-1),sample,now,random);
-            case RANDOMIZER -> new State((sample & 4) == 0 ? 0 : draw(shape,random) << 4, -1);
-            case TIMER -> new State(0,now + defaults().max,defaults());
-            case SEQUENCER -> sequence(shape,defaults().max,now,day);
-            case COUNTER -> new State(64,-1,defaults());
-            default -> setup(shape,sample);
-        };
+        switch (this) {
+            case COMPARATOR: return sample(shape,new State(0,-1),sample,now,random);
+            case RANDOMIZER: return new State((sample & 4) == 0 ? 0 : draw(shape,random) << 4, -1);
+            case TIMER: return new State(0,now + defaults().max,defaults());
+            case SEQUENCER: return sequence(shape,defaults().max,now,day);
+            case COUNTER: return new State(64,-1,defaults());
+            default: return setup(shape,sample);
+        }
     }
 
     State sample(int shape, State old, int sample, long now, IntSupplier random) {
@@ -259,25 +339,25 @@ public enum GateLogic {
     State fire(int shape, State old, long now, long day, IntSupplier random, BooleanSupplier coin) {
         int input = old.bits & 15;
         Settings cfg = old.settings;
-        return switch (this) {
-            case COMPARATOR -> {
+        switch (this) {
+            case COMPARATOR: {
                 int level = compare(shape,old.memory);
                 int bits = (old.bits & 15) | (level == 0 ? 0 : 16);
-                yield new State(bits,-1,(old.memory & 0xfff0) | level);
+                return new State(bits,-1,(old.memory & 0xfff0) | level);
             }
-            case TIMER -> old.bits < 16 ? new State(176 | input,now + 2,cfg) : new State(input,-1,cfg);
-            case SEQUENCER -> sequence(shape,cfg.max,now,day);
-            case RANDOMIZER -> {
+            case TIMER: return old.bits < 16 ? new State(176 | input,now + 2,cfg) : new State(input,-1,cfg);
+            case SEQUENCER: return sequence(shape,cfg.max,now,day);
+            case RANDOMIZER: {
                 int out = (input & 4) == 0 ? (old.bits >> 4) & outputs(shape) : draw(shape,random);
-                yield new State(out << 4 | input,-1);
+                return new State(out << 4 | input,-1);
             }
-            case COUNTER -> {
+            case COUNTER: {
                 int out = counterOutput(cfg);
                 // The original compares against the entire stored byte.
-                yield new State(out == old.bits ? old.bits : (out << 4) | input,-1,cfg);
+                return new State(out == old.bits ? old.bits : (out << 4) | input,-1,cfg);
             }
-            default -> expire(shape,old,now,coin);
-        };
+            default: return expire(shape,old,now,coin);
+        }
     }
 
     State edit(int shape, State old, String field, int request, long now, long day) {
@@ -292,19 +372,23 @@ public enum GateLogic {
             return new State(old.bits,due,Settings.period(period-2));
         }
         if (this != COUNTER) throw new IllegalArgumentException(field);
-        Settings next = switch (field) {
-            case "max" -> {
-                int max = Math.clamp(request,1,32767);
-                if (max == c.max) yield c;
-                int value = Math.min(c.value,Math.max(0,request));
-                if (value != c.value) due = old.due(now);
-                yield new Settings(max,value,c.incr,c.decr);
-            }
-            case "incr" -> new Settings(c.max,c.value,Math.clamp(request,1,c.max),c.decr);
-            case "decr" -> new Settings(c.max,c.value,c.incr,Math.clamp(request,1,c.max));
-            case "valor" -> c.count(request);
-            default -> throw new IllegalArgumentException(field);
-        };
+        Settings next;
+        switch (field) {
+            case "max":
+                int max = Java8.clamp(request, 1, 32767);
+                if (max == c.max) {
+                    next = c;
+                } else {
+                    int value = Math.min(c.value, Math.max(0, request));
+                    if (value != c.value) due = old.due(now);
+                    next = new Settings(max, value, c.incr, c.decr);
+                }
+                break;
+            case "incr": next = new Settings(c.max, c.value, Java8.clamp(request, 1, c.max), c.decr); break;
+            case "decr": next = new Settings(c.max, c.value, c.incr, Java8.clamp(request, 1, c.max)); break;
+            case "valor": next = c.count(request); break;
+            default: throw new IllegalArgumentException(field);
+        }
         return new State(old.bits,due,next);
     }
 
