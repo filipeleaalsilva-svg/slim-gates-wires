@@ -41,7 +41,7 @@ Coloque o JAR de distribuição na pasta mods do cliente e do servidor. Mantenha
 
 ## Compatibilidade e desempenho
 
-Interage com lâmpadas, pistões, comparadores e repetidores vanilla. Construções do Project Red não são lidas nem convertidas. Microblocos e peças de outros mods não compartilham o bloco.
+Interage com lâmpadas, pistões, comparadores e repetidores vanilla. As conexões dos fios também foram testadas com RS Gauges 1.2.8. Construções do Project Red não são lidas nem convertidas. Microblocos e peças de outros mods não compartilham o bloco.
 
 Portões parados não custam trabalho por tick. Muitas lâmpadas mudando juntas podem causar picos de iluminação vanilla. Um motor de luz como Alfheim ou Pulsar pode reduzir esses picos. Confira a compatibilidade com sua versão.
 

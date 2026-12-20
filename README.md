@@ -41,7 +41,7 @@ Place the distribution JAR in the client and server mods folders. Keep one versi
 
 ## Compatibility and performance
 
-Connects to vanilla lamps, pistons, comparators and repeaters. Project Red builds cannot be read or converted. Microblocks and parts from other mods cannot share the block.
+Connects to vanilla lamps, pistons, comparators and repeaters. Wire connections were also tested with RS Gauges 1.2.8. Project Red builds cannot be read or converted. Microblocks and parts from other mods cannot share the block.
 
 Idle gates incur no per-tick work. Many lamps changing together can cause vanilla lighting spikes. A lighting engine such as Alfheim or Pulsar may reduce them. Check compatibility with your version.
 

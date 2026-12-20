@@ -51,7 +51,11 @@ final class WireWorld implements Connections.View, WireSignal.Graph<Node> {
     public boolean redstone(BlockPos pos, EnumFacing direction) {
         if (!available(pos)) return false;
         IBlockState state = world.getBlockState(pos);
-        return state.getBlock().canConnectRedstone(state, world, pos, direction);
+        if (state.getBlock().canConnectRedstone(state, world, pos, direction)) return true;
+        // Some mod switches provide power while declining Forge's visual connection hook.
+        // Keep the arm present when switched off; input() still reads directional power.
+        var name = state.getBlock().getRegistryName();
+        return name != null && !"minecraft".equals(name.getNamespace()) && state.canProvidePower();
     }
 
     @Override public int signal(Node node) {
