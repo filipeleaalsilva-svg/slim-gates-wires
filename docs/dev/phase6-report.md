@@ -26,7 +26,7 @@ Na leitura direta, o 6A interpretava forte como getStrongPower do vizinho. A son
 
 Cleanroom 0.6.13-alpha, Java 25, Fugue 0.24.4 e Scalar Legacy 1.0.1, heap fixo de 2 GiB e G1 com log de GC. Log de rodadas desligado, zero linhas de rodada nas medições. A propriedade de diagnóstico e o custo histórico de cerca de 150 µs estão no [README](../README.md). Os ensaios principais foram sequenciais e sem clientes conectados. A medição complementar de períodos longos coincidiu com testes de cliente em outras instâncias.
 
-Tempos em ms do handler WireTicks.tick medido por nanoTime no fim do tick do mundo 0. Média, mediana, p95 por posto superior e máximo incluem ticks vazios. A coluna trabalho indica ticks com processamento sobre o total. [3.802 amostras da versão final](phase6-bench.csv) e [baseline da Fase 4](phase4-bench.csv).
+Tempos em ms do handler WireTicks.tick medido por nanoTime no fim do tick do mundo 0. Média, mediana, p95 por posto superior e máximo incluem ticks vazios. A coluna trabalho indica ticks com processamento sobre o total. [3.802 amostras da versão final](../phase6-bench.csv) e [baseline da Fase 4](../phase4-bench.csv).
 
 | Cenário | Trabalho | Média | Mediana | p95 | Máximo |
 |---|---:|---:|---:|---:|---:|
@@ -52,7 +52,7 @@ Tempos em ms do handler WireTicks.tick medido por nanoTime no fim do tick do mun
 - Fases 2 e 3. O dedicado confirmou 16 produções, 256 recolorações, 32 rejeições, 16 colocações de isolados, 19 receitas de portões e componentes e colocação em vidro e chave nos 14 tipos. O cliente percorreu 3.072 formas dos dois fios com cache, ícones e malhas dos 14 tipos. Dois OR na borda de chunk conservaram prazos 33 e estados 4 e 8 ao reabrir no tick 32. No tick 33 publicaram 20 e 24 uma vez.
 - Fases 4 e 5. A bancada de atrasos e latches confirmou 22 verificações e 135 blocos. A ampliada, que repete as anteriores, confirmou 37 verificações antes e depois de reabrir, incluindo pausa do Timer, sorteio, fases e Counter. Foram 135 blocos na criação e 168 na reabertura. Duas instâncias confirmaram Timer, Sequencer e Counter nas três GUIs. Não somar ensaios sobrepostos como casos distintos.
 - Fase 6. Passaram 56 verificações analógicas incluindo as 11 de fontes e controle. O cliente consultou os níveis 1 e 15 e o estado de stats. Os testes usaram cópias isoladas do ambiente do usuário.
-- [Listagem do artefato](phase6-jar.txt). 231 arquivos, 52 classes major 69 pertencentes ao pacote do mod, nenhum auxiliar de teste, `dependencies: []` e ambos os avisos legais idênticos aos da raiz. Todos os 102 PNGs e 5 OBJs foram comparados byte a byte com o Project Red. Nenhum sprite vanilla empacotado. [Procedência](../ASSETS.md).
+- [Listagem do artefato](../phase6-jar.txt). 231 arquivos, 52 classes major 69 pertencentes ao pacote do mod, nenhum auxiliar de teste, `dependencies: []` e ambos os avisos legais idênticos aos da raiz. Todos os 102 PNGs e 5 OBJs foram comparados byte a byte com o Project Red. Nenhum sprite vanilla empacotado. [Procedência](../ASSETS.md).
 
 ## Falhas de teste e pendências
 

@@ -2,7 +2,7 @@
 
 # Fase 4 · GATE 4
 
-[Instalação](../README.md) · [Roteiro manual](tests-phase4.md) · [Medições por tick](phase4-bench.csv) · [Recursos](../ASSETS.md)
+[Instalação](../README.md) · [Roteiro manual](tests-phase4.md) · [Medições por tick](../phase4-bench.csv) · [Recursos](../ASSETS.md)
 
 ## Entrega
 

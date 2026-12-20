@@ -1,80 +1,132 @@
-# SlimGates
+# Slim Gates & Wires
 
-Mod de circuitos para Minecraft 1.12.2. O GATE 6B oferece 14 portões, fios de liga vermelha e fios isolados em 16 cores, montáveis nas seis faces, com curvas, remoção por peça e integração com redstone vanilla. O container é próprio. Não exige ForgeMultipart, CodeChickenLib, MrTJPCore ou Project Red.
+**English** | [Português](README.pt-BR.md)
 
-## Instalação
+An independent circuit mod for Minecraft 1.12.2.
+It includes 14 gates and two wire types for compact builds.
+It runs without additional content mods.
 
-1. Prepare Minecraft 1.12.2 com Cleanroom 0.6.x e **Java 25**. A versão testada foi 0.6.13-alpha.
-2. Faça backup do mundo e feche o jogo e o servidor. Mantenha uma única versão do SlimGates na pasta `mods` de cada instalação. Use `slimgates-0.6.0-alpha.2.jar` no cliente e no servidor.
-3. Abra o mundo. Procure o fio na aba Redstone ou use `/give @p slimgates:red_alloy_wire 64`. Com permissão de operador de nível 2 ou superior, mire no fio e execute `/slimgates signal` para consultar sinal interno, potência vanilla e face de apoio.
+## REQUIREMENTS
 
-## Como jogar
+**Minecraft 1.12.2, Cleanroom 0.6.x and Java 25.** Tested on Cleanroom 0.6.13-alpha.
+Standard Forge and Java 8 are unsupported.
 
-Cerque um lingote de ferro com oito pós de redstone para produzir o composto. Funda o composto para obter um lingote de liga vermelha. Três lingotes em coluna rendem 12 fios. Uma pedra na fornalha rende duas placas. Aplique os fios sobre apoios sólidos e quebre apenas a face desejada. Uma fonte de nível 15 alimenta até 255 fios em sequência, incluindo o primeiro.
+## Installation
 
-Para produzir 12 fios isolados, preencha a coluna do meio com três lingotes de liga vermelha e as laterais com seis lãs da mesma cor. Um fio isolado e um corante mudam a cor de uma unidade. Cores diferentes só se comunicam por uma ponte de liga vermelha. O isolado não recebe nem fornece potência pelo apoio. O comando de operador também mostra tipo e cor.
+Place the distribution JAR in the client and server mods folders. Keep one version installed.
 
-Na aba Redstone, escolha OR, NOR, NOT, AND ou NAND. A frente no piso com rotação 0 aponta para o norte. Cada um desses cinco tem modelo 3D e ícone próprio. Use a chave de fenda para girar e agache ao usar para mudar as entradas habilitadas (saídas no NOT). Esses cinco portões usam atraso de dois ticks de jogo. Mire na placa com `/slimgates signal` para consultar tipo, orientação, configuração, entradas, saídas e prazo.
+## Features
 
-O Pulse Former emite um pulso de dois ticks na subida. Clique no Repeater sem a chave para selecionar de 2 a 256 ticks. O RS Latch memoriza o lado acionado e tem quatro configurações. O Toggle Latch alterna com uma subida isolada ou clique sem chave. Consulte `/slimgates signal` para conferir memória, atraso e prazo pendente.
+| Gate | Function |
+| --- | --- |
+| OR | Turns on when any enabled input is on. |
+| NOR | Inverts the OR output. |
+| NOT | Inverts its input across enabled outputs. |
+| AND | Turns on when all enabled inputs are on. |
+| NAND | Inverts the AND output. |
+| Pulse Former | Emits a two-tick pulse on a rising edge. |
+| Repeater | Delays a signal by 2–256 ticks. |
+| RS Latch | Stores a state controlled by set and reset inputs. |
+| Toggle Latch | Toggles on a rising edge or manual click. |
+| Randomizer | Randomizes its output when triggered. |
+| Timer | Emits periodic pulses at a configurable interval. |
+| Sequencer | Cycles outputs according to world time. |
+| Counter | Increments and decrements a configurable count. |
+| Comparator | Compares analog inputs or subtracts the higher side input. |
 
-O Randomizer mostra o sorteio em três chips amarelos. Timer e Sequencer têm ponteiros animados. O ponteiro do Counter acompanha o valor em passos de um grau. Clique sem a chave no Timer ou Sequencer para ajustar o intervalo, ou no Counter para ajustar máximo e passos. Os botões enviam cada alteração ao servidor. Esc fecha a tela. Como operador, mire na placa e use `/slimgates set max 80` para ajustar o ciclo do Timer ou o passo do Sequencer em ticks. O Counter aceita `max`, `incr`, `decr` e `valor`. Consulte o [roteiro](docs/tests-phase5.md) e o [relatório do GATE 5C](docs/phase5c-report.md).
+- Red Alloy Wire connects circuits and bridges colors.
+- Insulated Wire comes in 16 colors that keep circuits separate.
 
-### Comparator
+## How to use
 
-Use a placa de meta 26. A traseira lê o nível A de um fio, inventário ou outra fonte. Pode ler um inventário ou uma moldura através de um cubo normal quando a potência recebida é inferior a 15. B é o maior nível entre os lados. No modo comparação, A passa quando A ≥ B. Caso contrário a saída fica em zero. Use a chave agachado para alternar para subtração, que entrega A − B com mínimo zero. A saída muda após dois ticks. O chip indica a previsão e a tocha indica a saída publicada.
+Place parts on solid supports on all six faces. Break one face to remove only that part. Use the Screwdriver to rotate gates and sneak while using it to configure them. Click the Repeater without the tool to set its delay. Click Timer, Sequencer or Counter to open its settings screen.
 
-### Entradas laterais do Comparator
+Bridge different insulated colors with Red Alloy Wire. Comparator reads A from the rear and B from the stronger side. Sneak with the Screwdriver to switch comparison and subtraction.
 
-Resultados no dedicado com a placa no piso. Coloque a fonte na célula ao lado, na altura da placa, e mantenha o outro lado livre. Leia B com `/slimgates signal`. Uma fonte desligada fornece zero.
+## Comparator side sources
 
-| Fonte lateral | Alimenta? | Condição e resultado observado |
-|---|---|---|
-| Red Alloy | Sim | Fio conectado, 255 internos → 15 |
-| Insulated | Sim | Fio conectado, 255 → 15, independente da cor |
-| Repetidor vanilla | Sim | Saída voltada para a lateral, 15. Invertido não fornece sinal nessa direção |
-| Comparador vanilla | Sim | Saída voltada para a lateral, nível da saída. Ensaio em 15 |
-| Alavanca | Sim | Ligada no piso ao lado, 15 |
-| Botão | Sim | Botão de pedra pressionado no piso, 15 |
-| Placa de pressão | Sim | Sobre apoio válido. Placa de ouro testada em 6 |
-| Bloco de redstone | Sim | Diretamente ao lado, 15 |
-| Tocha de redstone | Sim | Acesa em pé ao lado, 15 |
-| Poeira | Sim | Considera também POWER da poeira adjacente. Ensaio em 15 |
-| Pedra com bloco de redstone do outro lado | Não | Controle com alimentação fraca da pedra, B=0 |
+| Source | Condition |
+| --- | --- |
+| Red Alloy Wire / Insulated Wire | Supplies signal when active and connected or facing the side |
+| Repeater / Comparator | Supplies signal when active and connected or facing the side |
+| Lever / button / pressure plate | Supplies signal when active and connected or facing the side |
+| Redstone block / torch / dust | Supplies signal when active and connected or facing the side |
+| Stone powered weakly from behind | No side input |
 
-No Project Red, `requireStrongInput` nas laterais elimina a segunda tentativa de leitura indireta de `calcMaxSignal`. Um fio conectado usa a conexão da peça antes dessa regra. Para fontes vanilla, `calcStrongSignal` delega ao ForgeMultipart, que consulta `World.getRedstonePower`. Esse método lê a potência fraca direcional da fonte ou, se o bloco pede verificação indireta, a potência forte que chega a ele. Exigir `getStrongPower` diretamente de toda fonte, como fazia o GATE 6A, excluía fontes válidas.
+## Recipes
 
-A primeira montagem do 6A usava placas de pressão de ouro a dois blocos da placa lógica, com Red Alloy entre cada fonte e a lateral. Faltava apoio sob as placas de pressão. Ao atualizar a vizinhança, elas desapareceram. O controle com espaçamentos de 5 e 7 blocos entre circuitos deu zero sem apoio e níveis 3 e 5 com apoio em ambos os espaçamentos. A falha dessa montagem independe da regra de potência forte.
+Dots denote empty slots. Numbers in brackets are Minecraft metadata.
 
-## Diagnóstico de operador
+| Result | Recipe |
+| --- | --- |
+| red_ingot | Smelt red_iron_compound |
+| plate ×2 | Smelt stone |
+| anode ×3 | ·r··/·rrr·/·PPP — r=redstone, P=plate |
+| cathode | t·/·P — t=redstone_torch, P=plate |
+| conductive_plate | r·/·P — r=redstone, P=plate |
+| AND Gate | ACA·/·CCC·/·PWP — A=anode, C=cathode, P=plate, W=conductive_plate |
+| Comparator Gate | WCW·/·QWQ·/·PWP — W=conductive_plate, C=cathode, Q=gemQuartz, P=plate |
+| Counter Gate | PCP·/·WWT·/·PCP — P=plate, C=cathode, W=conductive_plate, T=pointer |
+| NAND Gate | AAA·/·CCC·/·PWP — A=anode, C=cathode, P=plate, W=conductive_plate |
+| NOR Gate | PAP·/·WCW·/·PWP — P=plate, A=anode, W=conductive_plate, C=cathode |
+| NOT Gate | PCP·/·CAC·/·PWP — P=plate, C=cathode, A=anode, W=conductive_plate |
+| OR Gate | PCP·/·WCW·/·PWP — P=plate, C=cathode, W=conductive_plate |
+| Pulse Former Gate | ACA·/·CAC·/·WWP — A=anode, C=cathode, W=conductive_plate, P=plate |
+| Randomizer Gate | PEP·/·WWW·/·EWE — P=plate, E=glowstone_dust, W=conductive_plate (glowstone dust replaces the chip) |
+| Repeater Gate | PCA·/·ACP·/·PWP — P=plate, C=cathode, A=anode, W=conductive_plate |
+| RS Latch Gate | ACW·/·WPW·/·WCA — A=anode, C=cathode, W=conductive_plate, P=plate |
+| Sequencer Gate | PCP·/·CTC·/·PCP — P=plate, C=cathode, T=pointer |
+| Timer Gate | ACA·/·WTW·/·PWP — A=anode, C=cathode, W=conductive_plate, T=pointer, P=plate |
+| Toggle Latch Gate | CPP·/·WLW·/·CPP — C=cathode, P=plate, W=conductive_plate, L=lever |
+| insulated_black [15] ×12 | lRl·/·lRl·/·lRl — l=wool [15], R=red_ingot |
+| insulated_black_recolor [15] | any insulated wire + dye [0] |
+| insulated_blue [11] ×12 | lRl·/·lRl·/·lRl — l=wool [11], R=red_ingot |
+| insulated_blue_recolor [11] | any insulated wire + dye [4] |
+| insulated_brown [12] ×12 | lRl·/·lRl·/·lRl — l=wool [12], R=red_ingot |
+| insulated_brown_recolor [12] | any insulated wire + dye [3] |
+| insulated_cyan [9] ×12 | lRl·/·lRl·/·lRl — l=wool [9], R=red_ingot |
+| insulated_cyan_recolor [9] | any insulated wire + dye [6] |
+| insulated_gray [7] ×12 | lRl·/·lRl·/·lRl — l=wool [7], R=red_ingot |
+| insulated_gray_recolor [7] | any insulated wire + dye [8] |
+| insulated_green [13] ×12 | lRl·/·lRl·/·lRl — l=wool [13], R=red_ingot |
+| insulated_green_recolor [13] | any insulated wire + dye [2] |
+| insulated_light_blue [3] ×12 | lRl·/·lRl·/·lRl — l=wool [3], R=red_ingot |
+| insulated_light_blue_recolor [3] | any insulated wire + dye [12] |
+| insulated_light_gray [8] ×12 | lRl·/·lRl·/·lRl — l=wool [8], R=red_ingot |
+| insulated_light_gray_recolor [8] | any insulated wire + dye [7] |
+| insulated_lime [5] ×12 | lRl·/·lRl·/·lRl — l=wool [5], R=red_ingot |
+| insulated_lime_recolor [5] | any insulated wire + dye [10] |
+| insulated_magenta [2] ×12 | lRl·/·lRl·/·lRl — l=wool [2], R=red_ingot |
+| insulated_magenta_recolor [2] | any insulated wire + dye [13] |
+| insulated_orange [1] ×12 | lRl·/·lRl·/·lRl — l=wool [1], R=red_ingot |
+| insulated_orange_recolor [1] | any insulated wire + dye [14] |
+| insulated_pink [6] ×12 | lRl·/·lRl·/·lRl — l=wool [6], R=red_ingot |
+| insulated_pink_recolor [6] | any insulated wire + dye [9] |
+| insulated_purple [10] ×12 | lRl·/·lRl·/·lRl — l=wool [10], R=red_ingot |
+| insulated_purple_recolor [10] | any insulated wire + dye [5] |
+| insulated_red [14] ×12 | lRl·/·lRl·/·lRl — l=wool [14], R=red_ingot |
+| insulated_red_recolor [14] | any insulated wire + dye [1] |
+| insulated_white [0] ×12 | lRl·/·lRl·/·lRl — l=wool [0], R=red_ingot |
+| insulated_white_recolor [0] | any insulated wire + dye [15] |
+| insulated_yellow [4] ×12 | lRl·/·lRl·/·lRl — l=wool [4], R=red_ingot |
+| insulated_yellow_recolor [4] | any insulated wire + dye [11] |
+| pointer | s·/·t·/·P — s=stone, t=redstone_torch, P=plate |
+| red_alloy_wire ×12 | r·/·r·/·r — r=red_ingot |
+| red_iron_compound | rrr·/·rir·/·rrr — r=redstone, i=iron_ingot |
+| screwdriver | i···/··ib·/··bi — i=iron_ingot, b=dye [4] |
 
-- `/slimgates signal` consulta a peça mirada. No Comparator, confira A, B e `analog` para a saída de 0 a 15.
-- `/slimgates set <campo> <valor>` altera o portão mirado conforme os campos descritos acima.
-- `/slimgates stats` mostra totais acumulados no processo do servidor. `rounds` conta rodadas, `signals` conta sinais alterados, `external` conta avisos externos, `elapsedNs` soma o tempo registrado em nanossegundos e `debug` informa se o log está ativo.
-- Para detalhar cada rodada em `debug.log`, inicie a JVM do servidor com `-Dslimgates.debug=true`. Em jogo local, use a JVM do cliente. Por padrão está desligado. Deixe ligado apenas para diagnóstico. O custo observado foi de **cerca de 150 µs por vencimento isolado** na bancada da Fase 5, sujeito a variação. Veja a [comparação do 6A](docs/phase6a-report.md).
+## Compatibility and performance
 
-## Limitações
+Connects to vanilla lamps, pistons, comparators and repeaters. Project Red builds cannot be read or converted. Microblocks and parts from other mods cannot share the block.
 
-- O container aceita apenas peças Slim, sem microblocos ou outras partes ForgeMultipart. A peça de teste antiga continua registrada, oculta no criativo.
-- A poeira fornece potência comum, inclusive nível 15. O mod processa as mudanças no fim do tick do mundo. Reações podem chegar na rodada seguinte.
-- Muitas lâmpadas mudando juntas podem causar picos de tempo no servidor. Não há orçamento de processamento por rodada.
-- Os ensaios com Fugue e Scalar usaram ambientes isolados. A combinação completa de mods do usuário permanece sem validação nesta versão.
-- A receita do Randomizer usa pó de glowstone no lugar do chip de silício energizado. O Sequencer acompanha a hora do mundo e fica constante com o ciclo do dia congelado.
+Idle gates incur no per-tick work. Many lamps changing together can cause vanilla lighting spikes. A lighting engine such as Alfheim or Pulsar may reduce them. Check compatibility with your version.
 
-Consulte o [relatório](docs/phase6-report.md), o [roteiro manual](docs/tests-phase6.md) e o [inventário de recursos](ASSETS.md).
+## Operators and limitations
 
-## Compilar no Windows
+Use `/slimgates signal`, `/slimgates stats` and `/slimgates set <field> <value>`. For diagnostics, start the JVM with `-Dslimgates.debug=true`. Detailed logging is off by default. The Sequencer follows world time and stays constant when the day cycle is frozen.
 
-Instale um **JDK 25**. O arquivo `gradle.properties` fixa a JVM do daemon do Gradle em `C:/Program Files/Eclipse Adoptium/jdk-25.0.5.10002-hotspot`. Se o JDK estiver em outro diretório, ajuste `org.gradle.java.home` para a raiz da instalação, sem `bin`. Use barras normais e deixe o valor sem aspas.
+## Credits and license
 
-Para iniciar também o wrapper com Java 25, configure `JAVA_HOME` na sessão do PowerShell e execute na raiz do projeto
+This is an independent, unofficial project with no affiliation to Project Red or its authors. Derived logic, geometry, textures and OBJ models credit MrTJP, ChickenBones and covers1624 under MIT. Original code uses MIT. See [LICENSE](LICENSE), [LICENSE-ProjectRed.md](LICENSE-ProjectRed.md) and [NOTICE](NOTICE.md).
 
-```powershell
-$env:JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot'
-.\gradlew.bat --version
-.\gradlew.bat build
-```
-
-Confira se `Launcher JVM` e `Daemon JVM` indicam o JDK 25. Sem `JAVA_HOME`, o wrapper procura `java` no `PATH`. O daemon continua usando `org.gradle.java.home`. Se o caminho fixado estiver incorreto, alterar só `JAVA_HOME` não resolve. Para substituir o caminho apenas nesta execução, use `.\gradlew.bat "-Dorg.gradle.java.home=$env:JAVA_HOME" build` com `JAVA_HOME` apontando para o JDK 25.
-
-O JAR reobfuscado fica em `build/libs/`. Use o arquivo sem o sufixo `-dev`. Consulte o [relatório da Fase 1](docs/phase1-report.md) para os testes de carregamento.
+[Repository](https://github.com/filipeleaalsilva-svg/slim-gates-wires)

@@ -29,13 +29,13 @@ O Timer inibido fica sem prazo. O NBT guarda o decorrido da contagem para retoma
 
 ### Heap anterior à expansão
 
-Em quatro inicializações isoladas do cliente 0.4.0-alpha.1, a sonda mediu heap usado com `totalMemory() - freeMemory()` antes e depois de preencher 10.944 listas de um GateModel novo, mantendo o modelo alcançável e solicitando GC três vezes por leitura. A média do aumento foi **16.246.728 bytes (15,49 MiB)**. É uma aproximação pela diferença da JVM inteira, sujeita a outras alocações. [Leituras em bytes](phase5a-heap.csv).
+Em quatro inicializações isoladas do cliente 0.4.0-alpha.1, a sonda mediu heap usado com `totalMemory() - freeMemory()` antes e depois de preencher 10.944 listas de um GateModel novo, mantendo o modelo alcançável e solicitando GC três vezes por leitura. A média do aumento foi **16.246.728 bytes (15,49 MiB)**. É uma aproximação pela diferença da JVM inteira, sujeita a outras alocações. [Leituras em bytes](../phase5a-heap.csv).
 
 ### Dedicado com 1.000 portões
 
 Minecraft 1.12.2, Cleanroom 0.6.13-alpha, Java 25, Fugue 0.24.4 e Scalar Legacy 1.0.1. Sem cliente conectado, fios ou consumidores. Grade 40 × 25 com três blocos entre centros. Os 500 Timers têm período 40 e início distribuído pelas 40 posições do ciclo. Os 500 Sequencers usam passos de 40 a 79 em rodízio, pois os de mesmo passo compartilham a fase da hora do mundo. Hora inicial 6000.
 
-A sonda externa encaminhou o evento ao handler real uma vez e mediu apenas a chamada a `WireTicks.tick` com `System.nanoTime()`. Fora da janela contou vencimentos antes e verificou se cada prazo avançou depois. Após 100 ticks de aquecimento registrou [400 ticks consecutivos](phase5a-bench.csv), de 126 a 525. Os números medem o handler, não a duração total do tick do servidor.
+A sonda externa encaminhou o evento ao handler real uma vez e mediu apenas a chamada a `WireTicks.tick` com `System.nanoTime()`. Fora da janela contou vencimentos antes e verificou se cada prazo avançou depois. Após 100 ticks de aquecimento registrou [400 ticks consecutivos](../phase5a-bench.csv), de 126 a 525. Os números medem o handler, não a duração total do tick do servidor.
 
 | Média | p95 por posto 380 | Máximo | Ticks com trabalho |
 |---:|---:|---:|---:|

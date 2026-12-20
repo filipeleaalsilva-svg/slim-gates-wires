@@ -28,7 +28,7 @@ Servidor dedicado isolado de mundo plano em Windows 11 x64, heap máximo 2 GiB, 
 
 O log DEBUG de `slimgates` registra `dim`, `tick`, `signals`, `external`, `elapsedNs`, `solveNs` e `notifyNs`. O total cobre a entrada em flush até o fim das entregas. Cálculo inclui montagem das sementes e WireSignal.settle. Avisos somam exclusivamente os intervalos em torno de cada world.neighborChanged. O restante inclui publicação, sincronização, comparação, deduplicação e filtragem. O intervalo não inclui a escrita da linha de log nem trabalho agendado para ticks posteriores.
 
-[Rodadas da alpha.9](phase1-rounds.csv), em ms por rodada, p95 pela posição ⌈0,95 × n⌉ na série ordenada. Cada janela contém exatamente 40 rodadas, sem excluir picos dentro dela.
+[Rodadas da alpha.9](../phase1-rounds.csv), em ms por rodada, p95 pela posição ⌈0,95 × n⌉ na série ordenada. Cada janela contém exatamente 40 rodadas, sem excluir picos dentro dela.
 
 | Montagem | Slots alterados | Avisos | Média | Máximo | p95 | Média cálculo | Média avisos |
 |---|---|---|---:|---:|---:|---:|---:|
@@ -39,11 +39,11 @@ O log DEBUG de `slimgates` registra `dim`, `tick`, `signals`, `external`, `elaps
 | Apenas ligar, 20 rodadas | 100 | 151 | 64,781 | 87,807 | 68,751 | 0,124 | 64,485 |
 | Apenas desligar, 20 rodadas | 100 | 150 | 0,468 | 2,516 | 0,602 | 0,240 | 0,079 |
 
-O pico de 67,600 ms veio da [primeira série na alpha.8](phase1-bench.csv), antes de separar os tempos. Naquela série, substituir as 50 lâmpadas por pedras manteve a quantidade de avisos e reduziu o p95 de 64,582 para 0,967 ms. Na repetição final, as 20 ativações passaram de 5 ms, nenhuma outra alternância medida passou. Fora das janelas, a montagem inicial da linha custou 10,913 ms com zero sinais alterados, e a primeira ativação das lâmpadas no aquecimento chegou a 114,756 ms.
+O pico de 67,600 ms veio da [primeira série na alpha.8](../phase1-bench.csv), antes de separar os tempos. Naquela série, substituir as 50 lâmpadas por pedras manteve a quantidade de avisos e reduziu o p95 de 64,582 para 0,967 ms. Na repetição final, as 20 ativações passaram de 5 ms, nenhuma outra alternância medida passou. Fora das janelas, a montagem inicial da linha custou 10,913 ms com zero sinais alterados, e a primeira ativação das lâmpadas no aquecimento chegou a 114,756 ms.
 
 ### Lâmpadas e linha de base vanilla
 
-O [CSV por alternância](phase1-ticks.csv) contém 200 medições em outra execução da alpha.9. Um auxiliar de teste trocou o bloco de redstone por ar e vice-versa no START do tick do servidor, sempre na mesma posição. A linha tem 100 posições sobre pedra, uma lâmpada a cada duas, começando na primeira. Os cinco cenários reutilizaram as mesmas coordenadas no mesmo mundo. Em cada cenário foram descartadas oito alternâncias iniciais e medidas 20 ativações e 20 desativações. Intervalo de dez ticks, ou 19 com repetidores.
+O [CSV por alternância](../phase1-ticks.csv) contém 200 medições em outra execução da alpha.9. Um auxiliar de teste trocou o bloco de redstone por ar e vice-versa no START do tick do servidor, sempre na mesma posição. A linha tem 100 posições sobre pedra, uma lâmpada a cada duas, começando na primeira. Os cinco cenários reutilizaram as mesmas coordenadas no mesmo mundo. Em cada cenário foram descartadas oito alternâncias iniciais e medidas 20 ativações e 20 desativações. Intervalo de dez ticks, ou 19 com repetidores.
 
 Um agente Java temporário mediu de entrada a retorno de `MinecraftServer.tick` e `World.checkLight` e delimitou a janela de `WireTicks.flush`. Os nomes SRG dos métodos vanilla são `func_71217_p` e `func_175664_x`. Esses auxiliares não fazem parte do JAR. T0 é o tick da troca. T1 a T8 são os **oito ticks completos seguintes**, sem T0. Os tempos incluem o trabalho de servidor e a instrumentação dentro do tick, excluindo a espera entre ticks. Não descontamos ticks ociosos nem descartamos outliers. Luz é tempo inclusivo dentro das chamadas a checkLight, não uma medição de toda atividade gráfica ou de cada operação interna da engine. Intervalos aninhados não devem ser somados. Como a série é separada do teste de rodadas, seus máximos e médias podem diferir.
 
@@ -93,7 +93,7 @@ O gargalo observado foi atualizar a iluminação de 50 lâmpadas juntas. Na mont
 
 ### Auditoria do artefato e procedência
 
-A [listagem completa](phase1-jar.txt) tem 47 arquivos. As 27 classes major 69 estão em `io.github.filipeleaalsilva_svg.slimgates` ou no subpacote client. ZIP íntegro, `mcmod.info` com `dependencies: []`, NOTICE.md e LICENSE-ProjectRed.md iguais aos da raiz. Não há testes, auxiliares de medição, classes externas, JARs internos ou Scala. Os hashes do artefato reobfuscado, do cliente e dos dedicados coincidiram.
+A [listagem completa](../phase1-jar.txt) tem 47 arquivos. As 27 classes major 69 estão em `io.github.filipeleaalsilva_svg.slimgates` ou no subpacote client. ZIP íntegro, `mcmod.info` com `dependencies: []`, NOTICE.md e LICENSE-ProjectRed.md iguais aos da raiz. Não há testes, auxiliares de medição, classes externas, JARs internos ou Scala. Os hashes do artefato reobfuscado, do cliente e dos dedicados coincidiram.
 
 O [inventário de assets](../ASSETS.md) registra quatro texturas Project Red/MIT, nenhuma recolorida em disco, uma renomeada e zero OBJ. As quatro conferem byte a byte com a referência. Nenhum sprite do Minecraft está no JAR.
 

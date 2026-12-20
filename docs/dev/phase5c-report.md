@@ -23,11 +23,11 @@ O FastTESR escreve os 40 vértices de cada agulha no lote do Forge. O Timer deri
 
 O container só habilita a passagem opaca se houver Timer ou Sequencer. O Forge testa o volume visível e a distância de 64 blocos antes do desenho. Isso não garante oclusão por todo obstáculo dentro do campo de visão.
 
-A sonda externa envolveu a chamada real de renderTileEntityFast com nanoTime e leituras de bytes alocados na thread cliente. Usou um mundo plano com câmera acima de uma grade 20 × 10, 100 Timers e 100 Sequencers. O primeiro enquadramento incluiu mais quatro peças próximas e foi descartado. Na [amostra final](phase5c-render.csv) de 233 quadros após aquecimento houve exatamente 200 chamadas por quadro, 46.600 no total, **1,806 µs por ponteiro** ou **0,361 ms por quadro**, zero bytes alocados nas chamadas. Os 93 quadros olhando para o céu e os 78 além do alcance tiveram zero chamadas. O tempo mede CPU para produzir os vértices. Não inclui render global, envio posterior do lote, GPU ou reconstrução do chunk.
+A sonda externa envolveu a chamada real de renderTileEntityFast com nanoTime e leituras de bytes alocados na thread cliente. Usou um mundo plano com câmera acima de uma grade 20 × 10, 100 Timers e 100 Sequencers. O primeiro enquadramento incluiu mais quatro peças próximas e foi descartado. Na [amostra final](../phase5c-render.csv) de 233 quadros após aquecimento houve exatamente 200 chamadas por quadro, 46.600 no total, **1,806 µs por ponteiro** ou **0,361 ms por quadro**, zero bytes alocados nas chamadas. Os 93 quadros olhando para o céu e os 78 além do alcance tiveram zero chamadas. O tempo mede CPU para produzir os vértices. Não inclui render global, envio posterior do lote, GPU ou reconstrução do chunk.
 
 ## Diagnóstico de um vencimento
 
-Uma cópia temporária instrumentada da 5B mediu os intervalos por nanoTime no mesmo dedicado plano, com heap fixo de 2 GiB, log de GC, 500 Timers de período 2.000 e 500 Sequencers de passo 1.000. Dos 2.000 ticks após aquecimento, [998 tinham um único vencimento](phase5c-cost.csv), sempre de Timer. Os outros dois ticks com atividade tinham 501. Não havia consumidores ou fios ligados. Não houve mudança de algoritmo, política de logs ou orçamento.
+Uma cópia temporária instrumentada da 5B mediu os intervalos por nanoTime no mesmo dedicado plano, com heap fixo de 2 GiB, log de GC, 500 Timers de período 2.000 e 500 Sequencers de passo 1.000. Dos 2.000 ticks após aquecimento, [998 tinham um único vencimento](../phase5c-cost.csv), sempre de Timer. Os outros dois ticks com atividade tinham 501. Não havia consumidores ou fios ligados. Não houve mudança de algoritmo, política de logs ou orçamento.
 
 | Trecho | Média em µs | Mediana em µs |
 |---|---:|---:|
@@ -49,9 +49,9 @@ A chamada de log ocupou **67,0% do tempo acumulado**. O debug.log confirma linha
 
 Os clientes de teste anteriores já tinham saído. A janela restante do Crash Assistant foi fechada normalmente. JUnit foi executado de novo com 83 aprovações e o mesmo hash do artefato. Os ensaios foram sequenciais e usaram mundos novos.
 
-A [segunda medição dos 998 vencimentos únicos](phase5c-cost-repeat.csv) teve média de **228,23 µs**, mediana de 212,95 µs e máximo de 768,2 µs. O logger continuou sendo a maior parcela, com média de **149,49 µs (65,5%)** e mediana de 143,5 µs. Os demais trechos somados, incluindo a instrumentação, levaram em média 78,74 µs. Nenhuma coleta coincidiu com os 2.000 ticks da repetição. O pico de 26 ms da primeira execução não se repetiu. As amostras de processos a cada quatro segundos detectaram o daemon Gradle e atividade de navegador em segundo plano, sem outra instância do jogo no diagnóstico.
+A [segunda medição dos 998 vencimentos únicos](../phase5c-cost-repeat.csv) teve média de **228,23 µs**, mediana de 212,95 µs e máximo de 768,2 µs. O logger continuou sendo a maior parcela, com média de **149,49 µs (65,5%)** e mediana de 143,5 µs. Os demais trechos somados, incluindo a instrumentação, levaram em média 78,74 µs. Nenhuma coleta coincidiu com os 2.000 ticks da repetição. O pico de 26 ms da primeira execução não se repetiu. As amostras de processos a cada quatro segundos detectaram o daemon Gradle e atividade de navegador em segundo plano, sem outra instância do jogo no diagnóstico.
 
-A [nova medição do FastTESR](phase5c-render-repeat.csv) registrou exatamente 200 ponteiros em cada um de 240 quadros. As 48.000 chamadas levaram **1,724 µs por ponteiro** em média, ou 0,345 ms por quadro, com zero bytes alocados na janela medida por ThreadMXBean. A sonda registrou zero chamadas em 93 quadros olhando para o céu e em 81 quadros além do alcance. Os intervalos usam os ticks de cliente 70 a 150, 190 a 220 e 245 a 270. No primeiro ensaio exploratório o fechamento abrupto do cliente gerou uma desconexão com Connection reset. A sonda passou a sair do mundo antes de fechar o cliente.
+A [nova medição do FastTESR](../phase5c-render-repeat.csv) registrou exatamente 200 ponteiros em cada um de 240 quadros. As 48.000 chamadas levaram **1,724 µs por ponteiro** em média, ou 0,345 ms por quadro, com zero bytes alocados na janela medida por ThreadMXBean. A sonda registrou zero chamadas em 93 quadros olhando para o céu e em 81 quadros além do alcance. Os intervalos usam os ticks de cliente 70 a 150, 190 a 220 e 245 a 270. No primeiro ensaio exploratório o fechamento abrupto do cliente gerou uma desconexão com Connection reset. A sonda passou a sair do mundo antes de fechar o cliente.
 
 ## Heap incremental dos modelos
 
@@ -65,7 +65,7 @@ Cada leitura usou a diferença de heap ocupado na JVM cliente (totalMemory menos
 | Cena típica, 24 cópias divididas por 24 | 0,88 MiB | **0,89 MiB** | 71 e 544 por cópia |
 | Todas as combinações | 33,44 MiB | **33,88 MiB** | 18.096 e 13.969 |
 
-A leitura direta sofre interferência de outras alocações e liberações. Uma das diferenças da primeira série foi negativa. Por isso a estimativa escolhida é a média por cópia ao preencher 24 caches independentes com o mesmo conjunto. Na repetição, as quatro leituras por cópia ficaram entre 0,837 e 0,909 MiB. [Dados iniciais](phase5c-heap.csv) e [repetição](phase5c-heap-repeat.csv).
+A leitura direta sofre interferência de outras alocações e liberações. Uma das diferenças da primeira série foi negativa. Por isso a estimativa escolhida é a média por cópia ao preencher 24 caches independentes com o mesmo conjunto. Na repetição, as quatro leituras por cópia ficaram entre 0,837 e 0,909 MiB. [Dados iniciais](../phase5c-heap.csv) e [repetição](../phase5c-heap-repeat.csv).
 
 O ensaio exaustivo percorreu 13 tipos, seis faces, quatro rotações, todos os shapes, os 256 bytes de estado e todos os ângulos discretos do Counter, incluindo combinações que o jogo normal não produz. Os nove modelos anteriores tinham 10.944 listas de estado e 15,49 MiB na medição histórica. O acréscimo exaustivo foi de 7.152 listas e aproximadamente 18,39 MiB.
 

@@ -8,7 +8,7 @@ MrTJPCore nem Scala).
 
 ## Estado no GATE 6B
 
-A versão `0.6.0-alpha.2` para Java 25 e Cleanroom 0.6.x contém os 14 portões, os dois tipos de fio e os ingredientes de fabricação. O Comparator tem modelo baked, ícone, duas configurações e saída analógica. [Relatório final](phase6-report.md) e [roteiro visual](tests-phase6.md). A validação humana do GATE 6B está pendente.
+A versão `0.6.0-alpha.2` para Java 25 e Cleanroom 0.6.x contém os 14 portões, os dois tipos de fio e os ingredientes de fabricação. O Comparator tem modelo baked, ícone, duas configurações e saída analógica. [Relatório final](dev/phase6-report.md) e [roteiro visual](dev/tests-phase6.md). A validação humana do GATE 6B está pendente.
 
 ## Escopo
 - Portões: OR, NOR, AND, NOT, NAND, Pulse Former, Repeater, RS Latch, Toggle Latch, Timer,

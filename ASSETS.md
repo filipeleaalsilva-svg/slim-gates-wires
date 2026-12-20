@@ -1,3 +1,9 @@
+# Distributed assets
+
+Release 1.0.0-beta.1 retains 102 PNGs and 5 OBJ models. All 107 files were compared byte for byte against the local Project Red reference. The reference is MIT licensed. See [LICENSE-ProjectRed.md](LICENSE-ProjectRed.md) and [NOTICE.md](NOTICE.md).
+
+The historical paths and attribution below document the origin of each asset. The distribution namespace remains `slimgates`. Vanilla textures are referenced by name and are excluded from the JAR.
+
 # Recursos distribuídos
 
 No GATE 6B há **102 PNGs e 5 OBJs**. Os 107 arquivos gráficos coincidem byte a byte com o Project Red sob [MIT](LICENSE-ProjectRed.md). As contagens nas seções históricas referem-se às respectivas etapas. O [inventário do JAR](docs/phase6-jar.txt) lista os caminhos distribuídos. Texturas vanilla aparecem apenas como referências por nome.

@@ -8,7 +8,7 @@ Entregue até 6.3 na branch `fase-6`. O Comparator usa a placa plana provisória
 
 `WireTicks.flush` mantém contadores cumulativos em memória, disponíveis para operador via `/slimgates stats`. A opção de inicialização `-Dslimgates.debug=true` habilita o log de rodadas. Desligada, o retorno precede a busca do logger, a montagem dos argumentos e a formatação. No ensaio de integração com a opção ligada, o dedicado escreveu 15 rodadas e o comando confirmou debug=true.
 
-Medição por System.nanoTime em torno de WireTicks.tick no fim do tick do mundo 0, dedicado Cleanroom 0.6.13-alpha, Java 25, G1, `-Xms2G -Xmx2G -Xlog:gc*:file=gc.log:time,uptime`, sem jogadores. Descarte de 100 ticks de aquecimento por execução. Tempos em ms por chamada, p95 por posto superior. [Amostras em ns](phase6a-bench.csv).
+Medição por System.nanoTime em torno de WireTicks.tick no fim do tick do mundo 0, dedicado Cleanroom 0.6.13-alpha, Java 25, G1, `-Xms2G -Xmx2G -Xlog:gc*:file=gc.log:time,uptime`, sem jogadores. Descarte de 100 ticks de aquecimento por execução. Tempos em ms por chamada, p95 por posto superior. [Amostras em ns](../phase6a-bench.csv).
 
 | Cenário | n | Média | Mediana | p95 | Máximo | > 5 ms |
 |---|---:|---:|---:|---:|---:|---:|

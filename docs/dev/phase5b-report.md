@@ -19,7 +19,7 @@ O [contrato de ajustes](phase5b-limits.md) foi registrado antes da implementaç�
 
 ## Desempenho do handler
 
-Mesmo método do [5A](phase5a-report.md), uma chamada real de WireTicks.tick por END do mundo principal, entre leituras de nanoTime. Sonda externa, grade 40 × 25, sem consumidores ou jogadores. Contagem de prazos, validação dos slots, horário de parede e impressão fora do intervalo. Cada execução descartou 100 ticks antes das amostras. JVM Java 25 com G1, `-Xms2G -Xmx2G -Xlog:gc*:file=gc.log:time,uptime`. Tempos em ms e p95 pelo posto superior. [CSV das duas rodadas válidas](phase5b-bench.csv) e [CSV anterior](phase5a-bench.csv).
+Mesmo método do [5A](phase5a-report.md), uma chamada real de WireTicks.tick por END do mundo principal, entre leituras de nanoTime. Sonda externa, grade 40 × 25, sem consumidores ou jogadores. Contagem de prazos, validação dos slots, horário de parede e impressão fora do intervalo. Cada execução descartou 100 ticks antes das amostras. JVM Java 25 com G1, `-Xms2G -Xmx2G -Xlog:gc*:file=gc.log:time,uptime`. Tempos em ms e p95 pelo posto superior. [CSV das duas rodadas válidas](../phase5b-bench.csv) e [CSV anterior](../phase5a-bench.csv).
 
 | Cenário | Média | Mediana | p95 | Máximo | Ticks com vencimento |
 |---|---:|---:|---:|---:|---:|
