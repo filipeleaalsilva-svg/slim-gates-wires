@@ -1,12 +1,12 @@
-# RedLogic Slim
+# SlimGates
 
 Mod de circuitos para Minecraft 1.12.2. O GATE 6B oferece 14 portões, fios de liga vermelha e fios isolados em 16 cores, montáveis nas seis faces, com curvas, remoção por peça e integração com redstone vanilla. O container é próprio. Não exige ForgeMultipart, CodeChickenLib, MrTJPCore ou Project Red.
 
 ## Instalação
 
 1. Prepare Minecraft 1.12.2 com Cleanroom 0.6.x e **Java 25**. A versão testada foi 0.6.13-alpha.
-2. Faça backup do mundo e feche o jogo e o servidor. Mantenha uma única versão do RedLogic Slim na pasta `mods` de cada instalação. Use `redlogicslim-0.6.0-alpha.2.jar` no cliente e no servidor.
-3. Abra o mundo. Procure o fio na aba Redstone ou use `/give @p redlogicslim:red_alloy_wire 64`. Com permissão de operador de nível 2 ou superior, mire no fio e execute `/redlogicslim signal` para consultar sinal interno, potência vanilla e face de apoio.
+2. Faça backup do mundo e feche o jogo e o servidor. Mantenha uma única versão do SlimGates na pasta `mods` de cada instalação. Use `slimgates-0.6.0-alpha.2.jar` no cliente e no servidor.
+3. Abra o mundo. Procure o fio na aba Redstone ou use `/give @p slimgates:red_alloy_wire 64`. Com permissão de operador de nível 2 ou superior, mire no fio e execute `/slimgates signal` para consultar sinal interno, potência vanilla e face de apoio.
 
 ## Como jogar
 
@@ -14,11 +14,11 @@ Cerque um lingote de ferro com oito pós de redstone para produzir o composto. F
 
 Para produzir 12 fios isolados, preencha a coluna do meio com três lingotes de liga vermelha e as laterais com seis lãs da mesma cor. Um fio isolado e um corante mudam a cor de uma unidade. Cores diferentes só se comunicam por uma ponte de liga vermelha. O isolado não recebe nem fornece potência pelo apoio. O comando de operador também mostra tipo e cor.
 
-Na aba Redstone, escolha OR, NOR, NOT, AND ou NAND. A frente no piso com rotação 0 aponta para o norte. Cada um desses cinco tem modelo 3D e ícone próprio. Use a chave de fenda para girar e agache ao usar para mudar as entradas habilitadas (saídas no NOT). Esses cinco portões usam atraso de dois ticks de jogo. Mire na placa com `/redlogicslim signal` para consultar tipo, orientação, configuração, entradas, saídas e prazo.
+Na aba Redstone, escolha OR, NOR, NOT, AND ou NAND. A frente no piso com rotação 0 aponta para o norte. Cada um desses cinco tem modelo 3D e ícone próprio. Use a chave de fenda para girar e agache ao usar para mudar as entradas habilitadas (saídas no NOT). Esses cinco portões usam atraso de dois ticks de jogo. Mire na placa com `/slimgates signal` para consultar tipo, orientação, configuração, entradas, saídas e prazo.
 
-O Pulse Former emite um pulso de dois ticks na subida. Clique no Repeater sem a chave para selecionar de 2 a 256 ticks. O RS Latch memoriza o lado acionado e tem quatro configurações. O Toggle Latch alterna com uma subida isolada ou clique sem chave. Consulte `/redlogicslim signal` para conferir memória, atraso e prazo pendente.
+O Pulse Former emite um pulso de dois ticks na subida. Clique no Repeater sem a chave para selecionar de 2 a 256 ticks. O RS Latch memoriza o lado acionado e tem quatro configurações. O Toggle Latch alterna com uma subida isolada ou clique sem chave. Consulte `/slimgates signal` para conferir memória, atraso e prazo pendente.
 
-O Randomizer mostra o sorteio em três chips amarelos. Timer e Sequencer têm ponteiros animados. O ponteiro do Counter acompanha o valor em passos de um grau. Clique sem a chave no Timer ou Sequencer para ajustar o intervalo, ou no Counter para ajustar máximo e passos. Os botões enviam cada alteração ao servidor. Esc fecha a tela. Como operador, mire na placa e use `/redlogicslim set max 80` para ajustar o ciclo do Timer ou o passo do Sequencer em ticks. O Counter aceita `max`, `incr`, `decr` e `valor`. Consulte o [roteiro](docs/tests-phase5.md) e o [relatório do GATE 5C](docs/phase5c-report.md).
+O Randomizer mostra o sorteio em três chips amarelos. Timer e Sequencer têm ponteiros animados. O ponteiro do Counter acompanha o valor em passos de um grau. Clique sem a chave no Timer ou Sequencer para ajustar o intervalo, ou no Counter para ajustar máximo e passos. Os botões enviam cada alteração ao servidor. Esc fecha a tela. Como operador, mire na placa e use `/slimgates set max 80` para ajustar o ciclo do Timer ou o passo do Sequencer em ticks. O Counter aceita `max`, `incr`, `decr` e `valor`. Consulte o [roteiro](docs/tests-phase5.md) e o [relatório do GATE 5C](docs/phase5c-report.md).
 
 ### Comparator
 
@@ -26,7 +26,7 @@ Use a placa de meta 26. A traseira lê o nível A de um fio, inventário ou outr
 
 ### Entradas laterais do Comparator
 
-Resultados no dedicado com a placa no piso. Coloque a fonte na célula ao lado, na altura da placa, e mantenha o outro lado livre. Leia B com `/redlogicslim signal`. Uma fonte desligada fornece zero.
+Resultados no dedicado com a placa no piso. Coloque a fonte na célula ao lado, na altura da placa, e mantenha o outro lado livre. Leia B com `/slimgates signal`. Uma fonte desligada fornece zero.
 
 | Fonte lateral | Alimenta? | Condição e resultado observado |
 |---|---|---|
@@ -48,10 +48,10 @@ A primeira montagem do 6A usava placas de pressão de ouro a dois blocos da plac
 
 ## Diagnóstico de operador
 
-- `/redlogicslim signal` consulta a peça mirada. No Comparator, confira A, B e `analog` para a saída de 0 a 15.
-- `/redlogicslim set <campo> <valor>` altera o portão mirado conforme os campos descritos acima.
-- `/redlogicslim stats` mostra totais acumulados no processo do servidor. `rounds` conta rodadas, `signals` conta sinais alterados, `external` conta avisos externos, `elapsedNs` soma o tempo registrado em nanossegundos e `debug` informa se o log está ativo.
-- Para detalhar cada rodada em `debug.log`, inicie a JVM do servidor com `-Dredlogicslim.debug=true`. Em jogo local, use a JVM do cliente. Por padrão está desligado. Deixe ligado apenas para diagnóstico. O custo observado foi de **cerca de 150 µs por vencimento isolado** na bancada da Fase 5, sujeito a variação. Veja a [comparação do 6A](docs/phase6a-report.md).
+- `/slimgates signal` consulta a peça mirada. No Comparator, confira A, B e `analog` para a saída de 0 a 15.
+- `/slimgates set <campo> <valor>` altera o portão mirado conforme os campos descritos acima.
+- `/slimgates stats` mostra totais acumulados no processo do servidor. `rounds` conta rodadas, `signals` conta sinais alterados, `external` conta avisos externos, `elapsedNs` soma o tempo registrado em nanossegundos e `debug` informa se o log está ativo.
+- Para detalhar cada rodada em `debug.log`, inicie a JVM do servidor com `-Dslimgates.debug=true`. Em jogo local, use a JVM do cliente. Por padrão está desligado. Deixe ligado apenas para diagnóstico. O custo observado foi de **cerca de 150 µs por vencimento isolado** na bancada da Fase 5, sujeito a variação. Veja a [comparação do 6A](docs/phase6a-report.md).
 
 ## Limitações
 

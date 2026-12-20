@@ -1,10 +1,12 @@
+> Nota de nomenclatura — identificadores e nomes de artefatos históricos foram normalizados para SlimGates. Os hashes e resultados históricos permanecem os registrados nas fases.
+
 # Fase 3 · GATE 3B
 
 A validação manual da [3A](phase3a-report.md) foi concluída pelo usuário sem erros. Esta etapa substitui a placa provisória e o ícone comum. [Roteiro de comparação visual](tests-phase3.md#gate-3b--comparação-visual).
 
 ## Artefato
 
-`build/libs/redlogicslim-0.3.0-alpha.2.jar` · 329.608 bytes · SHA-256 `85298951035efedb4c07fc8b65fdaf3b40051d9adf45b7e1937e11d3b48f12ec`.
+`build/libs/slimgates-0.3.0-alpha.2.jar` · 329.608 bytes · SHA-256 `85298951035efedb4c07fc8b65fdaf3b40051d9adf45b7e1937e11d3b48f12ec`.
 
 O [inventário](../ASSETS.md) identifica os 24 PNGs e o OBJ adicionados do Project Red sob MIT. A comparação dos bytes descompactados com a referência cobre a base, as 20 máscaras, os três materiais e a geometria OBJ. As tochas usam somente os nomes do atlas vanilla. O JAR inclui NOTICE.md, LICENSE-ProjectRed.md e mcmod.info com dependências vazias.
 

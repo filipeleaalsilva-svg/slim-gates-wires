@@ -4,11 +4,11 @@ No GATE 6B há **102 PNGs e 5 OBJs**. Os 107 arquivos gráficos coincidem byte a
 
 ## Fase 5A — item Pointer
 
-`assets/redlogicslim/textures/items/pointer.png` é uma cópia byte a byte de `reference/projectred-1.12.x/resources/assets/projectred/textures/items/base/pointer.png`, Project Red sob [MIT](LICENSE-ProjectRed.md). É o ícone do ingrediente de fabricação.
+`assets/slimgates/textures/items/pointer.png` é uma cópia byte a byte de `reference/projectred-1.12.x/resources/assets/projectred/textures/items/base/pointer.png`, Project Red sob [MIT](LICENSE-ProjectRed.md). É o ícone do ingrediente de fabricação.
 
 ## Fase 4 — portões temporizados e latches
 
-Project Red, [MIT](LICENSE-ProjectRed.md). Cada arquivo foi copiado sem alteração de `reference/projectred-1.12.x/resources/assets/projectred/textures/` para `assets/redlogicslim/textures/` com o mesmo caminho relativo. As tochas continuam usando o atlas vanilla.
+Project Red, [MIT](LICENSE-ProjectRed.md). Cada arquivo foi copiado sem alteração de `reference/projectred-1.12.x/resources/assets/projectred/textures/` para `assets/slimgates/textures/` com o mesmo caminho relativo. As tochas continuam usando o atlas vanilla.
 
 - `blocks/integration/lever.png`
 - `obj/integration/leveron.obj`
@@ -29,7 +29,7 @@ Project Red, [MIT](LICENSE-ProjectRed.md). Cada arquivo foi copiado sem alteraç
 
 ## Fase 3B — portões
 
-Project Red, [MIT](LICENSE-ProjectRed.md). Caminhos relativos a `reference/projectred-1.12.x/resources/assets/projectred/textures/` na origem e a `assets/redlogicslim/textures/` no JAR. Cópias idênticas, sem renomear nem recolorir. As máscaras são lidas na preparação dos modelos. Os sprites `minecraft:blocks/redstone_torch_on` e `minecraft:blocks/redstone_torch_off` vêm do atlas do jogo e não integram o JAR.
+Project Red, [MIT](LICENSE-ProjectRed.md). Caminhos relativos a `reference/projectred-1.12.x/resources/assets/projectred/textures/` na origem e a `assets/slimgates/textures/` no JAR. Cópias idênticas, sem renomear nem recolorir. As máscaras são lidas na preparação dos modelos. Os sprites `minecraft:blocks/redstone_torch_on` e `minecraft:blocks/redstone_torch_off` vêm do atlas do jogo e não integram o JAR.
 
 - `obj/integration/base.obj`
 - `blocks/integration/base.png`
@@ -59,7 +59,7 @@ Project Red, [MIT](LICENSE-ProjectRed.md). Caminhos relativos a `reference/proje
 
 ## Fase 3A — materiais e ferramenta
 
-Quatro PNGs do Project Red sob a [licença MIT](LICENSE-ProjectRed.md), idênticos aos originais de `reference/projectred-1.12.x/resources/assets/projectred/textures/items/base/`. No JAR ficam em `assets/redlogicslim/textures/items/`, sem renomear nem recolorir.
+Quatro PNGs do Project Red sob a [licença MIT](LICENSE-ProjectRed.md), idênticos aos originais de `reference/projectred-1.12.x/resources/assets/projectred/textures/items/base/`. No JAR ficam em `assets/slimgates/textures/items/`, sem renomear nem recolorir.
 
 - `conductive_plate.png`
 - `anode.png`
@@ -72,7 +72,7 @@ Total de 40 PNGs e zero OBJ. A placa provisória reutiliza recursos já disponí
 
 O JAR da Fase 2 mantém os quatro PNGs da Fase 1 e acrescenta 32 PNGs de [Project Red](https://github.com/MrTJP/ProjectRed), sob [licença MIT](LICENSE-ProjectRed.md). Total de 36 PNGs e nenhum OBJ. Todos os arquivos abaixo foram comparados byte a byte, sem recoloração. Os ícones usam as mesmas texturas apagadas.
 
-Origem em `reference/projectred-1.12.x/resources/assets/projectred/textures/blocks/integration/insulated/`. Destino em `assets/redlogicslim/textures/blocks/insulated/`.
+Origem em `reference/projectred-1.12.x/resources/assets/projectred/textures/blocks/integration/insulated/`. Destino em `assets/slimgates/textures/blocks/insulated/`.
 
 | Meta da lã | Originais | Destinos |
 |---|---|---|
@@ -95,9 +95,9 @@ Origem em `reference/projectred-1.12.x/resources/assets/projectred/textures/bloc
 
 ## Fase 1 — recursos mantidos
 
-O JAR `redlogicslim-0.1.0-alpha.9.jar` contém quatro PNGs e nenhum OBJ. Os quatro arquivos vêm do [Project Red](https://github.com/MrTJP/ProjectRed), sob a [licença MIT](LICENSE-ProjectRed.md). Copyright (c) 2023 MrTJP, ChickenBones, covers1624. Consulte também [NOTICE.md](NOTICE.md).
+O JAR `slimgates-0.1.0-alpha.9.jar` contém quatro PNGs e nenhum OBJ. Os quatro arquivos vêm do [Project Red](https://github.com/MrTJP/ProjectRed), sob a [licença MIT](LICENSE-ProjectRed.md). Copyright (c) 2023 MrTJP, ChickenBones, covers1624. Consulte também [NOTICE.md](NOTICE.md).
 
-A origem abaixo é relativa a `reference/projectred-1.12.x/resources/assets/projectred/textures/`. O destino é relativo a `assets/redlogicslim/textures/` no JAR.
+A origem abaixo é relativa a `reference/projectred-1.12.x/resources/assets/projectred/textures/`. O destino é relativo a `assets/slimgates/textures/` no JAR.
 
 | Destino | Origem | Nome do arquivo | Recolorido no arquivo |
 |---|---|---|---|
@@ -112,7 +112,7 @@ A peça de teste referencia `minecraft:items/redstone_dust` no JSON e `minecraft
 
 ## GATE 5C
 
-Project Red, [MIT](LICENSE-ProjectRed.md). Cada caminho abaixo é relativo a `reference/projectred-1.12.x/resources/assets/projectred/textures/` na origem e `assets/redlogicslim/textures/` no JAR. Cópias binárias sem alterações nem renomeações.
+Project Red, [MIT](LICENSE-ProjectRed.md). Cada caminho abaixo é relativo a `reference/projectred-1.12.x/resources/assets/projectred/textures/` na origem e `assets/slimgates/textures/` no JAR. Cópias binárias sem alterações nem renomeações.
 
 - `obj/integration/chip.obj`
 - `obj/integration/pointer.obj`
@@ -134,7 +134,7 @@ Project Red, [MIT](LICENSE-ProjectRed.md). Cada caminho abaixo é relativo a `re
 
 ## Comparator · 6.4
 
-Project Red, MIT. Cópias integrais de `reference/projectred-1.12.x/resources/assets/projectred/textures/` para `assets/redlogicslim/textures/` nos caminhos abaixo. Ambos os chips reutilizam `obj/integration/chip.obj`.
+Project Red, MIT. Cópias integrais de `reference/projectred-1.12.x/resources/assets/projectred/textures/` para `assets/slimgates/textures/` nos caminhos abaixo. Ambos os chips reutilizam `obj/integration/chip.obj`.
 
 - `blocks/integration/minuschipoff.png`
 - `blocks/integration/minuschipon.png`

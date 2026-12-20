@@ -1,10 +1,12 @@
+> Nota de nomenclatura — identificadores e nomes de artefatos históricos foram normalizados para SlimGates. Os hashes e resultados históricos permanecem os registrados nas fases.
+
 # Fase 4 · GATE 4
 
 [Instalação](../README.md) · [Roteiro manual](tests-phase4.md) · [Medições por tick](phase4-bench.csv) · [Recursos](../ASSETS.md)
 
 ## Entrega
 
-`build/libs/redlogicslim-0.4.0-alpha.1.jar`, **348.345 bytes**. SHA-256 `72c0100284b56e4e5588e42cb49ffaa33c9c3db69e640da5083a42de6c033390`. O build e as instâncias de teste usaram o mesmo artefato. As 45 classes são do pacote do mod, major 69. O JAR inclui os avisos de licença e mcmod.info com dependências vazias. Não inclui as sondas, os testes ou os sprites vanilla. Conferi os 41 arquivos de integração byte a byte contra Project Red, incluindo os 16 novos.
+`build/libs/slimgates-0.4.0-alpha.1.jar`, **348.345 bytes**. SHA-256 `72c0100284b56e4e5588e42cb49ffaa33c9c3db69e640da5083a42de6c033390`. O build e as instâncias de teste usaram o mesmo artefato. As 45 classes são do pacote do mod, major 69. O JAR inclui os avisos de licença e mcmod.info com dependências vazias. Não inclui as sondas, os testes ou os sprites vanilla. Conferi os 41 arquivos de integração byte a byte contra Project Red, incluindo os 16 novos.
 
 | Meta | Portão | Receita | Quads por peça | Novas malhas |
 |---:|---|---|---:|---:|

@@ -1,6 +1,8 @@
+> Nota de nomenclatura — identificadores e nomes de artefatos históricos foram normalizados para SlimGates. Os hashes e resultados históricos permanecem os registrados nas fases.
+
 # Fase 6 · GATE 6B
 
-Versão `redlogicslim-0.6.0-alpha.2.jar`, **421.888 bytes**. SHA-256 `c7cef1f149cd7f165896ce26abb9f81086a000679537d2b738ce1708a180865d`.
+Versão `slimgates-0.6.0-alpha.2.jar`, **421.888 bytes**. SHA-256 `c7cef1f149cd7f165896ce26abb9f81086a000679537d2b738ce1708a180865d`.
 
 ## Entrega
 

@@ -1,8 +1,10 @@
+> Nota de nomenclatura — identificadores e nomes de artefatos históricos foram normalizados para SlimGates. Os hashes e resultados históricos permanecem os registrados nas fases.
+
 # GATE 5C · Render dos portões
 
 ## Entrega e escopo
 
-`redlogicslim-0.5.0-alpha.3.jar` reobfuscado, 400.522 bytes. SHA-256 `d2a1525cdc6641bd9227a541d541523f205ec0a56e51f13a78ac6f707765fd2b`. JDK 25, 52 classes do pacote do mod com major 69, sem sondas. Inclui NOTICE.md, LICENSE-ProjectRed.md e mcmod.info com dependências vazias. Os 58 recursos de integração no JAR coincidem byte a byte com a referência, incluindo os 15 PNGs e dois OBJ do [inventário novo](../ASSETS.md#gate-5c). As tochas usam o atlas vanilla.
+`slimgates-0.5.0-alpha.3.jar` reobfuscado, 400.522 bytes. SHA-256 `d2a1525cdc6641bd9227a541d541523f205ec0a56e51f13a78ac6f707765fd2b`. JDK 25, 52 classes do pacote do mod com major 69, sem sondas. Inclui NOTICE.md, LICENSE-ProjectRed.md e mcmod.info com dependências vazias. Os 58 recursos de integração no JAR coincidem byte a byte com a referência, incluindo os 15 PNGs e dois OBJ do [inventário novo](../ASSETS.md#gate-5c). As tochas usam o atlas vanilla.
 
 As regras de aparência seguem `reference/projectred-1.12.x/src/mrtjp/projectred/integration/gaterenders.scala` e `components.scala`. A base, as trilhas, os chips, as tochas e os quadros do Counter usam GateModel e o snapshot publicado para o chunk. Cada ícone tem estado fixo, com os mesmos modelos e transformações de inventário, mão e chão dos demais portões.
 

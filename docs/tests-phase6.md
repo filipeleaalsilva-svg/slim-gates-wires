@@ -1,6 +1,6 @@
 # GATE 6B · Comparator
 
-Use o mesmo `redlogicslim-0.6.0-alpha.2.jar` no dedicado e no cliente. Crie um mundo descartável e use `/give @p redlogicslim:gate 1 26` ou a aba Redstone. Como operador, mire e use `/redlogicslim signal` para consultar orientação, modo, A, B, saída e prazo. Na rotação 0 no piso a frente aponta para norte e a traseira para sul.
+Use o mesmo `slimgates-0.6.0-alpha.2.jar` no dedicado e no cliente. Crie um mundo descartável e use `/give @p slimgates:gate 1 26` ou a aba Redstone. Como operador, mire e use `/slimgates signal` para consultar orientação, modo, A, B, saída e prazo. Na rotação 0 no piso a frente aponta para norte e a traseira para sul.
 
 1. Fabrique WCW / QWQ / PWP com placas condutivas W, cátodo C, quartzo Q registrado em gemQuartz e placas P. Confira resultado único de meta 26 e o subtipo ao quebrar.
 2. Coloque um baú atrás. Comece vazio, ponha uma pilha de pedra, preencha e esvazie. Espere 0, 1, 15 e 0 depois de dois ticks de jogo por mudança. Repita com um bloco de pedra entre a placa e o baú. Teste funil sem drenar e forno com um slot cheio de pedra (nível 5).
@@ -10,11 +10,11 @@ Use o mesmo `redlogicslim-0.6.0-alpha.2.jar` no dedicado e no cliente. Crie um m
 6. Em piso, teto e quatro paredes, use as quatro rotações com a chave. Confirme a traseira pela [tabela de orientação](tests-phase3.md#orientação-e-chave). Teste baú acima e abaixo na parede, com e sem bloco intermediário. Registre se só muda após um aviso comum de vizinho.
 7. Posicione a entrada e a saída em lados opostos de uma borda com F3+G. Descarregue e recarregue cada lado. Confira reconexão, remoção e reposição sem pulsos antigos. Repita no dedicado.
 8. Para testar prazo pendente com precisão, pause o servidor em um depurador depois da amostragem e antes do vencimento. Salve o chunk com prazo positivo, descarregue e recarregue. Confira que a saída antiga permanece até o prazo e que o novo valor aparece uma única vez, no primeiro tick disponível se já venceu. Repita trocando o modo durante a espera.
-9. Compare `/redlogicslim stats` antes e depois de um circuito. Por padrão não devem aparecer linhas de rodada em debug.log. Reinicie com `-Dredlogicslim.debug=true` para conferir a emissão opcional.
+9. Compare `/slimgates stats` antes e depois de um circuito. Por padrão não devem aparecer linhas de rodada em debug.log. Reinicie com `-Dslimgates.debug=true` para conferir a emissão opcional.
 
 ### Entradas laterais do Comparator
 
-Resultados no dedicado com a placa no piso. Coloque a fonte na célula ao lado, na altura da placa, e mantenha o outro lado livre. Leia B com `/redlogicslim signal`. Uma fonte desligada fornece zero.
+Resultados no dedicado com a placa no piso. Coloque a fonte na célula ao lado, na altura da placa, e mantenha o outro lado livre. Leia B com `/slimgates signal`. Uma fonte desligada fornece zero.
 
 | Fonte lateral | Alimenta? | Condição e resultado observado |
 |---|---|---|

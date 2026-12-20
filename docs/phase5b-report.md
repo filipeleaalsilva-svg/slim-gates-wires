@@ -1,10 +1,12 @@
+> Nota de nomenclatura — identificadores e nomes de artefatos históricos foram normalizados para SlimGates. Os hashes e resultados históricos permanecem os registrados nas fases.
+
 # GATE 5B · Telas, rede e medições
 
 ## Entrega
 
-`redlogicslim-0.5.0-alpha.2.jar`, 373.244 bytes, SHA-256 `bf8900f50c67c87a43f900cbe659b014d274a9fd5c6912727db6141c9f3b8d6a`. O build final e os arquivos usados nos dois clientes e nos dedicados têm o mesmo hash. O JAR inclui 51 classes do pacote do mod, major 69, sem sondas, com dependências vazias no mcmod.info e com os dois avisos legais. Nenhum recurso gráfico novo. As quatro placas continuam provisórias.
+`slimgates-0.5.0-alpha.2.jar`, 373.244 bytes, SHA-256 `bf8900f50c67c87a43f900cbe659b014d274a9fd5c6912727db6141c9f3b8d6a`. O build final e os arquivos usados nos dois clientes e nos dedicados têm o mesmo hash. O JAR inclui 51 classes do pacote do mod, major 69, sem sondas, com dependências vazias no mcmod.info e com os dois avisos legais. Nenhum recurso gráfico novo. As quatro placas continuam provisórias.
 
-O [contrato de ajustes](phase5b-limits.md) foi registrado antes da implementação. A tela vanilla usa botões, texto e retângulos. Esc fecha e cada clique envia uma variação pelo canal `redlogicslim` com SimpleNetworkWrapper. O servidor processa na thread do mundo e confere alcance, dimensão, jogador, proteção do bloco, slot e identificador temporário da instalação. O valor absoluto vem do servidor. A sincronização normal do container leva o máximo, o valor e o prazo. Durante a contagem do Timer, o início é recuperável por `Deadline - PointerMax`. No Sequencer a referência é a hora do mundo. Não há pacote periódico de animação.
+O [contrato de ajustes](phase5b-limits.md) foi registrado antes da implementação. A tela vanilla usa botões, texto e retângulos. Esc fecha e cada clique envia uma variação pelo canal `slimgates` com SimpleNetworkWrapper. O servidor processa na thread do mundo e confere alcance, dimensão, jogador, proteção do bloco, slot e identificador temporário da instalação. O valor absoluto vem do servidor. A sincronização normal do container leva o máximo, o valor e o prazo. Durante a contagem do Timer, o início é recuperável por `Deadline - PointerMax`. No Sequencer a referência é a hora do mundo. Não há pacote periódico de animação.
 
 ## Testes
 

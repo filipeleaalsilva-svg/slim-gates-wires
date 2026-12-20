@@ -1,4 +1,6 @@
-# RedLogic Slim (modid: redlogicslim)
+> Nota de nomenclatura — identificadores e nomes de artefatos históricos foram normalizados para SlimGates. Os hashes e resultados históricos permanecem os registrados nas fases.
+
+# SlimGates (modid: slimgates)
 
 Mod para Minecraft 1.12.2 (Forge, rodando no Cleanroom): um único .jar standalone e
 ultraleve, em Java, sem dependências externas (sem ForgeMultipart, CodeChickenLib,

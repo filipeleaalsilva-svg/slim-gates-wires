@@ -1,6 +1,6 @@
 # Roteiro manual da Fase 3
 
-Use um mundo de teste, cliente e servidor com o mesmo JAR. Na aba Redstone há cinco portões com ícones 3D distintos. Identifique-os pelo nome ou use `/give @p redlogicslim:gate 1 0` trocando o último número por 0 a 4. Pegue também `redlogicslim:screwdriver`. Use nível de operador 2 para `/redlogicslim signal`.
+Use um mundo de teste, cliente e servidor com o mesmo JAR. Na aba Redstone há cinco portões com ícones 3D distintos. Identifique-os pelo nome ou use `/give @p slimgates:gate 1 0` trocando o último número por 0 a 4. Pegue também `slimgates:screwdriver`. Use nível de operador 2 para `/slimgates signal`.
 
 ## Portas e tabela
 
@@ -37,7 +37,7 @@ A tabela mostra a frente. No comando, `out` contém a máscara completa, portant
 
 ## GATE 3B — comparação visual
 
-Use `redlogicslim-0.3.0-alpha.2.jar`. A faixa de orientação da 3A foi removida. Para comparar, use outra instância com Project Red 1.12.x e trilhas 3D. Monte os mesmos circuitos no mesmo sentido, com a mesma iluminação, FOV e pacote de recursos. Compare de cima e em ângulo baixo. Verifique a placa, a altura das trilhas, a borda, as posições das tochas e a ausência de tremulação.
+Use `slimgates-0.3.0-alpha.2.jar`. A faixa de orientação da 3A foi removida. Para comparar, use outra instância com Project Red 1.12.x e trilhas 3D. Monte os mesmos circuitos no mesmo sentido, com a mesma iluminação, FOV e pacote de recursos. Compare de cima e em ângulo baixo. Verifique a placa, a altura das trilhas, a borda, as posições das tochas e a ausência de tremulação.
 
 1. Compare os cinco ícones na aba Redstone, na barra rápida, em cada mão em primeira e terceira pessoa e como itens soltos no chão. Compare cada ícone com o portão colocado, sem entradas ativas em shape 0.
 2. Para cada um dos cinco portões, repita as quatro rotações em cada face de apoio da tabela abaixo, totalizando 120 montagens. Confira a frente com o comando e uma lâmpada ou fio. No NOT, a traseira é a única entrada. Não deve haver espelhamento entre direita e esquerda.

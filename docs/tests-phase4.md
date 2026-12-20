@@ -1,6 +1,6 @@
 # Roteiro manual · GATE 4
 
-Use um mundo de teste com o mesmo `redlogicslim-0.4.0-alpha.1.jar` no servidor e cliente. Em criativo, procure os quatro itens na aba Redstone ou use `/give @p redlogicslim:gate 1 9` com meta 9, 10, 12 ou 13. Operadores de nível 2 podem mirar na placa e executar `/redlogicslim signal`. Confira id, face, rotation, shape, in, out, memory ou index, delay e deadline. Prazo −1 significa sem evento pendente.
+Use um mundo de teste com o mesmo `slimgates-0.4.0-alpha.1.jar` no servidor e cliente. Em criativo, procure os quatro itens na aba Redstone ou use `/give @p slimgates:gate 1 9` com meta 9, 10, 12 ou 13. Operadores de nível 2 podem mirar na placa e executar `/slimgates signal`. Confira id, face, rotation, shape, in, out, memory ou index, delay e deadline. Prazo −1 significa sem evento pendente.
 
 Comece no piso, rotação 0. Frente norte = 1, direita leste = 2, traseira sul = 4, esquerda oeste = 8. Use alavancas independentes, fios curtos e repetidores vanilla voltados para fora como indicadores. Para contar ticks, registre o instante da amostra e da mudança em `World.getTotalWorldTime()` com uma sonda ou depurador no dedicado. O relógio de dia e a duração aparente da luz de uma lâmpada não servem para essa medição. Um tick de redstone convencional equivale a dois ticks de jogo.
 

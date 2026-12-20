@@ -1,14 +1,14 @@
 # Fase 2 — validação dos fios isolados
 
-Use uma cópia de teste do mundo. Instale apenas uma versão de RedLogic Slim, `redlogicslim-0.2.0-alpha.1.jar`, em ambos os lados. Ambiente de referência com Minecraft 1.12.2, Cleanroom 0.6.13-alpha e Java 25. Em Criativo, abra a aba Redstone. Para obter vermelho, azul e liga vermelha por comando, execute
+Use uma cópia de teste do mundo. Instale apenas uma versão de SlimGates, `slimgates-0.2.0-alpha.1.jar`, em ambos os lados. Ambiente de referência com Minecraft 1.12.2, Cleanroom 0.6.13-alpha e Java 25. Em Criativo, abra a aba Redstone. Para obter vermelho, azul e liga vermelha por comando, execute
 
 ```text
-/give @p redlogicslim:insulated_wire 64 14
-/give @p redlogicslim:insulated_wire 64 11
-/give @p redlogicslim:red_alloy_wire 64
+/give @p slimgates:insulated_wire 64 14
+/give @p slimgates:insulated_wire 64 11
+/give @p slimgates:red_alloy_wire 64
 ```
 
-Com OP, mire no segmento e use `/redlogicslim signal`. Confira tipo, cor, meta, sinal, nível vanilla e face. Na liga vermelha a cor aparece como `none` e não há meta de lã.
+Com OP, mire no segmento e use `/slimgates signal`. Confira tipo, cor, meta, sinal, nível vanilla e face. Na liga vermelha a cor aparece como `none` e não há meta de lã.
 
 | Caso | Montagem e resultado esperado |
 |---|---|

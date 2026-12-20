@@ -1,10 +1,12 @@
-# RedLogic Slim — GATE da Fase 2
+> Nota de nomenclatura — identificadores e nomes de artefatos históricos foram normalizados para SlimGates. Os hashes e resultados históricos permanecem os registrados nas fases.
+
+# SlimGates — GATE da Fase 2
 
 Na branch `fase-2`, as etapas 2.1 a 2.6 adicionaram o tipo 2, mantendo placeholder 0 e Red Alloy 1. As 16 metas usam a ordem da lã. A cor viaja no slot, no NBT, no pacote e no item recolhido. O [roteiro manual](tests-phase2.md) descreve como conferir cada caso.
 
 ## Resultado do build
 
-`build/libs/redlogicslim-0.2.0-alpha.1.jar` tem **250.624 bytes**. SHA-256 `630AFCF4727876544170BA5B024EE60EB2632FCB7335C341A3A358E97DBA5A93` igual no build e nos dois lados do ensaio. ZIP íntegro, JSONs válidos, dependencies vazio e 28 classes major 69 no pacote do mod. Nenhum ITickable ou auxiliar de teste no artefato. NOTICE.md e LICENSE-ProjectRed.md conferem com a raiz.
+`build/libs/slimgates-0.2.0-alpha.1.jar` tem **250.624 bytes**. SHA-256 `630AFCF4727876544170BA5B024EE60EB2632FCB7335C341A3A358E97DBA5A93` igual no build e nos dois lados do ensaio. ZIP íntegro, JSONs válidos, dependencies vazio e 28 classes major 69 no pacote do mod. Nenhum ITickable ou auxiliar de teste no artefato. NOTICE.md e LICENSE-ProjectRed.md conferem com a raiz.
 
 Há 36 PNGs e zero OBJ. Os 32 PNGs novos conferem byte a byte com os originais de Project Red/MIT. [ASSETS.md](../ASSETS.md) registra cada arquivo e as renomeações. A seleção usa altura 3/16 com retração 0,005. A oclusão do fio ocupa o quadrado central de 2/8 até 6/8. A geometria visível segue RenderWire.scala, com largura 4/16 e altura 3/16 para o isolado. Red Alloy conserva 2/16 nas duas dimensões.
 

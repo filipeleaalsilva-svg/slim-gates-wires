@@ -1,14 +1,16 @@
-# RedLogic Slim — Fase 1
+> Nota de nomenclatura — identificadores e nomes de artefatos históricos foram normalizados para SlimGates. Os hashes e resultados históricos permanecem os registrados nas fases.
+
+# SlimGates — Fase 1
 
 ## Fechamento da Fase 1 — GATE 1.7
 
-**Artefato final** — `build/libs/redlogicslim-0.1.0-alpha.9.jar`, 80.054 bytes. SHA-256 `8F5A39FD18F9284BD58CF9BB1D58606D112426C7ED1C8DE089F34E186E3D6339`. As seções numeradas abaixo registram versões intermediárias e decisões na ordem em que foram tomadas.
+**Artefato final** — `build/libs/slimgates-0.1.0-alpha.9.jar`, 80.054 bytes. SHA-256 `8F5A39FD18F9284BD58CF9BB1D58606D112426C7ED1C8DE089F34E186E3D6339`. As seções numeradas abaixo registram versões intermediárias e decisões na ordem em que foram tomadas.
 
 ### Escopo entregue
 
-- Minecraft 1.12.2, Java 25, RetroFuturaGradle, modid `redlogicslim`. Container próprio de seis faces com suporte, seleção, quebra individual, drops, NBT e sincronização. Composto, lingote, placa e fio com receitas. Placeholder mantido para testes.
+- Minecraft 1.12.2, Java 25, RetroFuturaGradle, modid `slimgates`. Container próprio de seis faces com suporte, seleção, quebra individual, drops, NBT e sincronização. Composto, lingote, placa e fio com receitas. Placeholder mantido para testes.
 - Red Alloy com ligações retas, internas e de canto, sinal de 0 a 255, potência forte no apoio, saída fraca por direção e notificações externas agrupadas. Modelo baked com cache e snapshot imutável. Cor atualizada também quando a potência vanilla não muda.
-- `/redlogicslim signal` usa o raytrace do servidor e o subHit da peça. Exige jogador com nível de permissão 2 e, no dedicado, entrada na lista de operadores. Sem referência a classes do cliente no comando.
+- `/slimgates signal` usa o raytrace do servidor e o subHit da peça. Exige jogador com nível de permissão 2 e, no dedicado, entrada na lista de operadores. Sem referência a classes do cliente no comando.
 - Diferenças para o original incluem container Java independente de multipart, render por quads, leitura de poeira como fonte comum, filtro de retorno sem reflexão e estabilização no fim do tick por mundo. Uma reação durante a entrega entra na rodada seguinte. O teste preserva o caso original de poeira 15 → 14 interno → 1 vanilla. O mod usa 15 → 255 → 15.
 - A fila de prazos para portões permanece apenas como interface. Nenhum portão funcional ou fio isolado nesta fase.
 
@@ -24,7 +26,7 @@
 
 Servidor dedicado isolado de mundo plano em Windows 11 x64, heap máximo 2 GiB, sem spark, sem jogador conectado. O comando do console coloca ou retira um bloco de redstone por vez. Foram oito alternâncias de aquecimento por cenário e 40 medidas, com 250 ms de intervalo solicitado. No anel, fontes nos cantos opostos, liga A, liga B, desliga A, desliga B. Na grade, liga as quatro em sequência e desliga na mesma ordem. Linha de consumidores com uma lâmpada lateral a cada dois fios. Os testes de alcance confirmaram 1 no fim da linha de 255, 177 no extremo oposto do anel e 217 no da grade com uma fonte.
 
-O log DEBUG de `redlogicslim` registra `dim`, `tick`, `signals`, `external`, `elapsedNs`, `solveNs` e `notifyNs`. O total cobre a entrada em flush até o fim das entregas. Cálculo inclui montagem das sementes e WireSignal.settle. Avisos somam exclusivamente os intervalos em torno de cada world.neighborChanged. O restante inclui publicação, sincronização, comparação, deduplicação e filtragem. O intervalo não inclui a escrita da linha de log nem trabalho agendado para ticks posteriores.
+O log DEBUG de `slimgates` registra `dim`, `tick`, `signals`, `external`, `elapsedNs`, `solveNs` e `notifyNs`. O total cobre a entrada em flush até o fim das entregas. Cálculo inclui montagem das sementes e WireSignal.settle. Avisos somam exclusivamente os intervalos em torno de cada world.neighborChanged. O restante inclui publicação, sincronização, comparação, deduplicação e filtragem. O intervalo não inclui a escrita da linha de log nem trabalho agendado para ticks posteriores.
 
 [Rodadas da alpha.9](phase1-rounds.csv), em ms por rodada, p95 pela posição ⌈0,95 × n⌉ na série ordenada. Cada janela contém exatamente 40 rodadas, sem excluir picos dentro dela.
 
@@ -91,7 +93,7 @@ O gargalo observado foi atualizar a iluminação de 50 lâmpadas juntas. Na mont
 
 ### Auditoria do artefato e procedência
 
-A [listagem completa](phase1-jar.txt) tem 47 arquivos. As 27 classes major 69 estão em `io.github.filipeleaalsilva.redlogicslim` ou no subpacote client. ZIP íntegro, `mcmod.info` com `dependencies: []`, NOTICE.md e LICENSE-ProjectRed.md iguais aos da raiz. Não há testes, auxiliares de medição, classes externas, JARs internos ou Scala. Os hashes do artefato reobfuscado, do cliente e dos dedicados coincidiram.
+A [listagem completa](phase1-jar.txt) tem 47 arquivos. As 27 classes major 69 estão em `io.github.filipeleaalsilva_svg.slimgates` ou no subpacote client. ZIP íntegro, `mcmod.info` com `dependencies: []`, NOTICE.md e LICENSE-ProjectRed.md iguais aos da raiz. Não há testes, auxiliares de medição, classes externas, JARs internos ou Scala. Os hashes do artefato reobfuscado, do cliente e dos dedicados coincidiram.
 
 O [inventário de assets](../ASSETS.md) registra quatro texturas Project Red/MIT, nenhuma recolorida em disco, uma renomeada e zero OBJ. As quatro conferem byte a byte com a referência. Nenhum sprite do Minecraft está no JAR.
 
@@ -102,7 +104,7 @@ Não incorporei trechos de ForgeMultipart, CodeChickenLib ou MrTJPCore. A CCL se
 Após o [build com JDK 25](../README.md), o comando abaixo lista o JAR, valida seus metadados e recalcula as estatísticas dos CSVs com Python 3.10 ou superior. Os CSVs contêm tempos em ns. A execução não inicia o jogo.
 
 ```powershell
-python -B src/test/python/phase1.py build/libs/redlogicslim-0.1.0-alpha.9.jar
+python -B src/test/python/phase1.py build/libs/slimgates-0.1.0-alpha.9.jar
 ```
 
 Nos dados de ticks, `alloy` e `dust` usam lâmpadas laterais. `lowerAlloy`, `lowerDust` e `repeat` usam lâmpadas rebaixadas. As sequências pares ligam, as ímpares desligam. Os campos de rodada ficam vazios para vanilla. Os logs originais locais ficam em run/server9, run/serverdiag2, run/serverjoin9 e run/preview9, ignorados pelo Git.
@@ -118,8 +120,8 @@ Em 12/12/2026, o JAR de teste compilado com Java 25 carregou no cliente e no ser
 ### Build e artefato
 
 - Branch `fase-1`. Gradle Wrapper 9.7.0, RetroFuturaGradle 2.0.3, MCP stable 39. Launcher e daemon do Gradle em Temurin 25.0.5.1, toolchain 25 e release 25 para o mod. Apontar JAVA_HOME para o JDK 25 e executar `.\gradlew.bat build`. Neste computador o java no PATH é 8, por isso também usei javap pelo caminho do JAVA_HOME.
-- `build/libs/redlogicslim-0.1.0-alpha.1.jar`, saída de reobfJar, **7.972 bytes**. SHA-256 `18E22B5513A41C1ADA05F7B7679CB77B7C1DC8FC386F04DD5FF712B7C5A6134A`. Conferi o mesmo hash nas duas instalações de teste. A variante -dev não foi usada.
-- `javap -verbose -classpath build/libs/redlogicslim-0.1.0-alpha.1.jar io.github.filipeleaalsilva.redlogicslim.RedLogicSlim io.github.filipeleaalsilva.redlogicslim.client.TestModels` confirmou **major 69 nas duas classes** e referências remapeadas, por exemplo Block.func_149663_c. TestModels é exclusiva do cliente.
+- `build/libs/slimgates-0.1.0-alpha.1.jar`, saída de reobfJar, **7.972 bytes**. SHA-256 `18E22B5513A41C1ADA05F7B7679CB77B7C1DC8FC386F04DD5FF712B7C5A6134A`. Conferi o mesmo hash nas duas instalações de teste. A variante -dev não foi usada.
+- `javap -verbose -classpath build/libs/slimgates-0.1.0-alpha.1.jar io.github.filipeleaalsilva_svg.slimgates.SlimGates io.github.filipeleaalsilva_svg.slimgates.client.TestModels` confirmou **major 69 nas duas classes** e referências remapeadas, por exemplo Block.func_149663_c. TestModels é exclusiva do cliente.
 - Conferi integridade ZIP, lista de classes, JSONs, mcmod.info com dependencies vazio e versão expandida, NOTICE.md e LICENSE-ProjectRed.md idênticos aos arquivos da raiz. Não há Scala ou Jabel no mod. Os modelos usam recursos vanilla. Ainda não há testes JUnit, a tarefa test retornou NO-SOURCE.
 
 ### JVM do Gradle na Fase 1
@@ -130,7 +132,7 @@ O build passou com `JAVA_HOME` no JDK 25 e também sem a variável. No segundo t
 
 ### Execução
 
-O mesmo JAR registrou `redlogicslim:test_block`, seu ItemBlock e `redlogicslim:test_item`. O evento FMLLoadCompleteEvent registrou os dois nomes nos logs de ambos os lados.
+O mesmo JAR registrou `slimgates:test_block`, seu ItemBlock e `slimgates:test_item`. O evento FMLLoadCompleteEvent registrou os dois nomes nos logs de ambos os lados.
 
 | Ambiente isolado | Procedimento e resultado |
 |---|---|
@@ -151,7 +153,7 @@ O GATE 1.1 foi aprovado com release 25. O README e a propriedade org.gradle.java
 
 Substituí os registros provisórios por red_iron_compound, red_ingot e plate. A receita JSON usa oito redstones ao redor de uma barra de ferro. O lingote é registrado como ingotRedAlloy. As fundições via GameRegistry têm XP zero. As três texturas vieram de `reference/projectred-1.12.x/resources/assets/projectred/textures/items/base/`, com red_iron_comp renomeado para red_iron_compound no destino. Avisos MIT incluídos.
 
-Build aprovado, `redlogicslim-0.1.0-alpha.2.jar` com 21.137 bytes. Conferi os PNGs byte a byte, modelos, nomes em en_us e pt_br e grade JSON no JAR. Cliente isolado da instância 1.12.2 e dedicado carregaram em Cleanroom 0.6.13-alpha com Java 25. Nas fornalhas criadas por comando faltava CookTimeTotal no primeiro teste. Com o campo inicializado em 200, blockdata e testforblock confirmaram 1 composto → 1 lingote e 1 pedra → 2 placas no slot de saída. Não testei manualmente a bancada, o dicionário de minérios com outro mod ou a aparência no inventário. Ainda sem JUnit nesta etapa.
+Build aprovado, `slimgates-0.1.0-alpha.2.jar` com 21.137 bytes. Conferi os PNGs byte a byte, modelos, nomes em en_us e pt_br e grade JSON no JAR. Cliente isolado da instância 1.12.2 e dedicado carregaram em Cleanroom 0.6.13-alpha com Java 25. Nas fornalhas criadas por comando faltava CookTimeTotal no primeiro teste. Com o campo inicializado em 200, blockdata e testforblock confirmaram 1 composto → 1 lingote e 1 pedra → 2 placas no slot de saída. Não testei manualmente a bancada, o dicionário de minérios com outro mod ou a aparência no inventário. Ainda sem JUnit nesta etapa.
 
 A captura enviada pelo usuário mostra os três ícones na aba Redstone e na barra rápida. A etapa seguinte confirmou o registro de ingotRedAlloy consultando o OreDictionary no dedicado.
 
@@ -161,7 +163,7 @@ A captura enviada pelo usuário mostra os três ícones na aba Redstone e na bar
 
 FaceItem testa a própria célula quando o impacto permite e depois a deslocada. Valida apoio, permissão, ocupação e colisão antes de consumir. O raytrace testa caixas por slot e preserva o primeiro índice em empate. O destaque e o pick leem subHit. Ativação de mão vazia e quebra recalculam o raio a partir do jogador. A sincronização inicial usa getUpdateTag. Mudanças pedem atualização com flag 2, aproveitando a deduplicação por posição em PlayerChunkMapEntry. O pacote leva a ocupação completa ao fim do lote.
 
-**Build.** Gradle build passou. Artefato redlogicslim-0.1.0-alpha.3.jar de 38.681 bytes. Conferi os JSONs e as nove classes major 69. SHA-256 DEF307C61CF97A27D848085EF7B9CEAD00F8B8987F4D89368AE4177B68E36415 idêntico no build, no cliente e no dedicado. Os auxiliares temporários de teste ficaram separados do JAR e do Git.
+**Build.** Gradle build passou. Artefato slimgates-0.1.0-alpha.3.jar de 38.681 bytes. Conferi os JSONs e as nove classes major 69. SHA-256 DEF307C61CF97A27D848085EF7B9CEAD00F8B8987F4D89368AE4177B68E36415 idêntico no build, no cliente e no dedicado. Os auxiliares temporários de teste ficaram separados do JAR e do Git.
 
 **JUnit 4.13.2.** Antes da integração e novamente no build final, os três testes de FaceRulesTest passaram sem erros ou omissões. Cobrem 24 tangentes, rotações e inversas, 64 máscaras de ocupação, índices inválidos, faces sólidas, lista de exceções e regra do vidro para portões. A tabela foi conferida com Rotation.sideRotMap no JAR CodeChickenLib de referência.
 
@@ -181,13 +183,13 @@ Mantive placeholder no tipo 0 e registrei red_alloy_wire no tipo 1. A receita us
 
 Connections.resolve é uma consulta pura em Connections.View. O placeholder representa um portão com quatro lados habilitados, permite apoio em vidro e aceita fios. Não liga a outro placeholder. As ligações internas são independentes, a reta tem prioridade externa e o fio desenha o canto com portão. Entre fios, o menor índice de face desenha a extensão. WireWorld consulta somente posições carregadas, testa a célula, seis vizinhas e doze diagonais de aresta. As máscaras são recalculadas no servidor e enviadas nos dados de sincronização, sem gravação no NBT persistente.
 
-Build e 11 testes JUnit passaram. O primeiro ensaio no dedicado mostrou uma diagonal obsoleta ao substituir o bloco inteiro por ar. Acrescentei atualização em breakBlock. No reteste em Cleanroom 0.6.13-alpha com Java 25, o auxiliar temporário registrou 25 verificações positivas com jogador simulado, incluindo bloqueio e reabertura, remoção diagonal, reta, interna, apoio removido, placeholder, corte e reposição no anel. Após reiniciar o dedicado, as máscaras da curva e do contato com o placeholder foram reconstruídas. Logs locais em run/server4/placement.log e run/server4/console.log. JAR intermediário redlogicslim-0.1.0-alpha.4.jar com 49.760 bytes. Validação de bancada e visual pendente nesta etapa.
+Build e 11 testes JUnit passaram. O primeiro ensaio no dedicado mostrou uma diagonal obsoleta ao substituir o bloco inteiro por ar. Acrescentei atualização em breakBlock. No reteste em Cleanroom 0.6.13-alpha com Java 25, o auxiliar temporário registrou 25 verificações positivas com jogador simulado, incluindo bloqueio e reabertura, remoção diagonal, reta, interna, apoio removido, placeholder, corte e reposição no anel. Após reiniciar o dedicado, as máscaras da curva e do contato com o placeholder foram reconstruídas. Logs locais em run/server4/placement.log e run/server4/console.log. JAR intermediário slimgates-0.1.0-alpha.4.jar com 49.760 bytes. Validação de bancada e visual pendente nesta etapa.
 
 ## 1.6 — Render do Red Alloy e GATE visual
 
 O ExtendedBlockState expõe um FaceSnapshot imutável. FaceModel monta centro e braços a partir dos quatro tipos de ligação por direção. O cache é recriado a cada bake e cobre 6 faces × 256 formas para a única espessura desta etapa. O placeholder continua como placa. O modelo, o registro de cores e o bake ficam no cliente. O canal vermelho usa piso(sinal/2) + 60. O mundo fornece sinal zero até a 1.5.
 
-Build final com Java 25 e 14 testes JUnit passaram sem falhas ou testes ignorados. O JAR reobfuscado redlogicslim-0.1.0-alpha.6.jar tem 60.613 bytes e 19 classes major 69. SHA-256 idêntico no build, no cliente e no dedicado, FC9CD31C2164206048E3A6FA21FEDB7730400E16B4D40C15465BDBF91BBC395D.
+Build final com Java 25 e 14 testes JUnit passaram sem falhas ou testes ignorados. O JAR reobfuscado slimgates-0.1.0-alpha.6.jar tem 60.613 bytes e 19 classes major 69. SHA-256 idêntico no build, no cliente e no dedicado, FC9CD31C2164206048E3A6FA21FEDB7730400E16B4D40C15465BDBF91BBC395D.
 
 No Cleanroom 0.6.13-alpha, o servidor dedicado verificou a receita de 12 fios pelo CraftingManager. O cliente de teste baseado na instância 1.12.2 entrou no dedicado. Um auxiliar temporário consultou o modelo registrado nas 1.536 combinações sintéticas, conferiu cores, textura, limites, reutilização de malhas e os 22 quads do item. Os auxiliares ficam fora do JAR. No mundo, o cliente recebeu a mudança da máscara ao bloquear o canto e o retorno ao valor inicial ao desobstruí-lo. Conferi nas capturas locais run/preview6/screenshots/wire1.png e wire2.png a reta junto ao placeholder, o canto externo, o anel fechado e a ligação interna do piso à parede.
 
@@ -225,4 +227,4 @@ Dois defeitos encontrados e corrigidos no ensaio foram o retorno de poeira que m
 
 Faltam a descarga parcial na divisa de chunks, interação manual em Sobrevivência, circuitos mistos complexos de poeira, teste simultâneo com dois jogadores e o modpack completo. Roteiro em docs/tests-phase1.md. A etapa 1.7 aguarda novo GATE.
 
-JAR redlogicslim-0.1.0-alpha.7.jar com 77.500 bytes, 26 classes major 69 e nenhum auxiliar de teste. SHA-256 igual no build, cliente e servidor, 6C599328211317BD0FD08F565CF49FABA4872C86A0D49204BA6CD2F1B28FC392.
+JAR slimgates-0.1.0-alpha.7.jar com 77.500 bytes, 26 classes major 69 e nenhum auxiliar de teste. SHA-256 igual no build, cliente e servidor, 6C599328211317BD0FD08F565CF49FABA4872C86A0D49204BA6CD2F1B28FC392.

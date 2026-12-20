@@ -1,8 +1,10 @@
-# RedLogic Slim — auditoria da Fase 0
+> Nota de nomenclatura — identificadores e nomes de artefatos históricos foram normalizados para SlimGates. Os hashes e resultados históricos permanecem os registrados nas fases.
+
+# SlimGates — auditoria da Fase 0
 
 **Manter o Caminho B.** O escopo cabe em um bloco com seis slots de face. A maior dificuldade é preservar a informação de face quando o mundo só identifica uma posição. Isso afeta quebra, potência, prazos concorrentes e eventos do Comparator. Não encontrei bloqueio estrutural. O primeiro teste de ambiente deve validar bytecode Java 25 no Cleanroom (§10).
 
-Base da leitura — `docs/SCOPE.md`, modid `redlogicslim`, commit anotado em `docs/REFERENCE_COMMIT.txt` (`11da8db1f23ca9659f81ad6427e4f489b6dd82b5`). A árvore local em `reference/projectred-1.12.x/` não traz histórico próprio para autenticar o SHA. Caminhos de código abaixo partem de `src/mrtjp/projectred/` nessa árvore. Recursos e receitas partem da raiz dela. Inspecionei também bytecode com javap em `reference/jars/ForgeMultipart-1.12.2-2.6.2.83-universal.jar` (FMP, pacote `codechicken.multipart`) e `MrTJPCore-1.12.2-2.1.4.43-universal.jar`. Auditoria estática, sem execução do jogo. Propostas e previsões estão separadas do comportamento observado.
+Base da leitura — `docs/SCOPE.md`, modid `slimgates`, commit anotado em `docs/REFERENCE_COMMIT.txt` (`11da8db1f23ca9659f81ad6427e4f489b6dd82b5`). A árvore local em `reference/projectred-1.12.x/` não traz histórico próprio para autenticar o SHA. Caminhos de código abaixo partem de `src/mrtjp/projectred/` nessa árvore. Recursos e receitas partem da raiz dela. Inspecionei também bytecode com javap em `reference/jars/ForgeMultipart-1.12.2-2.6.2.83-universal.jar` (FMP, pacote `codechicken.multipart`) e `MrTJPCore-1.12.2-2.1.4.43-universal.jar`. Auditoria estática, sem execução do jogo. Propostas e previsões estão separadas do comportamento observado.
 
 ## 1. Faces, interação e conexões
 
@@ -207,7 +209,7 @@ r = dustRedstone, i = ingotIron, b = dyeBlue, s = stone, t = minecraft:redstone_
 
 - O [ForgeDevEnv do CleanroomMC](https://github.com/CleanroomMC/ForgeDevEnv) documenta Gradle 9.7.0, RetroFuturaGradle 2.0.3 e Forge 14.23.5.2847 para 1.12.2. É referência de configuração para RFG. Conferir a disponibilidade do par wrapper/plugin na fase 1. Não transportar o build Scala da referência.
 - O [build.gradle consultado](https://github.com/CleanroomMC/ForgeDevEnv/blob/master/build.gradle) ainda escolhe toolchain 8/16 e contém opções de compatibilidade ou release 8. Fixar JVM do Gradle, toolchain, compilação do mod com release 25 e launchers de teste em 25. Remover opções conflitantes e Jabel. Não mudar indiscriminadamente a recompilação de fontes legadas do jogo. Confirmar que remapper, ASM, scanner de mods e loader aceitam classes major 69 antes de implementar a rede completa. Executar javap -verbose no artefato final. O template Forge por si só não comprova esse suporte.
-- Em `src/main/resources/mcmod.info`, raiz array com um objeto, modid redlogicslim, nome RedLogic Slim, versão expandida, mcversion 1.12.2, `"dependencies": []`. Deixar também vazios requisitos de mods na anotação. [Metadados Forge 1.12](https://docs.minecraftforge.net/en/1.12.x/gettingstarted/structuring/). Não empacotar Scala, FMP, CodeChickenLib, MrTJPCore ou Project Red. Remover registro de mixins e coremods desnecessários.
+- Em `src/main/resources/mcmod.info`, raiz array com um objeto, modid slimgates, nome SlimGates, versão expandida, mcversion 1.12.2, `"dependencies": []`. Deixar também vazios requisitos de mods na anotação. [Metadados Forge 1.12](https://docs.minecraftforge.net/en/1.12.x/gettingstarted/structuring/). Não empacotar Scala, FMP, CodeChickenLib, MrTJPCore ou Project Red. Remover registro de mixins e coremods desnecessários.
 - Isolar classes de cliente, GUI, atlas e TESR do carregamento no dedicado. Evitar getDeclaredFields()[0] e mutação global da poeira de `core/propagation.scala`. Conferir nomes e capitalização de recursos em ambiente sensível a caixa. Testar cliente, servidor dedicado, entrada tardia, reload de recursos e reabertura de mundo com o mesmo JAR e sem os mods de referência. Build e compatibilidade real permanecem por verificar.
 
 ## 11. Fases, esforço e tamanho
@@ -224,6 +226,6 @@ Estimativas de planejamento solicitadas, separadas das medições. Hipótese de 
 | 6 | Comparator e regressão integrada | 3–6 | Modos analógicos, inventário direto e indireto, molduras, survival completo |
 | **Total** | **14 gates, 17 fios e 8 apoios incluindo composto** | **26–45** | **39 variantes obtíveis, sem dependências externas de mods** |
 
-**Medição em memória.** Os 102 PNGs somam 317.004 bytes e os 5 OBJ somam 6.705 bytes. Empacotando só esses 107 arquivos sob `assets/redlogicslim/`, mantendo os sufixos originais, com zipfile ZIP_DEFLATED padrão, obtive 235.531 bytes de dados comprimidos e **257.777 bytes de ZIP** com cabeçalhos. Não foi gravado arquivo de teste.
+**Medição em memória.** Os 102 PNGs somam 317.004 bytes e os 5 OBJ somam 6.705 bytes. Empacotando só esses 107 arquivos sob `assets/slimgates/`, mantendo os sufixos originais, com zipfile ZIP_DEFLATED padrão, obtive 235.531 bytes de dados comprimidos e **257.777 bytes de ZIP** com cabeçalhos. Não foi gravado arquivo de teste.
 
 **Previsão do JAR final — 350 a 550 KiB.** Pressupõe os recursos acima sem otimização adicional e orçamento arredondado de 100 a 300 KiB para classes Java, receitas, modelos auxiliares, traduções selecionadas, licença e metadados com suas entradas ZIP. É uma hipótese de tamanho, sem medição de classes futuras. Revisar após o primeiro build reobfuscado e ao fechar a fase 5. O tamanho em disco não mede custo de ticks nem memória de malhas.

@@ -1,8 +1,10 @@
+> Nota de nomenclatura — identificadores e nomes de artefatos históricos foram normalizados para SlimGates. Os hashes e resultados históricos permanecem os registrados nas fases.
+
 # Fase 5 · GATE 5A
 
 ## Entrega
 
-`redlogicslim-0.5.0-alpha.1.jar` reobfuscado, 362.159 bytes, SHA-256 `e181a28613658aa502c1122d53f097b6f0545cf2c2e5bbf76b432805069ac126`. Mesmo arquivo no cliente e nos dedicados de regressão e desempenho. As 46 classes são do pacote do mod, major 69, sem auxiliares de ensaio. O JAR contém NOTICE.md, LICENSE-ProjectRed.md e mcmod.info com dependências vazias. A comparação binária confirmou os 41 recursos de integração anteriores e o novo ícone do ingrediente Pointer contra Project Red. Ver [inventário](../ASSETS.md).
+`slimgates-0.5.0-alpha.1.jar` reobfuscado, 362.159 bytes, SHA-256 `e181a28613658aa502c1122d53f097b6f0545cf2c2e5bbf76b432805069ac126`. Mesmo arquivo no cliente e nos dedicados de regressão e desempenho. As 46 classes são do pacote do mod, major 69, sem auxiliares de ensaio. O JAR contém NOTICE.md, LICENSE-ProjectRed.md e mcmod.info com dependências vazias. A comparação binária confirmou os 41 recursos de integração anteriores e o novo ícone do ingrediente Pointer contra Project Red. Ver [inventário](../ASSETS.md).
 
 O GATE cobre 5.0 a 5.4. As quatro placas reutilizam a base de seis quads. Os nomes estão em inglês e português. Ainda não há telas, rede de ajustes por GUI, ponteiros, arte final ou Comparator. Use o [roteiro de jogo](tests-phase5.md) para os comandos de operador e critérios de aprovação.
 

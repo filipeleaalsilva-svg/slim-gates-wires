@@ -1,10 +1,12 @@
-# RedLogic Slim 0.3.0-alpha.1 · GATE 3A
+> Nota de nomenclatura — identificadores e nomes de artefatos históricos foram normalizados para SlimGates. Os hashes e resultados históricos permanecem os registrados nas fases.
+
+# SlimGates 0.3.0-alpha.1 · GATE 3A
 
 [Como testar](tests-phase3.md) · [Instalação e build](../README.md) · [Procedência dos recursos](../ASSETS.md)
 
 ## Entrega
 
-O JAR reobfuscado `build/libs/redlogicslim-0.3.0-alpha.1.jar` tem **285.864 bytes**. SHA-256 `3c36e9a8b909387a153475eaee4e3c3a9c2b5669019c28b906b3d54f5dd41600`, igual no build, no cliente e no dedicado. As 32 classes são do pacote do mod, major 69. Sem auxiliares de teste. O arquivo contém `NOTICE.md`, `LICENSE-ProjectRed.md` e `mcmod.info` com dependências vazias. Os quatro novos PNGs conferem byte a byte com os originais do Project Red.
+O JAR reobfuscado `build/libs/slimgates-0.3.0-alpha.1.jar` tem **285.864 bytes**. SHA-256 `3c36e9a8b909387a153475eaee4e3c3a9c2b5669019c28b906b3d54f5dd41600`, igual no build, no cliente e no dedicado. As 32 classes são do pacote do mod, major 69. Sem auxiliares de teste. O arquivo contém `NOTICE.md`, `LICENSE-ProjectRed.md` e `mcmod.info` com dependências vazias. Os quatro novos PNGs conferem byte a byte com os originais do Project Red.
 
 - **3.1** — Placa condutora, ânodo, cátodo, chave de fenda e cinco receitas de portões. A chave é unitária, sem reparo, com dano máximo 128. O desgaste segue a regra de sobrevivência do Minecraft. Sem pointer.
 - **3.2** — `PartScheduler` usa uma fila por mundo, ordenada pelo prazo absoluto em `getTotalWorldTime()` e por ordem de inserção em empate. O índice por posição e face permite cancelar a peça ao remover ou descarregar. A referência da instância valida o callback. O prazo é limpo antes do cálculo. O carregamento reconstitui prazos por slot, inclusive vencidos. O único handler de fim de tick do mundo consulta o topo antes do lote dos fios. Sem fila nem lote, apenas consulta os mapas. A busca em `src/main` não encontrou `ITickable`.

@@ -2,18 +2,18 @@
 
 ## GATE 1.7 — comando e verificação final
 
-Use `redlogicslim-0.1.0-alpha.9.jar` no lugar das versões históricas abaixo. No dedicado, confira Fugue e Scalar no log de inicialização.
+Use `slimgates-0.1.0-alpha.9.jar` no lugar das versões históricas abaixo. No dedicado, confira Fugue e Scalar no log de inicialização.
 
-1. Sobre pedra, monte alavanca, quatro fios e lâmpada em linha. Sem OP, mire no terceiro fio e execute `/redlogicslim signal`. O servidor deve negar o comando.
+1. Sobre pedra, monte alavanca, quatro fios e lâmpada em linha. Sem OP, mire no terceiro fio e execute `/slimgates signal`. O servidor deve negar o comando.
 2. Com OP de nível 2 ou superior, repita. Confira `signal=0 vanilla=0 face=down`. Ligue a alavanca e confira `signal=253 vanilla=15 face=down` e a lâmpada acesa. Desligue e espere a lâmpada apagar.
 3. Mire em cada uma de duas faces na mesma célula. Confira a face de apoio individual. Mire na placa de teste e confira que o comando pede um fio.
-4. Em `logs/debug.log`, localize as linhas de `redlogicslim` com `elapsedNs`. Divida os tempos por 1.000.000 para obter milissegundos. O campo `solveNs` mede o cálculo e `notifyNs` soma as chamadas externas. As linhas só aparecem quando há uma rodada pendente.
+4. Em `logs/debug.log`, localize as linhas de `slimgates` com `elapsedNs`. Divida os tempos por 1.000.000 para obter milissegundos. O campo `solveNs` mede o cálculo e `notifyNs` soma as chamadas externas. As linhas só aparecem quando há uma rodada pendente.
 
 Os ensaios de carga com lâmpadas devem ser reproduzidos em mundo descartável. Consulte [metodologia, medições e ressalvas](phase1-report.md).
 
 ## GATE 1.5 — propagação
 
-Use `redlogicslim-0.1.0-alpha.7.jar` sozinho entre as versões do mod, em mundo de teste do Cleanroom 0.6.13-alpha com Java 25. Em Criativo, pegue o Red Alloy Wire na aba Redstone. Separe as montagens para evitar alimentação cruzada. Aguarde a estabilização de cada circuito e o atraso vanilla das lâmpadas.
+Use `slimgates-0.1.0-alpha.7.jar` sozinho entre as versões do mod, em mundo de teste do Cleanroom 0.6.13-alpha com Java 25. Em Criativo, pegue o Red Alloy Wire na aba Redstone. Separe as montagens para evitar alimentação cruzada. Aguarde a estabilização de cada circuito e o atraso vanilla das lâmpadas.
 
 | Caso | Montagem e resultado esperado |
 |---|---|
@@ -29,15 +29,15 @@ Use `redlogicslim-0.1.0-alpha.7.jar` sozinho entre as versões do mod, em mundo 
 | Persistência | Salve e reabra com o fio aceso. Confira a cor e a lâmpada antes de tocar na alavanca. Desligue e confira que ambas voltam ao repouso. |
 | Dedicado | Use o mesmo JAR nos dois lados. Entre com o circuito já aceso e peça a outro jogador para alterar a fonte e quebrar uma ligação. Verifique o resultado sem reconectar. |
 
-Em `logs/debug.log` do servidor, procure `[redlogicslim]` e `external=`. Compare a quantidade de slots alterados (`signals`) e destinos externos avisados (`external`) no mesmo tick. O contador exclui o tráfego vanilla disparado pelos próprios receptores.
+Em `logs/debug.log` do servidor, procure `[slimgates]` e `external=`. Compare a quantidade de slots alterados (`signals`) e destinos externos avisados (`external`) no mesmo tick. O contador exclui o tráfego vanilla disparado pelos próprios receptores.
 
 ## GATE 1.6 — histórico da validação visual aprovada
 
-Em um mundo de teste do Cleanroom 0.6.13-alpha com Java 25, use apenas a versão `redlogicslim-0.1.0-alpha.6.jar` do mod. Pegue o fio e a peça de teste na aba Redstone ou use os comandos abaixo.
+Em um mundo de teste do Cleanroom 0.6.13-alpha com Java 25, use apenas a versão `slimgates-0.1.0-alpha.6.jar` do mod. Pegue o fio e a peça de teste na aba Redstone ou use os comandos abaixo.
 
 ```text
-/give @p redlogicslim:red_alloy_wire 64
-/give @p redlogicslim:placeholder 8
+/give @p slimgates:red_alloy_wire 64
+/give @p slimgates:placeholder 8
 ```
 
 O item deve aparecer como cruz vermelha em 3D. No mundo, espere um fio vermelho escuro de 2/16 de bloco de largura e altura. **O sinal fica em zero** mesmo junto a uma alavanca ligada. O destaque continua cobrindo a face para facilitar a seleção.
@@ -56,7 +56,7 @@ Observe as quinas de vários ângulos para detectar faces piscando ou duplicadas
 
 ## GATE 1.3 — regressão do container
 
-Use um mundo descartável do Cleanroom 0.6.13-alpha com Java 25 e o JAR `redlogicslim-0.1.0-alpha.3.jar`. Em Criativo, procure **Peça de teste de face** na aba Redstone ou use `/give @p redlogicslim:placeholder 16`. A peça é uma placa vermelha sem lógica elétrica.
+Use um mundo descartável do Cleanroom 0.6.13-alpha com Java 25 e o JAR `slimgates-0.1.0-alpha.3.jar`. Em Criativo, procure **Peça de teste de face** na aba Redstone ou use `/give @p slimgates:placeholder 16`. A peça é uma placa vermelha sem lógica elétrica.
 
 1. **Seis faces.** Clique por cima, por baixo e pelos quatro lados de um cubo de pedra. Cada lado deve receber uma peça na célula adjacente. Confira a face de apoio com clique direito de mão vazia. Para testar várias peças na mesma célula, faça um canto de piso e duas paredes. Clique nas três superfícies internas junto ao canto.
 2. **Mira e quebra.** Em Sobrevivência, mire o centro de cada peça do canto e confira o contorno. Quebre só uma. Deve cair uma peça e as outras devem ficar. Tire um dos apoios e confira a queda só da respectiva peça. A última remoção deve deixar ar. No Criativo, confira o botão do meio e a quebra sem drop.
@@ -69,7 +69,7 @@ Seis apoios sólidos fecham o acesso ao centro. Para conferir o caso completo, e
 
 ```text
 /fill 9 79 9 11 81 11 minecraft:stone
-/setblock 10 80 10 redlogicslim:container 0 replace {Faces:{down:{Type:0},up:{Type:0},north:{Type:0},south:{Type:0},west:{Type:0},east:{Type:0}}}
+/setblock 10 80 10 slimgates:container 0 replace {Faces:{down:{Type:0},up:{Type:0},north:{Type:0},south:{Type:0},west:{Type:0},east:{Type:0}}}
 /blockdata 10 80 10 {}
 ```
 
