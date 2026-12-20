@@ -1,0 +1,5 @@
+allprojects {
+    afterEvaluate {
+        sourceSets.main.java.srcDir(new File(rootDir, 'src/test/integration/java'))
+    }
+}
