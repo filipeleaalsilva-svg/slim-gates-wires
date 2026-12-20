@@ -45,75 +45,19 @@ Use pontes de Red Alloy Wire para conectar fios isolados de cores diferentes. O 
 
 ## Fontes laterais do Comparator
 
-| Fonte | Condição |
-| --- | --- |
-| Fio de liga / fio isolado | Fornece sinal quando ativo e conectado ou voltado para a lateral |
-| Repetidor / comparador | Fornece sinal quando ativo e conectado ou voltado para a lateral |
-| Alavanca / botão / placa de pressão | Fornece sinal quando ativo e conectado ou voltado para a lateral |
-| Bloco de redstone / tocha / poeira | Fornece sinal quando ativo e conectado ou voltado para a lateral |
-| Pedra alimentada fracamente por trás | Não fornece entrada lateral |
-
-## Receitas
-
-Os pontos representam espaços vazios. Os números entre colchetes são metadados do Minecraft.
-
-| Resultado | Receita |
-| --- | --- |
-| red_ingot | Funda red_iron_compound |
-| plate ×2 | Funda stone |
-| anode ×3 | ·r··/·rrr·/·PPP — r=redstone, P=plate |
-| cathode | t·/·P — t=redstone_torch, P=plate |
-| conductive_plate | r·/·P — r=redstone, P=plate |
-| AND Gate | ACA·/·CCC·/·PWP — A=anode, C=cathode, P=plate, W=conductive_plate |
-| Comparator Gate | WCW·/·QWQ·/·PWP — W=conductive_plate, C=cathode, Q=gemQuartz, P=plate |
-| Counter Gate | PCP·/·WWT·/·PCP — P=plate, C=cathode, W=conductive_plate, T=pointer |
-| NAND Gate | AAA·/·CCC·/·PWP — A=anode, C=cathode, P=plate, W=conductive_plate |
-| NOR Gate | PAP·/·WCW·/·PWP — P=plate, A=anode, W=conductive_plate, C=cathode |
-| NOT Gate | PCP·/·CAC·/·PWP — P=plate, C=cathode, A=anode, W=conductive_plate |
-| OR Gate | PCP·/·WCW·/·PWP — P=plate, C=cathode, W=conductive_plate |
-| Pulse Former Gate | ACA·/·CAC·/·WWP — A=anode, C=cathode, W=conductive_plate, P=plate |
-| Randomizer Gate | PEP·/·WWW·/·EWE — P=plate, E=glowstone_dust, W=conductive_plate (glowstone no lugar do chip) |
-| Repeater Gate | PCA·/·ACP·/·PWP — P=plate, C=cathode, A=anode, W=conductive_plate |
-| RS Latch Gate | ACW·/·WPW·/·WCA — A=anode, C=cathode, W=conductive_plate, P=plate |
-| Sequencer Gate | PCP·/·CTC·/·PCP — P=plate, C=cathode, T=pointer |
-| Timer Gate | ACA·/·WTW·/·PWP — A=anode, C=cathode, W=conductive_plate, T=pointer, P=plate |
-| Toggle Latch Gate | CPP·/·WLW·/·CPP — C=cathode, P=plate, W=conductive_plate, L=lever |
-| insulated_black [15] ×12 | lRl·/·lRl·/·lRl — l=wool [15], R=red_ingot |
-| insulated_black_recolor [15] | qualquer fio isolado + dye [0] |
-| insulated_blue [11] ×12 | lRl·/·lRl·/·lRl — l=wool [11], R=red_ingot |
-| insulated_blue_recolor [11] | qualquer fio isolado + dye [4] |
-| insulated_brown [12] ×12 | lRl·/·lRl·/·lRl — l=wool [12], R=red_ingot |
-| insulated_brown_recolor [12] | qualquer fio isolado + dye [3] |
-| insulated_cyan [9] ×12 | lRl·/·lRl·/·lRl — l=wool [9], R=red_ingot |
-| insulated_cyan_recolor [9] | qualquer fio isolado + dye [6] |
-| insulated_gray [7] ×12 | lRl·/·lRl·/·lRl — l=wool [7], R=red_ingot |
-| insulated_gray_recolor [7] | qualquer fio isolado + dye [8] |
-| insulated_green [13] ×12 | lRl·/·lRl·/·lRl — l=wool [13], R=red_ingot |
-| insulated_green_recolor [13] | qualquer fio isolado + dye [2] |
-| insulated_light_blue [3] ×12 | lRl·/·lRl·/·lRl — l=wool [3], R=red_ingot |
-| insulated_light_blue_recolor [3] | qualquer fio isolado + dye [12] |
-| insulated_light_gray [8] ×12 | lRl·/·lRl·/·lRl — l=wool [8], R=red_ingot |
-| insulated_light_gray_recolor [8] | qualquer fio isolado + dye [7] |
-| insulated_lime [5] ×12 | lRl·/·lRl·/·lRl — l=wool [5], R=red_ingot |
-| insulated_lime_recolor [5] | qualquer fio isolado + dye [10] |
-| insulated_magenta [2] ×12 | lRl·/·lRl·/·lRl — l=wool [2], R=red_ingot |
-| insulated_magenta_recolor [2] | qualquer fio isolado + dye [13] |
-| insulated_orange [1] ×12 | lRl·/·lRl·/·lRl — l=wool [1], R=red_ingot |
-| insulated_orange_recolor [1] | qualquer fio isolado + dye [14] |
-| insulated_pink [6] ×12 | lRl·/·lRl·/·lRl — l=wool [6], R=red_ingot |
-| insulated_pink_recolor [6] | qualquer fio isolado + dye [9] |
-| insulated_purple [10] ×12 | lRl·/·lRl·/·lRl — l=wool [10], R=red_ingot |
-| insulated_purple_recolor [10] | qualquer fio isolado + dye [5] |
-| insulated_red [14] ×12 | lRl·/·lRl·/·lRl — l=wool [14], R=red_ingot |
-| insulated_red_recolor [14] | qualquer fio isolado + dye [1] |
-| insulated_white [0] ×12 | lRl·/·lRl·/·lRl — l=wool [0], R=red_ingot |
-| insulated_white_recolor [0] | qualquer fio isolado + dye [15] |
-| insulated_yellow [4] ×12 | lRl·/·lRl·/·lRl — l=wool [4], R=red_ingot |
-| insulated_yellow_recolor [4] | qualquer fio isolado + dye [11] |
-| pointer | s·/·t·/·P — s=stone, t=redstone_torch, P=plate |
-| red_alloy_wire ×12 | r·/·r·/·r — r=red_ingot |
-| red_iron_compound | rrr·/·rir·/·rrr — r=redstone, i=iron_ingot |
-| screwdriver | i···/··ib·/··bi — i=iron_ingot, b=dye [4] |
+| Fonte lateral | Alimenta? | Condição |
+| --- | --- | --- |
+| Red Alloy Wire | Sim | Conectado, 255 internos equivalem a 15. |
+| Insulated Wire | Sim | Conectado, em qualquer cor. |
+| Repetidor vanilla | Sim | Saída voltada para a lateral, nível 15. |
+| Comparador vanilla | Sim | Saída voltada para a lateral, nível da saída. |
+| Alavanca | Sim | Ligada e voltada para a lateral. |
+| Botão | Sim | Pressionado e fornecendo potência à lateral. |
+| Placa de pressão | Sim | Sobre apoio válido e fornecendo potência à lateral. |
+| Bloco de redstone | Sim | Diretamente ao lado, nível 15. |
+| Tocha de redstone | Sim | Acesa e fornecendo potência à lateral. |
+| Poeira de redstone | Sim | Nível da poeira adjacente. |
+| Pedra alimentada fracamente por trás | Não | A leitura lateral indireta retorna zero. |
 
 ## Compatibilidade e desempenho
 
