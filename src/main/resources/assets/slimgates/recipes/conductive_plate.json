@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "r",
+    "P"
+  ],
+  "key": {
+    "r": {
+      "item": "minecraft:redstone"
+    },
+    "P": {
+      "item": "slimgates:plate"
+    }
+  },
+  "result": {
+    "item": "slimgates:conductive_plate",
+    "count": 1
+  }
+}

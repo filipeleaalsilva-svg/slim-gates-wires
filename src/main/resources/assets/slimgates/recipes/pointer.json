@@ -1,0 +1,24 @@
+{
+  "type": "forge:ore_shaped",
+  "pattern": [
+    "s",
+    "t",
+    "P"
+  ],
+  "key": {
+    "s": {
+      "type": "forge:ore_dict",
+      "ore": "stone"
+    },
+    "t": {
+      "item": "minecraft:redstone_torch"
+    },
+    "P": {
+      "item": "slimgates:plate"
+    }
+  },
+  "result": {
+    "item": "slimgates:pointer",
+    "count": 1
+  }
+}

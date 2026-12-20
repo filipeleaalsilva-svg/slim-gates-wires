@@ -1,6 +1,0 @@
-{
-  "type": "minecraft:crafting_shaped",
-  "pattern": ["r", "r", "r"],
-  "key": {"r": {"item": "redlogicslim:red_ingot"}},
-  "result": {"item": "redlogicslim:red_alloy_wire", "count": 12}
-}

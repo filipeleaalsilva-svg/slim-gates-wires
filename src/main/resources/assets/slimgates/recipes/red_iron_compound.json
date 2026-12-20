@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["rrr", "rir", "rrr"],
+  "key": {
+    "r": {"item": "minecraft:redstone"},
+    "i": {"item": "minecraft:iron_ingot"}
+  },
+  "result": {"item": "slimgates:red_iron_compound"}
+}

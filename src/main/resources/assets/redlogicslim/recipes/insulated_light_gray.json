@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:crafting_shaped",
-  "pattern": ["lRl", "lRl", "lRl"],
-  "key": {
-    "l": {"item": "minecraft:wool", "data": 8},
-    "R": {"item": "redlogicslim:red_ingot"}
-  },
-  "result": {"item": "redlogicslim:insulated_wire", "data": 8, "count": 12}
-}

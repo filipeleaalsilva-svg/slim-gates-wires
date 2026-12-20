@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "CPP",
+    "WLW",
+    "CPP"
+  ],
+  "key": {
+    "C": {
+      "item": "slimgates:cathode"
+    },
+    "P": {
+      "item": "slimgates:plate"
+    },
+    "W": {
+      "item": "slimgates:conductive_plate"
+    },
+    "L": {
+      "item": "minecraft:lever"
+    }
+  },
+  "result": {
+    "item": "slimgates:gate",
+    "data": 13,
+    "count": 1
+  }
+}

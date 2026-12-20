@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " r ",
+    "rrr",
+    "PPP"
+  ],
+  "key": {
+    "r": {
+      "item": "minecraft:redstone"
+    },
+    "P": {
+      "item": "slimgates:plate"
+    }
+  },
+  "result": {
+    "item": "slimgates:anode",
+    "count": 3
+  }
+}

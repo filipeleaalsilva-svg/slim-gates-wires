@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["r", "r", "r"],
+  "key": {"r": {"item": "slimgates:red_ingot"}},
+  "result": {"item": "slimgates:red_alloy_wire", "count": 12}
+}

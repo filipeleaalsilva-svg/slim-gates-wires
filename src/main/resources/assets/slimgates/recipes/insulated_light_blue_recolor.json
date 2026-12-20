@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    [
+      {"item": "slimgates:insulated_wire", "data": 0},
+      {"item": "slimgates:insulated_wire", "data": 1},
+      {"item": "slimgates:insulated_wire", "data": 2},
+      {"item": "slimgates:insulated_wire", "data": 3},
+      {"item": "slimgates:insulated_wire", "data": 4},
+      {"item": "slimgates:insulated_wire", "data": 5},
+      {"item": "slimgates:insulated_wire", "data": 6},
+      {"item": "slimgates:insulated_wire", "data": 7},
+      {"item": "slimgates:insulated_wire", "data": 8},
+      {"item": "slimgates:insulated_wire", "data": 9},
+      {"item": "slimgates:insulated_wire", "data": 10},
+      {"item": "slimgates:insulated_wire", "data": 11},
+      {"item": "slimgates:insulated_wire", "data": 12},
+      {"item": "slimgates:insulated_wire", "data": 13},
+      {"item": "slimgates:insulated_wire", "data": 14},
+      {"item": "slimgates:insulated_wire", "data": 15}
+    ],
+    {"item": "minecraft:dye", "data": 12}
+  ],
+  "result": {"item": "slimgates:insulated_wire", "data": 3, "count": 1}
+}

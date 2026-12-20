@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PCP",
+    "WCW",
+    "PWP"
+  ],
+  "key": {
+    "P": {
+      "item": "slimgates:plate"
+    },
+    "C": {
+      "item": "slimgates:cathode"
+    },
+    "W": {
+      "item": "slimgates:conductive_plate"
+    }
+  },
+  "result": {
+    "item": "slimgates:gate",
+    "data": 0,
+    "count": 1
+  }
+}
