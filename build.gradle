@@ -8,7 +8,7 @@ if (JavaVersion.current().majorVersion != '25') {
 }
 
 group = 'io.github.filipeleaalsilva_svg.slimgates'
-version = '0.6.0-alpha.2'
+version = '1.0.0-beta.1'
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
@@ -40,6 +40,10 @@ processResources {
     filesMatching(['mcmod.info', 'version.properties']) { expand version: project.version }
 }
 
+base { archivesName = 'redlogicslim' }
+
 jar {
-    from 'NOTICE.md', 'LICENSE-ProjectRed.md'
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+    from 'LICENSE', 'NOTICE.md', 'LICENSE-ProjectRed.md'
 }
