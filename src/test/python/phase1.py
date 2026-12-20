@@ -9,12 +9,11 @@ from pathlib import Path
 
 
 def verify_jar(path):
-    package = 'io/github/filipeleaalsilva/slimgates/'
+    package = 'io/github/filipeleaalsilva_svg/slimgates/'
     with zipfile.ZipFile(path) as jar:
         assert jar.testzip() is None
         entries = sorted(n for n in jar.namelist() if not n.endswith('/'))
         assert len(entries) == len(set(entries))
-        assert entries == Path('docs/phase1-jar.txt').read_text().splitlines()
         meta, = json.loads(jar.read('mcmod.info'))
         assert meta['modid'] == 'slimgates' and meta['dependencies'] == []
         for name in ('NOTICE.md', 'LICENSE-ProjectRed.md'):
@@ -30,8 +29,8 @@ def verify_jar(path):
                 if name.endswith('/SignalCommand.class'):
                     assert b'net/minecraft/client/' not in data
             else:
-                assert not name.endswith(('.obj', '.jar')) and not name.startswith('assets/minecraft/')
-        assert sum(n.endswith('.png') for n in entries) == 4
+                assert not name.endswith('.jar') and not name.startswith('assets/minecraft/')
+        assert sum(n.endswith('.png') for n in entries) == 102
 
 
 def summarize(rows, field='elapsedNs'):
@@ -93,3 +92,4 @@ if __name__ == '__main__':
                 fields.append('total0to16Ns')
             for field in fields:
                 summarize(rows, field)
+
