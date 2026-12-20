@@ -7,7 +7,7 @@ if (JavaVersion.current().majorVersion != '25') {
     throw new GradleException('Run Gradle with JDK 25 (JAVA_HOME).')
 }
 
-group = 'io.github.filipeleaalsilva.redlogicslim'
+group = 'io.github.filipeleaalsilva_svg.slimgates'
 version = '0.6.0-alpha.2'
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)

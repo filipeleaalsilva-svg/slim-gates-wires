@@ -1,7 +1,7 @@
 [
   {
-    "modid": "redlogicslim",
-    "name": "RedLogic Slim",
+    "modid": "slimgates",
+    "name": "SlimGates",
     "version": "${version}",
     "mcversion": "1.12.2",
     "dependencies": []
