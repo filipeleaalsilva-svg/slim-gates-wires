@@ -13,10 +13,12 @@ public final class Connections {
         boolean air(BlockPos pos);
         boolean container(BlockPos pos);
         boolean redstone(BlockPos pos, EnumFacing direction);
+        default boolean blocked(BlockPos pos, EnumFacing face, EnumFacing direction) { return false; }
     }
 
     // Each constant marks the first direction in a group of four bits.
     public static final int CORNER = 1, STRAIGHT = 16, INTERNAL = 256, OPEN = 4096, DRAW_CORNER = 1 << 20;
+    public static final int BLOCKED = 1 << 24;
 
     static final class Node {
         private final BlockPos pos;
@@ -112,20 +114,30 @@ public final class Connections {
         return !part.wire() || across == null || (across.conductionMask() & 0xF) == 0xF;
     }
 
+    private static boolean linked(View world, Node node, EnumFacing direction, int kind) {
+        Node other = target(node, direction, kind);
+        return !world.blocked(other.pos, other.face, back(node.face, direction, kind));
+    }
+
     public static int resolve(View world, BlockPos pos, EnumFacing face) {
         FacePart self = world.part(pos, face);
         if (self == null) return 0;
         int map = 0;
+        Node node = new Node(pos, face);
         for (int r = 0; r < 4; r++) {
             EnumFacing d = EnumFacing.byIndex(FaceRules.tangent(face.getIndex(), r));
-            if (compatible(self, world.part(pos, d), face, d, INTERNAL)) map |= INTERNAL << r;
+            if (world.blocked(pos, face, d)) {
+                map |= BLOCKED << r;
+                continue;
+            }
+            if (compatible(self, world.part(pos, d), face, d, INTERNAL) && linked(world, node, d, INTERNAL)) map |= INTERNAL << r;
             if (!open(world, pos, self, d)) continue;
             map |= OPEN << r;
 
             BlockPos middle = pos.offset(d);
             EnumFacing back = d.getOpposite();
             FacePart straight = world.part(middle, face);
-            if (compatible(self, straight, face, d, STRAIGHT) && open(world, middle, straight, back)
+            if (compatible(self, straight, face, d, STRAIGHT) && open(world, middle, straight, back) && linked(world, node, d, STRAIGHT)
                     || self.wire() && !world.container(middle) && world.redstone(middle, d)) {
                 map |= STRAIGHT << r;
                 continue;
@@ -136,7 +148,8 @@ public final class Connections {
                     && world.part(middle, back) == null)) continue;
             BlockPos diagonal = middle.offset(face);
             FacePart corner = world.part(diagonal, back);
-            if (!compatible(self, corner, face, d, CORNER) || !open(world, diagonal, corner, face.getOpposite())) continue;
+            if (!compatible(self, corner, face, d, CORNER) || !open(world, diagonal, corner, face.getOpposite())
+                    || !linked(world, node, d, CORNER)) continue;
             map |= CORNER << r;
             if (self.wire() && (!corner.wire() || self.type() < corner.type()
                     || self.type() == corner.type() && face.getIndex() < back.getIndex())) {

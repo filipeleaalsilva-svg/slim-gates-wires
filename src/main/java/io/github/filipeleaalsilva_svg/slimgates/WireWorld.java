@@ -36,6 +36,12 @@ final class WireWorld implements Connections.View, WireSignal.Graph<Node> {
     }
 
     @Override
+    public boolean blocked(BlockPos pos, EnumFacing face, EnumFacing direction) {
+        FaceTile tile = tile(pos);
+        return tile != null && tile.blocked(face, direction);
+    }
+
+    @Override
     public boolean air(BlockPos pos) {
         return available(pos) && world.isAirBlock(pos);
     }

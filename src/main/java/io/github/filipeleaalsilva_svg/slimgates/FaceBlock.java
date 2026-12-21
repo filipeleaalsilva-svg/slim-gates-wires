@@ -197,6 +197,25 @@ public final class FaceBlock extends Block {
                 ? EnumFacing.byIndex(hit.subHit) : null;
     }
 
+    // Select the tangent pointing toward the clicked end of this face.
+    static int wireDirection(EnumFacing face, BlockPos pos, Vec3d hit) {
+        double x = hit.x - pos.getX() - 0.5;
+        double y = hit.y - pos.getY() - 0.5;
+        double z = hit.z - pos.getZ() - 0.5;
+        double best = 1.0 / 32, second = 0;
+        int selected = -1;
+        for (int r = 0; r < 4; r++) {
+            EnumFacing dir = EnumFacing.byIndex(FaceRules.tangent(face.getIndex(), r));
+            double distance = x * dir.getXOffset() + y * dir.getYOffset() + z * dir.getZOffset();
+            if (distance > best) {
+                second = best;
+                best = distance;
+                selected = r;
+            } else if (distance > second) second = distance;
+        }
+        return best - second < 1.0 / 1024 ? -1 : selected;
+    }
+
     @Override
     @SideOnly(Side.CLIENT)
     public AxisAlignedBB getSelectedBoundingBox(IBlockState state, World world, BlockPos pos) {
@@ -241,6 +260,17 @@ public final class FaceBlock extends Block {
             }
             if (!world.isRemote) {
                 tile.configure(face, player.isSneaking());
+                held.damageItem(1, player);
+            }
+            return true;
+        }
+        if (held.getItem() == SlimGates.SCREWDRIVER && tile.get(face).wire()) {
+            RayTraceResult hit = aimedBlock(world, player);
+            if (hit == null || !pos.equals(hit.getBlockPos()) || hit.subHit != face.getIndex()) return false;
+            int direction = wireDirection(face, pos, hit.hitVec);
+            if (!tile.canToggleConnection(face, direction)) return false;
+            if (!world.isRemote) {
+                tile.toggleConnection(face, direction);
                 held.damageItem(1, player);
             }
             return true;

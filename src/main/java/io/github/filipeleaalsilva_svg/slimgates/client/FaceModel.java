@@ -180,16 +180,28 @@ final class FaceModel implements IBakedModel {
             arm.range(dir, radius, length);
             for (EnumFacing normal : EnumFacing.values()) {
                 if (normal == dir.getOpposite()) continue;
+                // The shorter arm meets the inside of the perpendicular arm.
+                // Omit its end cap and trim the covered face of the longer arm.
+                if (kind == WireAppearance.INTERNAL && face.getIndex() > dir.getIndex() && normal == dir) continue;
+                Box surface = arm;
+                int surfaceLength = length;
+                if (kind == WireAppearance.INTERNAL && face.getIndex() < dir.getIndex()
+                        && normal == face.getOpposite()) {
+                    surface = new Box(8 - radius, 8 + radius);
+                    if (!item) surface.range(face, 8 - height, 8);
+                    surfaceLength = 8 - height;
+                    surface.range(dir, radius, surfaceLength);
+                }
                 if (normal == dir) {
-                    arm.add(quads, normal, wire, tint, 4 - halfUV, 12 + height / 2F, 4 + halfUV, 12 + height, 0);
+                    surface.add(quads, normal, wire, tint, 4 - halfUV, 12 + height / 2F, 4 + halfUV, 12 + height, 0);
                 } else {
                     boolean top = normal.getAxis() == face.getAxis();
                     float left = top ? 4 - halfUV : 0;
                     if (kind == WireAppearance.INTERNAL) left += 8;
                     boolean horizontalUV = dir.getAxis() == (normal.getAxis() == EnumFacing.Axis.X
                             ? EnumFacing.Axis.Z : EnumFacing.Axis.X);
-                    arm.add(quads, normal, wire, tint, left, 8 + halfUV, left + (top ? radius : height / 2F),
-                            8 + length / 2F, horizontalUV ? 90 : 0);
+                    surface.add(quads, normal, wire, tint, left, 8 + halfUV, left + (top ? radius : height / 2F),
+                            8 + surfaceLength / 2F, horizontalUV ? 90 : 0);
                 }
             }
         }

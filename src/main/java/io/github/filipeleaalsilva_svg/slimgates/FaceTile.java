@@ -16,6 +16,7 @@ import java.util.ArrayList;
 public final class FaceTile extends TileEntity {
     private final FacePart[] slots = new FacePart[6];
     private final int[] connections = new int[6];
+    private final byte[] blocked = new byte[6];
     private final byte[] signals = new byte[6];
     private volatile int occupied;
     // World time may not be available yet when Minecraft deserializes a chunk.
@@ -96,6 +97,29 @@ public final class FaceTile extends TileEntity {
         return connections[face.getIndex()];
     }
 
+    boolean blocked(EnumFacing face, EnumFacing direction) {
+        for (int r = 0; r < 4; r++) {
+            if (FaceRules.tangent(face.getIndex(), r) == direction.getIndex())
+                return (blocked[face.getIndex()] & 1 << r) != 0;
+        }
+        return false;
+    }
+
+    boolean canToggleConnection(EnumFacing face, int direction) {
+        return get(face) != null && get(face).wire() && direction >= 0 && direction < 4
+                && (connMap(face) & ((Connections.CORNER | Connections.STRAIGHT | Connections.INTERNAL
+                | Connections.BLOCKED) << direction)) != 0;
+    }
+
+    void toggleConnection(EnumFacing face, int direction) {
+        if (world.isRemote || !canToggleConnection(face, direction)) return;
+        WireTicks.enqueue(world, pos, snapshot, true);
+        blocked[face.getIndex()] ^= 1 << direction;
+        markDirty();
+        WireWorld.refresh(world, pos);
+        sync();
+    }
+
     @Override
     public void onLoad() {
         if (world.isRemote || loaded) return;
@@ -167,6 +191,7 @@ public final class FaceTile extends TileEntity {
         if (world.isRemote || !canInsert(face, part.type())) return false;
         identify(face, part);
         slots[face.getIndex()] = part;
+        blocked[face.getIndex()] = 0;
         occupied |= FaceRules.bit(face.getIndex());
         markDirty();
         WireWorld.refresh(world, pos);
@@ -196,6 +221,7 @@ public final class FaceTile extends TileEntity {
         }
         if (installations != null) installations[face.getIndex()] = 0;
         slots[face.getIndex()] = null;
+        blocked[face.getIndex()] = 0;
         setSignal(face, 0);
         occupied &= ~FaceRules.bit(face.getIndex());
         WireTicks.forget(world, pos);
@@ -316,6 +342,7 @@ public final class FaceTile extends TileEntity {
             if (part != null) {
                 NBTTagCompound data = part.save(world == null ? 0 : world.getTotalWorldTime());
                 if (part.wire()) data.setByte("Signal", signals[face.getIndex()]);
+                if (part.wire() && blocked[face.getIndex()] != 0) data.setByte("Blocked", blocked[face.getIndex()]);
                 faces.setTag(face.getName(), data);
             }
         }
@@ -346,6 +373,7 @@ public final class FaceTile extends TileEntity {
                 paused[face.getIndex()] = data.getLong("Elapsed");
             }
             slots[face.getIndex()] = part;
+            blocked[face.getIndex()] = part != null && part.wire() ? (byte) (data.getByte("Blocked") & 15) : 0;
             signals[face.getIndex()] = part != null && part.wire()
                     ? faces.getCompoundTag(face.getName()).getByte("Signal") : 0;
             if (part != null) mask |= FaceRules.bit(face.getIndex());

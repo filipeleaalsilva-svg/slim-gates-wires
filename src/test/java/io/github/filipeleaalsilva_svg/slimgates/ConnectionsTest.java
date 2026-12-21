@@ -23,6 +23,12 @@ public class ConnectionsTest {
         final Map<BlockPos, EnumMap<EnumFacing, FacePart>> slots = new HashMap<>();
         final Set<BlockPos> blocks = new HashSet<>();
         final Set<BlockPos> power = new HashSet<>();
+        BlockPos blockedPos;
+        EnumFacing blockedFace, blockedDirection;
+
+        @Override public boolean blocked(BlockPos p, EnumFacing face, EnumFacing direction) {
+            return p.equals(blockedPos) && face == blockedFace && direction == blockedDirection;
+        }
 
         void put(BlockPos pos, EnumFacing face, FacePart part) {
             slots.computeIfAbsent(pos, key -> new EnumMap<>(EnumFacing.class)).put(face, part);
@@ -40,6 +46,31 @@ public class ConnectionsTest {
 
     private int links(BlockPos pos, EnumFacing face) {
         return resolve(world, pos, face) & 0xFFF;
+    }
+
+    @Test public void blockedContactsDisconnectBothEndsOnEveryFace() {
+        for (EnumFacing face : EnumFacing.values()) {
+            for (int r = 0; r < 4; r++) {
+                EnumFacing dir = EnumFacing.byIndex(FaceRules.tangent(face.getIndex(), r));
+                for (int kind : new int[]{INTERNAL, STRAIGHT, CORNER}) {
+                    world.slots.clear();
+                    world.blockedPos = null;
+                    world.put(P, face, WIRE);
+                    Node node = new Node(P, face);
+                    Node other = target(node, dir, kind);
+                    world.put(other.pos(), other.face(), WIRE);
+                    assertTrue((resolve(world, P, face) & kind << r) != 0);
+                    world.blockedPos = P;
+                    world.blockedFace = face;
+                    world.blockedDirection = dir;
+                    assertEquals(0, resolve(world, P, face) & kind << r);
+                    assertTrue((resolve(world, P, face) & BLOCKED << r) != 0);
+                    assertEquals(0, resolve(world, other.pos(), other.face()) & 0xFFF);
+                    world.blockedPos = null;
+                    assertTrue((resolve(world, P, face) & kind << r) != 0);
+                }
+            }
+        }
     }
 
     @Test public void straightAndRemovalAtBothEnds() {

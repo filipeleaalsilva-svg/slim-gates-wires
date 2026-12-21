@@ -97,14 +97,16 @@ public final class FaceSnapshot {
             if (alloy && slot.face == direction) strong = Math.max(strong,level);
             boolean connected = false;
             boolean internal = false;
+            boolean blocked = false;
             for (int r = 0; r < 4; r++) {
                 if (FaceRules.tangent(slot.face.getIndex(), r) != direction.getIndex()) continue;
                 int contact = slot.connections >>> r;
+                blocked = (contact & Connections.BLOCKED) != 0;
                 internal = (contact & Connections.INTERNAL) != 0;
                 connected = (contact & (Connections.STRAIGHT | Connections.CORNER)) != 0;
                 break;
             }
-            if (!internal && (alloy || connected)) weak = Math.max(weak, level);
+            if (!blocked && !internal && (alloy || connected)) weak = Math.max(weak, level);
         }
         return strong << 4 | weak;
     }
