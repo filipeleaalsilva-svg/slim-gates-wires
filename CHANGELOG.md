@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1-beta
+
+### Changed
+
+- Applied 50% smoothing to item sprites, gate surfaces and components, red alloy wire, and all 16 insulated wire colors in both signal states. Texture dimensions, transparency, and circuit layouts are unchanged.
+
 ## 1.0.0-beta.4
 
 ### Added
@@ -24,8 +30,25 @@
 
 ## 1.0.0-beta.3
 
-- Added screwdriver control to disconnect and reconnect individual wire directions.
-- Corrected overlapping faces at insulated wire bends across all colors.
+### Added
+
+- Right-click a wire end or side with the screwdriver to disconnect that direction. Click it again to reconnect.
+- Direction locks are saved with the wire and persist across world reloads.
+- Screwdriver control covers wire-to-wire connections, gates and vanilla redstone.
+
+### Fixed
+
+- Adjusted overlapping faces at insulated wire bends for all 16 colors.
+
+### Compatibility
+
+- A single JAR targets Forge 1.12.2 with Java 8 and Cleanroom with Java 25.
+- Cleanroom is optional. Standard Forge users need no additional mods.
+
+### Verification
+
+- Added connection tests covering straight, internal and corner contacts on all six faces.
+- Gradle build, tests and Java 8 bytecode verification passed for the beta.3 JAR.
 
 ## 1.0.0-beta.2
 
