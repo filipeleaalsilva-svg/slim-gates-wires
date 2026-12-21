@@ -10,6 +10,15 @@ import io.github.filipeleaalsilva_svg.slimgates.FaceTile;
 import io.github.filipeleaalsilva_svg.slimgates.SlimGates;
 import io.github.filipeleaalsilva_svg.slimgates.WireAppearance;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.I18n;
+import net.minecraft.client.settings.KeyBinding;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.text.TextFormatting;
+import net.minecraftforge.event.entity.player.ItemTooltipEvent;
+import net.minecraftforge.fml.common.gameevent.TickEvent;
+import io.github.filipeleaalsilva_svg.slimgates.GateNetwork;
+import io.github.filipeleaalsilva_svg.slimgates.Screwdriver;
+import io.github.filipeleaalsilva_svg.slimgates.WirelessLink;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
 import net.minecraft.item.Item;
@@ -28,6 +37,36 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 @SideOnly(Side.CLIENT)
 @Mod.EventBusSubscriber(modid = SlimGates.ID, value = Side.CLIENT)
 public final class ClientEvents {
+    private static final KeyBinding MODE = new KeyBinding("key.slimgates.mode",
+            net.minecraftforge.client.settings.KeyConflictContext.IN_GAME,
+            org.lwjgl.input.Keyboard.KEY_C, "key.categories.slimgates");
+
+    @SubscribeEvent
+    public static void modeKey(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
+        Minecraft mc = Minecraft.getMinecraft();
+        while (MODE.isPressed()) {
+            if (mc.player != null && mc.currentScreen == null
+                    && (mc.player.getHeldItemMainhand().getItem() == SlimGates.SCREWDRIVER
+                    || mc.player.getHeldItemOffhand().getItem() == SlimGates.SCREWDRIVER))
+                GateNetwork.toggleMode();
+        }
+    }
+
+    @SubscribeEvent
+    public static void tooltip(ItemTooltipEvent event) {
+        ItemStack stack = event.getItemStack();
+        java.util.List<String> lines = event.getToolTip();
+        if (stack.getItem() == SlimGates.SCREWDRIVER) {
+            boolean remove = Screwdriver.dismantling(stack);
+            lines.add((remove ? TextFormatting.GOLD : TextFormatting.AQUA)
+                    + I18n.format(remove ? "slimgates.mode.dismantle" : "slimgates.mode.normal"));
+            lines.add(TextFormatting.GRAY + "[" + MODE.getDisplayName() + "] " + I18n.format("key.slimgates.mode"));
+        } else if (stack.getItem() != SlimGates.GATE || stack.getMetadata() != GateLogic.RECEIVER.id) return;
+        int frequency = WirelessLink.readFrequency(stack);
+        if (frequency >= 0) lines.add(TextFormatting.YELLOW + I18n.format("message.slimgates.frequency", frequency));
+    }
+
     public static void openGate(FaceTile tile, EnumFacing face) {
         if (tile.installation(face) != 0)
             Minecraft.getMinecraft().displayGuiScreen(new GateScreen(tile,face));
@@ -46,7 +85,12 @@ public final class ClientEvents {
         registerModel(SlimGates.ANODE);
         registerModel(SlimGates.POINTER);
         registerModel(SlimGates.CATHODE);
-        registerModel(SlimGates.SCREWDRIVER);
+        ClientRegistry.registerKeyBinding(MODE);
+        ModelResourceLocation normal = new ModelResourceLocation(SlimGates.SCREWDRIVER.getRegistryName(), "inventory");
+        ModelResourceLocation dismantle = new ModelResourceLocation(SlimGates.ID + ":screwdriver_dismantle", "inventory");
+        ModelBakery.registerItemVariants(SlimGates.SCREWDRIVER, normal, dismantle);
+        ModelLoader.setCustomMeshDefinition(SlimGates.SCREWDRIVER,
+                stack -> Screwdriver.dismantling(stack) ? dismantle : normal);
         ModelBakery.registerItemVariants(SlimGates.GATE);
         ModelLoader.setCustomMeshDefinition(SlimGates.GATE, stack ->
                 gateItem(GateLogic.valid(stack.getMetadata()) ? stack.getMetadata() : 0));

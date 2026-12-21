@@ -44,7 +44,9 @@ Coloque o JAR de distribuição na pasta mods do cliente e do servidor. Mantenha
 
 Cada transmissor reserva a primeira frequência livre de 0 a 255 na dimensão. O sinal de 0 a 15 permanece no último valor enquanto o chunk estiver descarregado. Ao destruir o transmissor, os receptores desligam e a frequência fica livre.
 
-Para vincular, clique com o botão direito no transmissor segurando um Receiver. Outra opção é usar Shift + clique direito no transmissor com a Screwdriver e depois clicar com o botão direito no receptor. Shift + clique direito no ar limpa a frequência da chave.
+No modo Normal, clique com o botão direito com a Screwdriver para girar o transmissor ou receptor. Para vincular, use Shift + clique direito no transmissor e repita no receptor. Shift + clique direito no ar limpa a frequência copiada. Também é possível clicar com o botão direito no transmissor segurando um Receiver.
+
+Para desvincular um Receiver, coloque-o sozinho em qualquer espaço da grade de criação e retire o resultado. Ele mantém o nome personalizado.
 
 ## Compatibilidade e desempenho
 

@@ -12,6 +12,32 @@ public final class GateNetwork {
 
     static void init() {
         CHANNEL.registerMessage(Handler.class, Press.class, 0, Side.SERVER);
+        CHANNEL.registerMessage(ModeHandler.class, ToggleMode.class, 1, Side.SERVER);
+    }
+
+    public static void toggleMode() {
+        CHANNEL.sendToServer(new ToggleMode());
+    }
+
+    public static final class ToggleMode implements IMessage {
+        @Override public void fromBytes(ByteBuf buf) {}
+        @Override public void toBytes(ByteBuf buf) {}
+    }
+
+    public static final class ModeHandler implements IMessageHandler<ToggleMode, IMessage> {
+        @Override public IMessage onMessage(ToggleMode packet, MessageContext ctx) {
+            EntityPlayerMP player = ctx.getServerHandler().player;
+            player.getServerWorld().addScheduledTask(() -> {
+                if (!player.isEntityAlive() || player.isSpectator() || player.hasDisconnected()) return;
+                net.minecraft.item.ItemStack tool = player.getHeldItemMainhand();
+                if (tool.getItem() != SlimGates.SCREWDRIVER) tool = player.getHeldItemOffhand();
+                if (tool.getItem() != SlimGates.SCREWDRIVER) return;
+                Screwdriver.toggle(tool);
+                player.inventory.markDirty();
+                player.inventoryContainer.detectAndSendChanges();
+            });
+            return null;
+        }
     }
 
     public static void send(GateAdjustment adjustment) {

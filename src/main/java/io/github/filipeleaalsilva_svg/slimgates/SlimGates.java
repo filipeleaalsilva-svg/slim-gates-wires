@@ -5,6 +5,7 @@ import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.crafting.IRecipe;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.event.RegistryEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -52,6 +53,11 @@ public final class SlimGates {
         OreDictionary.registerOre("ingotRedAlloy", RED_INGOT);
     }
 
+    @SubscribeEvent
+    public static void registerRecipes(RegistryEvent.Register<IRecipe> event) {
+        event.getRegistry().register(new UnlinkReceiverRecipe().setRegistryName(ID, "unlink_receiver"));
+    }
+
     @Mod.EventHandler
     public void serverStarting(FMLServerStartingEvent event) {
         event.registerServerCommand(new SignalCommand());
@@ -60,6 +66,8 @@ public final class SlimGates {
     @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
         GateNetwork.init();
+        net.minecraftforge.fml.common.event.FMLInterModComms.sendFunctionMessage("theoneprobe",
+                "getTheOneProbe", SlimGates.class.getPackage().getName() + ".ProbeIntegration");
         GameRegistry.addSmelting(RED_IRON_COMPOUND, new ItemStack(RED_INGOT), 0F);
         GameRegistry.addSmelting(Blocks.STONE, new ItemStack(PLATE, 2), 0F);
     }

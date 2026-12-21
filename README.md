@@ -44,7 +44,9 @@ Place the distribution JAR in the client and server mods folders. Keep one versi
 
 Each transmitter reserves the first free frequency from 0 to 255 in its dimension. The last signal from 0 to 15 persists while its chunk is unloaded. Breaking the transmitter turns receivers off and frees the frequency.
 
-To link, right-click the transmitter while holding a Receiver. Alternatively, Shift + right-click the transmitter with a Screwdriver, then right-click the receiver. Shift + right-click the air to clear the screwdriver frequency.
+Right-click either wireless gate with the Screwdriver in Normal mode to rotate it. To link, Shift + right-click the transmitter, then Shift + right-click the receiver. Shift + right-click in the air clears the copied frequency. You can also right-click the transmitter while holding a Receiver.
+
+To unlink a Receiver, place it alone in any crafting slot and take the result. It keeps its custom name.
 
 ## Compatibility and performance
 

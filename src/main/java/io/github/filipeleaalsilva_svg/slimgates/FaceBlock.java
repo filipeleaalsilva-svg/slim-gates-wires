@@ -245,23 +245,39 @@ public final class FaceBlock extends Block {
         if (face == null) return false;
         FaceTile tile = FaceTile.at(world, pos);
         if (tile == null || tile.get(face) == null) return false;
+        if (held.getItem() == SlimGates.SCREWDRIVER && Screwdriver.dismantling(held)) {
+            FacePart target = tile.get(face);
+            if (!world.isRemote && (target.wire() || target.gate() != null)
+                    && !player.isSpectator() && world.isBlockModifiable(player, pos)
+                    && player.canPlayerEdit(pos, side, held)) {
+                net.minecraftforge.event.world.BlockEvent.BreakEvent event =
+                        new net.minecraftforge.event.world.BlockEvent.BreakEvent(world, pos, state, player);
+                if (!net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(event) && tile.get(face) == target)
+                    tile.remove(face, !player.capabilities.isCreativeMode);
+            }
+            return true;
+        }
         if (tile.get(face).wireless()) {
             FacePart part = tile.get(face);
             if (part.gate() == GateLogic.TRANSMITTER && held.getItem() == SlimGates.GATE
                     && held.getMetadata() == GateLogic.RECEIVER.id) {
-                if (!world.isRemote) WirelessLink.bindHeld(player, hand, part.frequency());
+                if (!world.isRemote) {
+                    WirelessLink.bindHeld(player, hand, part.frequency());
+                    WirelessLink.get(world).linked(part.frequency());
+                }
                 return true;
             }
             if (held.getItem() == SlimGates.SCREWDRIVER) {
-                if (part.gate() == GateLogic.TRANSMITTER && player.isSneaking()) {
-                    if (!world.isRemote) WirelessLink.writeFrequency(held, part.frequency());
-                    return true;
+                if (world.isRemote) return true;
+                if (!player.isSneaking()) {
+                    tile.configure(face, false);
+                } else if (part.gate() == GateLogic.TRANSMITTER) {
+                    WirelessLink.writeFrequency(held, part.frequency());
+                } else {
+                    int frequency = WirelessLink.readFrequency(held);
+                    if (frequency >= 0) tile.linkReceiver(face, frequency);
                 }
-                int frequency = WirelessLink.readFrequency(held);
-                if (part.gate() == GateLogic.RECEIVER && !player.isSneaking() && frequency >= 0) {
-                    if (!world.isRemote) tile.linkReceiver(face, frequency);
-                    return true;
-                }
+                return true;
             }
         }
         if (tile.get(face).gate() != null) {
@@ -278,10 +294,7 @@ public final class FaceBlock extends Block {
                 }
                 return true;
             }
-            if (!world.isRemote) {
-                tile.configure(face, tile.get(face).wireless() ? false : player.isSneaking());
-                held.damageItem(1, player);
-            }
+            if (!world.isRemote) tile.configure(face, player.isSneaking());
             return true;
         }
         if (held.getItem() == SlimGates.SCREWDRIVER && tile.get(face).wire()) {
@@ -289,10 +302,7 @@ public final class FaceBlock extends Block {
             if (hit == null || !pos.equals(hit.getBlockPos()) || hit.subHit != face.getIndex()) return false;
             int direction = wireDirection(face, pos, hit.hitVec);
             if (!tile.canToggleConnection(face, direction)) return false;
-            if (!world.isRemote) {
-                tile.toggleConnection(face, direction);
-                held.damageItem(1, player);
-            }
+            if (!world.isRemote) tile.toggleConnection(face, direction);
             return true;
         }
         if (!held.isEmpty()) return false;

@@ -141,4 +141,29 @@ public class GateGeometryTest {
             System.out.println(gate + " rectangles=" + count + " quads=" + (6+10*count+5*torches(gate,shape).size()+(gate==COMPARATOR?20:gate==RANDOMIZER?30:gate==TOGGLE_LATCH||gate==COUNTER?10:0)));
         }
     }
+
+    @Test public void wirelessTorchAndTracksSwitchTogether() {
+        for (GateLogic gate : new GateLogic[]{TRANSMITTER, RECEIVER}) {
+            assertEquals(1, torches(gate,0).size());
+            assertEquals(new Torch(3,gate == TRANSMITTER ? 3 : 13,8), torches(gate,0).get(0));
+            assertEquals(new Lights(0,0,0),lights(gate,0,0));
+            assertEquals(new Lights(1,0,1),lights(gate,0,16));
+        }
+    }
+
+    @Test public void wirelessBordersLeaveTwoPlatePixelsOnEverySide() throws Exception {
+        for (GateLogic gate : new GateLogic[]{TRANSMITTER, RECEIVER}) {
+            String path = "/assets/slimgates/textures/blocks/integration/surface/" + layout(gate,0).name() + "-0.png";
+            int left = 32, right = 0, front = 32, back = 0;
+            for (Rect track : rectangles(ImageIO.read(getClass().getResource(path)))) {
+                Rect border = track.border();
+                left = Math.min(left, border.x());
+                right = Math.max(right, border.endX());
+                front = Math.min(front, border.z());
+                back = Math.max(back, border.endZ());
+            }
+            // The 32x32 mask has two samples per plate pixel.
+            assertArrayEquals(new int[]{4, 28, 4, 28}, new int[]{left, right, front, back});
+        }
+    }
 }

@@ -50,3 +50,7 @@ item.slimgates.gate.receiver.name=Receptor de Redstone
 message.slimgates.wireless_full=Todas as frequências sem fio estão ocupadas nesta dimensão.
 message.slimgates.frequency=Frequência: %s
 message.slimgates.unlinked=Sem vínculo
+key.categories.slimgates=Slim Gates & Wires
+key.slimgates.mode=Alternar modo
+slimgates.mode.normal=Modo: Padrão
+slimgates.mode.dismantle=Modo: Desmontagem

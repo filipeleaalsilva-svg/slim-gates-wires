@@ -22,6 +22,7 @@ public final class WirelessLink extends WorldSavedData {
         final BlockPos pos;
         final EnumFacing face;
         int level;
+        boolean linked;
         Channel(BlockPos pos, EnumFacing face, int level) {
             this.pos = pos.toImmutable(); this.face = face; this.level = level;
         }
@@ -60,6 +61,19 @@ public final class WirelessLink extends WorldSavedData {
         return channel != null && channel.owns(pos, face);
     }
 
+    void linked(int frequency) {
+        Channel channel = channels.get(frequency);
+        if (channel != null && !channel.linked) {
+            channel.linked = true;
+            markDirty();
+        }
+    }
+
+    boolean visible(int frequency) {
+        Channel channel = channels.get(frequency);
+        return channel != null && channel.linked;
+    }
+
     int level(int frequency) {
         Channel channel = channels.get(frequency);
         return channel == null ? 0 : channel.level;
@@ -83,6 +97,7 @@ public final class WirelessLink extends WorldSavedData {
 
     void subscribe(World world, int frequency, BlockPos pos, EnumFacing face) {
         if (validFrequency(frequency) < 0) return;
+        linked(frequency);
         receivers.computeIfAbsent(frequency, k -> new HashSet<>()).add(new Connections.Node(pos.toImmutable(), face));
 
     }
@@ -104,7 +119,7 @@ public final class WirelessLink extends WorldSavedData {
         }
     }
 
-    static int readFrequency(ItemStack stack) {
+    public static int readFrequency(ItemStack stack) {
         return stack.hasTagCompound() && stack.getTagCompound().hasKey(ITEM_FREQUENCY)
                 ? validFrequency(stack.getTagCompound().getInteger(ITEM_FREQUENCY)) : -1;
     }
@@ -141,8 +156,10 @@ public final class WirelessLink extends WorldSavedData {
                 NBTTagCompound entry = data.getCompoundTag(key);
                 int face = entry.getInteger("Face");
                 if (frequency < 0 || face < 0 || face >= 6) continue;
-                channels.put(frequency, new Channel(BlockPos.fromLong(entry.getLong("Pos")),
-                        EnumFacing.byIndex(face), Java8.clamp(entry.getInteger("Level"), 0, 15)));
+                Channel channel = new Channel(BlockPos.fromLong(entry.getLong("Pos")),
+                        EnumFacing.byIndex(face), Java8.clamp(entry.getInteger("Level"), 0, 15));
+                channel.linked = entry.getBoolean("Linked");
+                channels.put(frequency, channel);
             } catch (NumberFormatException ignored) { }
         }
     }
@@ -154,6 +171,7 @@ public final class WirelessLink extends WorldSavedData {
             entry.setLong("Pos", channel.pos.toLong());
             entry.setInteger("Face", channel.face.getIndex());
             entry.setInteger("Level", channel.level);
+            entry.setBoolean("Linked", channel.linked);
             data.setTag(Integer.toString(frequency), entry);
         });
         tag.setTag("Channels", data);

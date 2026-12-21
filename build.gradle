@@ -13,10 +13,15 @@ version = '1.0.0-beta.4'
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 repositories {
+    maven {
+        url = 'https://www.cursemaven.com'
+        content { includeGroup 'curse.maven' }
+    }
     mavenCentral()
 }
 
 dependencies {
+    compileOnly 'curse.maven:the-one-probe-community-edition-885670:9174145'
     testImplementation 'junit:junit:4.13.2'
 }
 
@@ -40,7 +45,7 @@ processResources {
     filesMatching(['mcmod.info', 'version.properties']) { expand version: project.version }
 }
 
-base { archivesName = 'redlogicslim' }
+base { archivesName = 'slimgate-wires' }
 
 jar {
     preserveFileTimestamps = false
