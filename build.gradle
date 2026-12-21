@@ -8,7 +8,7 @@ if (JavaVersion.current().majorVersion != '25') {
 }
 
 group = 'io.github.filipeleaalsilva_svg.slimgates'
-version = '1.0.0-beta.3'
+version = '1.0.0-beta.4'
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
