@@ -106,10 +106,16 @@ public final class FacePart {
         return (ports & GateLogic.port(face, rotation, direction)) != 0;
     }
 
+    boolean wireless() { return gate == GateLogic.TRANSMITTER || gate == GateLogic.RECEIVER; }
+    int frequency() { return wireless() ? settings.max() : -1; }
+    FacePart wireless(int frequency, int level) {
+        return withState(new GateLogic.State(level > 0 ? 16 : 0, -1, level, GateLogic.Settings.period(frequency)));
+    }
+
     int gateOutput(int face, int direction) {
         if (gate == null) return 0;
         int bit = GateLogic.port(face, rotation, direction);
-        if (gate == GateLogic.COMPARATOR) return bit == 1 ? memory & 15 : 0;
+        if (gate == GateLogic.COMPARATOR || gate == GateLogic.RECEIVER) return bit == 1 ? memory & 15 : 0;
         return ((state >>> 4) & gate.outputs(shape) & bit) != 0 ? 15 : 0;
     }
 
@@ -143,7 +149,11 @@ public final class FacePart {
     }
 
     public ItemStack stack() {
-        if (type == GATE) return new ItemStack(SlimGates.GATE, 1, gate.id);
+        if (type == GATE) {
+            ItemStack stack = new ItemStack(SlimGates.GATE, 1, gate.id);
+            if (gate == GateLogic.RECEIVER && frequency() >= 0) WirelessLink.writeFrequency(stack, frequency());
+            return stack;
+        }
         if (type == INSULATED) return new ItemStack(SlimGates.INSULATED_WIRE, 1, color);
         return new ItemStack(type == RED_ALLOY ? SlimGates.RED_ALLOY_WIRE : SlimGates.PLACEHOLDER);
     }
@@ -183,6 +193,10 @@ public final class FacePart {
                 tag.setInteger("Incr", settings.incr());
                 tag.setInteger("Decr", settings.decr());
             }
+            if (wireless()) {
+                tag.setInteger("Frequency", frequency());
+                tag.setByte("WirelessLevel", (byte) memory);
+            }
             if (gate == GateLogic.COMPARATOR) tag.setShort("State2", (short) memory);
             if (gate == GateLogic.RS_LATCH || gate == GateLogic.TOGGLE_LATCH)
                 tag.setByte("State2", (byte) memory);
@@ -199,6 +213,12 @@ public final class FacePart {
             if (!tag.hasKey("Gate", 3) || !GateLogic.valid(id) || shape < 0 || shape >= GateLogic.byId(id).shapes()) return null;
             GateLogic gate = GateLogic.byId(id);
             GateLogic.Settings settings = gate.defaults();
+            if (gate == GateLogic.TRANSMITTER || gate == GateLogic.RECEIVER) {
+                int frequency = tag.hasKey("Frequency") ? WirelessLink.validFrequency(tag.getInteger("Frequency")) : -1;
+                return new FacePart(GATE, -1, tag.getInteger("Rotation") & 3, 0, -1, gate,
+                        tag.getByte("WirelessLevel") == 0 ? 0 : 16,
+                        Java8.clamp(tag.getByte("WirelessLevel"), 0, 15), GateLogic.Settings.period(frequency));
+            }
             if (gate == GateLogic.COUNTER && tag.hasKey("Max")) {
                 int limit = Java8.clamp(tag.getInteger("Max"), 1, 32767);
                 settings = new GateLogic.Settings(limit, Java8.clamp(tag.getInteger("Value"),0,limit),

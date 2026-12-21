@@ -132,6 +132,10 @@ public final class FaceTile extends TileEntity {
         for (EnumFacing face : EnumFacing.values()) {
             FacePart part = get(face);
             if (part == null || part.gate() == null) continue;
+            if (part.wireless()) {
+                attachWireless(face, part);
+                continue;
+            }
             identify(face, part);
             long elapsed = paused == null ? -1 : paused[face.getIndex()];
             FacePart restored = part.resume(world.getTotalWorldTime(), world.getWorldTime(), elapsed);
@@ -156,6 +160,11 @@ public final class FaceTile extends TileEntity {
 
     @Override
     public void onChunkUnload() {
+        if (!world.isRemote) for (EnumFacing face : EnumFacing.values()) {
+            FacePart part = get(face);
+            if (part != null && part.gate() == GateLogic.RECEIVER)
+                WirelessLink.get(world).unsubscribe(part.frequency(), pos, face);
+        }
         loaded = false;
         cancelGates();
         // The chunk has already been saved. markDirty() here would load it again.
@@ -189,12 +198,22 @@ public final class FaceTile extends TileEntity {
 
     boolean insert(EnumFacing face, FacePart part) {
         if (world.isRemote || !canInsert(face, part.type())) return false;
+        if (part.gate() == GateLogic.TRANSMITTER) {
+            int frequency = WirelessLink.get(world).reserve(pos, face);
+            if (frequency < 0) return false;
+            part = part.wireless(frequency, 0);
+        }
         identify(face, part);
         slots[face.getIndex()] = part;
         blocked[face.getIndex()] = 0;
         occupied |= FaceRules.bit(face.getIndex());
         markDirty();
         WireWorld.refresh(world, pos);
+        if (part.wireless()) {
+            attachWireless(face, part);
+            if (part.gate() == GateLogic.TRANSMITTER) sampleGate(new WireWorld(world), face, null);
+            return true;
+        }
         if (part.gate() != null) {
             WireWorld view = new WireWorld(world);
             int sample = view.sample(new Connections.Node(pos, face), part, connMap(face));
@@ -215,6 +234,7 @@ public final class FaceTile extends TileEntity {
         FacePart part = get(face);
         if (world.isRemote || part == null) return;
         WireTicks.enqueue(world, pos, snapshot, true);
+        detachWireless(face, part);
         if (part.gate() != null) {
             WireTicks.schedule(world, pos, face, null);
             WireTicks.orientationChanged(world, pos, face);
@@ -232,6 +252,43 @@ public final class FaceTile extends TileEntity {
             markDirty();
             WireWorld.refresh(world, pos);
         }
+    }
+
+    private void attachWireless(EnumFacing face, FacePart part) {
+        WirelessLink links = WirelessLink.get(world);
+        if (part.gate() == GateLogic.RECEIVER) {
+            links.subscribe(world, part.frequency(), pos, face);
+            wirelessLevel(face, part.frequency(), links.level(part.frequency()));
+        }
+        else if (part.gate() == GateLogic.TRANSMITTER && !links.owns(part.frequency(), pos, face)) {
+            // Structure copies and externally edited NBT may contain a channel owned elsewhere.
+            int frequency = links.reserve(pos, face);
+            replaceGate(face, part.wireless(frequency, 0));
+        }
+    }
+
+    void detachWireless(EnumFacing face, FacePart part) {
+        if (world == null || world.isRemote || part == null || !part.wireless()) return;
+        if (part.gate() == GateLogic.TRANSMITTER) WirelessLink.get(world).release(world, part.frequency(), pos, face);
+        else WirelessLink.get(world).unsubscribe(part.frequency(), pos, face);
+    }
+
+    void wirelessLevel(EnumFacing face, int frequency, int level) {
+        FacePart part = get(face);
+        if (part == null || part.gate() != GateLogic.RECEIVER || part.frequency() != frequency || part.memory() == level) return;
+        WireTicks.enqueue(world, pos, snapshot, true);
+        replaceGate(face, part.wireless(frequency, level));
+        WireWorld.refresh(world, pos);
+    }
+
+    void linkReceiver(EnumFacing face, int frequency) {
+        FacePart part = get(face);
+        if (part == null || part.gate() != GateLogic.RECEIVER || WirelessLink.validFrequency(frequency) < 0) return;
+        detachWireless(face, part);
+        WireTicks.enqueue(world, pos, snapshot, true);
+        replaceGate(face, part.wireless(frequency, 0));
+        attachWireless(face, get(face));
+        WireWorld.refresh(world, pos);
     }
 
     boolean hasGate() {
@@ -311,7 +368,13 @@ public final class FaceTile extends TileEntity {
 
     private void sampleGate(WireWorld view, EnumFacing face, WireTicks batch) {
         FacePart part = get(face);
-        if (part.gate() == GateLogic.SEQUENCER) return;
+        if (part.gate() == GateLogic.RECEIVER || part.gate() == GateLogic.SEQUENCER) return;
+        if (part.gate() == GateLogic.TRANSMITTER) {
+            int level = view.sample(new Connections.Node(pos, face), part, connMap(face));
+            WirelessLink.get(world).update(world, part.frequency(), pos, face, level);
+            if (part.memory() != level) replaceGate(face, part.wireless(part.frequency(), level));
+            return;
+        }
         if (part.gate() == GateLogic.REPEATER && part.deadline() >= 0) return;
         int sample = view.sample(new Connections.Node(pos, face), part, connMap(face));
         GateLogic.State state = part.logicState();
@@ -354,6 +417,7 @@ public final class FaceTile extends TileEntity {
     public void readFromNBT(NBTTagCompound tag) {
         // /setblock and structure placement can supply NBT after the empty tile's onLoad.
         if (loaded) {
+            for (EnumFacing face : EnumFacing.values()) detachWireless(face, get(face));
             WireTicks.enqueue(world, pos, snapshot, true);
             cancelGates();
         }

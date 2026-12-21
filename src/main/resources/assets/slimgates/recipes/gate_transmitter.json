@@ -1,0 +1,28 @@
+{
+  "type": "forge:ore_shaped",
+  "pattern": [
+    "WCW",
+    "QWQ",
+    "PWP"
+  ],
+  "key": {
+    "W": {
+      "item": "slimgates:conductive_plate"
+    },
+    "C": {
+      "item": "slimgates:cathode"
+    },
+    "Q": {
+      "type": "forge:ore_dict",
+      "ore": "gemQuartz"
+    },
+    "P": {
+      "item": "slimgates:plate"
+    }
+  },
+  "result": {
+    "item": "slimgates:gate",
+    "data": 27,
+    "count": 1
+  }
+}

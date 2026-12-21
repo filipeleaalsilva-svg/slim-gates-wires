@@ -34,9 +34,17 @@ Coloque o JAR de distribuição na pasta mods do cliente e do servidor. Mantenha
 | Sequencer | Alterna as saídas conforme o horário do mundo. |
 | Counter | Incrementa e decrementa uma contagem ajustável. |
 | Comparator | Compara entradas analógicas ou subtrai a maior entrada lateral. |
+| Redstone Transmitter | Envia um sinal analógico por frequência na mesma dimensão. |
+| Redstone Receiver | Recebe o sinal da frequência vinculada. |
 
 - Red Alloy Wire conecta circuitos e cria pontes entre cores.
 - Insulated Wire oferece 16 cores que mantêm circuitos separados.
+
+## Redstone sem fio
+
+Cada transmissor reserva a primeira frequência livre de 0 a 255 na dimensão. O sinal de 0 a 15 permanece no último valor enquanto o chunk estiver descarregado. Ao destruir o transmissor, os receptores desligam e a frequência fica livre.
+
+Para vincular, clique com o botão direito no transmissor segurando um Receiver. Outra opção é usar Shift + clique direito no transmissor com a Screwdriver e depois clicar com o botão direito no receptor. Shift + clique direito no ar limpa a frequência da chave.
 
 ## Compatibilidade e desempenho
 

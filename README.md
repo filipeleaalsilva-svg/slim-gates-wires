@@ -34,9 +34,17 @@ Place the distribution JAR in the client and server mods folders. Keep one versi
 | Sequencer | Cycles outputs according to world time. |
 | Counter | Increments and decrements a configurable count. |
 | Comparator | Compares analog inputs or subtracts the higher side input. |
+| Redstone Transmitter | Sends an analog signal on a frequency within the same dimension. |
+| Redstone Receiver | Receives the signal from its linked frequency. |
 
 - Red Alloy Wire connects circuits and bridges colors.
 - Insulated Wire comes in 16 colors that keep circuits separate.
+
+## Wireless redstone
+
+Each transmitter reserves the first free frequency from 0 to 255 in its dimension. The last signal from 0 to 15 persists while its chunk is unloaded. Breaking the transmitter turns receivers off and frees the frequency.
+
+To link, right-click the transmitter while holding a Receiver. Alternatively, Shift + right-click the transmitter with a Screwdriver, then right-click the receiver. Shift + right-click the air to clear the screwdriver frequency.
 
 ## Compatibility and performance
 

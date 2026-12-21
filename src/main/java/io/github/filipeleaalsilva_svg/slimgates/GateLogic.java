@@ -5,12 +5,12 @@ import java.util.function.IntSupplier;
 public enum GateLogic {
     OR(0), NOR(1), NOT(2), AND(3), NAND(4),
     PULSE(9), REPEATER(10), RS_LATCH(12), TOGGLE_LATCH(13),
-    RANDOMIZER(11), TIMER(17), SEQUENCER(18), COUNTER(19), COMPARATOR(26);
+    RANDOMIZER(11), TIMER(17), SEQUENCER(18), COUNTER(19), COMPARATOR(26), TRANSMITTER(27), RECEIVER(28);
 
     public final int id;
     GateLogic(int id) { this.id = id; }
 
-    private static final GateLogic[] BY_ID = new GateLogic[27];
+    private static final GateLogic[] BY_ID = new GateLogic[29];
     static { for (GateLogic gate : values()) BY_ID[gate.id] = gate; }
     public static GateLogic byId(int id) { return id >= 0 && id < BY_ID.length ? BY_ID[id] : null; }
     private static final int[] DELAYS = {2,4,6,8,16,32,64,128,256};
@@ -24,7 +24,7 @@ public enum GateLogic {
 
     public int shapes() {
         switch (this) {
-            case PULSE: case TOGGLE_LATCH: case TIMER: return 1;
+            case PULSE: case TOGGLE_LATCH: case TIMER: case TRANSMITTER: case RECEIVER: return 1;
             case SEQUENCER: case COUNTER: case COMPARATOR: return 2;
             case REPEATER: return DELAYS.length;
             case RS_LATCH: return 4;
@@ -43,8 +43,8 @@ public enum GateLogic {
 
     public int inputs(int shape) {
         switch (this) {
-            case NOT: case PULSE: case REPEATER: case RANDOMIZER: return 4;
-            case SEQUENCER: return 0;
+            case NOT: case PULSE: case REPEATER: case RANDOMIZER: case TRANSMITTER: return 4;
+            case SEQUENCER: case RECEIVER: return 0;
             case TIMER: case COMPARATOR: return 14;
             case RS_LATCH: case TOGGLE_LATCH: case COUNTER: return 10;
             default: return (~shape << 1) & 14;
@@ -53,6 +53,7 @@ public enum GateLogic {
 
     public int outputs(int shape) {
         switch (this) {
+            case TRANSMITTER: return 0;
             case NOT: case RANDOMIZER: return NOT_OUTPUTS[shape];
             case TIMER: return 11;
             case SEQUENCER: return 15;
@@ -129,6 +130,7 @@ public enum GateLogic {
 
     Settings defaults() {
         switch (this) {
+            case TRANSMITTER: case RECEIVER: return Settings.period(-1);
             case TIMER: return Settings.period(38);
             case SEQUENCER: return Settings.period(40);
             case COUNTER: return new Settings(10,0,1,1);

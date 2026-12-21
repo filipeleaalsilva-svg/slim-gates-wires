@@ -82,6 +82,11 @@ final class WireWorld implements Connections.View, WireSignal.Graph<Node> {
 
     int sample(Node node, FacePart part, int map) {
         int mask = part.gate().inputs(part.shape()) | part.gate().feedback(part.shape());
+        if (part.gate() == GateLogic.TRANSMITTER) {
+            int r = FaceRules.absolute(2, part.rotation());
+            EnumFacing d = EnumFacing.byIndex(FaceRules.tangent(node.face().getIndex(), r));
+            return analog(node, d, Integer.lowestOneBit((map >>> r) & 0x111), true);
+        }
         int sample = 0;
         for (int i = 0; i < 4; i++) {
             if ((mask & (1 << i)) == 0) continue;

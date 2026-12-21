@@ -44,3 +44,9 @@ slimgates.gui.increment=Increment  %s
 slimgates.gui.decrement=Decrement  %s
 slimgates.gui.value=Value  %s
 slimgates.gui.interval=Interval  %s s  (%s ticks)
+
+item.slimgates.gate.transmitter.name=Redstone Transmitter
+item.slimgates.gate.receiver.name=Redstone Receiver
+message.slimgates.wireless_full=All wireless frequencies are occupied in this dimension.
+message.slimgates.frequency=Frequency: %s
+message.slimgates.unlinked=Unlinked

@@ -300,6 +300,8 @@ final class GateGeometry {
 }
     static Layout layout(GateLogic gate, int shape) {
         switch (gate) {
+            case TRANSMITTER: return new Layout("transmitter",1);
+            case RECEIVER: return new Layout("receiver",1);
             case RANDOMIZER: return new Layout("rand",7);
             case TIMER: return new Layout("time",3);
             case COMPARATOR: return new Layout("comparator",4);
@@ -318,7 +320,7 @@ final class GateGeometry {
         switch (gate) {
             default: throw new IllegalArgumentException(gate.name());
             case COMPARATOR: return Java8.list(new Torch(8,2,6));
-            case RANDOMIZER: return java.util.Collections.emptyList();
+            case TRANSMITTER: case RECEIVER: case RANDOMIZER: return java.util.Collections.emptyList();
             case TIMER: return Java8.list(new Torch(8,3,6),new Torch(8,8,12));
             case SEQUENCER: return Java8.list(new Torch(8,8,12),new Torch(8,3,6),new Torch(13,8,6),
                     new Torch(8,13,6),new Torch(3,8,6));
@@ -393,6 +395,7 @@ final class GateGeometry {
         int disabled = shape << 1;
         switch (gate) {
             default: throw new IllegalArgumentException(gate.name());
+            case TRANSMITTER: case RECEIVER: return new Lights((state & 16) != 0 ? 1 : 0, 0, 0);
             case COMPARATOR: {
                 int torch = state >> 4 & 1;
                 int tracks = shape == 0 ? inputs : GateLogic.flip(inputs);

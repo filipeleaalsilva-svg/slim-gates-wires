@@ -74,12 +74,17 @@ public final class FaceItem extends Item {
             FaceTile tile = FaceTile.at(world, pos);
             FacePart part;
             switch (type) {
-            case FacePart.GATE: part = FacePart.gate(stack.getMetadata(), placementRotation(player, normal.getOpposite())); break;
+            case FacePart.GATE:
+                part = FacePart.gate(stack.getMetadata(), placementRotation(player, normal.getOpposite()));
+                if (part.gate() == GateLogic.RECEIVER) part = part.wireless(WirelessLink.readFrequency(stack), 0);
+                break;
             case FacePart.INSULATED: part = FacePart.insulated(stack.getMetadata()); break;
             default: part = FacePart.create(type); break;
         }
             if (tile == null || !tile.insert(normal.getOpposite(), part)) {
                 if (fresh && tile != null && tile.mask() == 0) world.setBlockToAir(pos);
+                if (part.gate() == GateLogic.TRANSMITTER && WirelessLink.get(world).full())
+                    player.sendMessage(new net.minecraft.util.text.TextComponentTranslation("message.slimgates.wireless_full"));
                 return EnumActionResult.FAIL;
             }
             if (!player.capabilities.isCreativeMode) stack.shrink(1);

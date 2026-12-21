@@ -105,6 +105,7 @@ public final class FaceBlock extends Block {
     public void breakBlock(World world, BlockPos pos, IBlockState state) {
         FaceTile tile = FaceTile.at(world, pos);
         if (!world.isRemote && tile != null) {
+            for (EnumFacing face : EnumFacing.values()) tile.detachWireless(face, tile.get(face));
             tile.cancelGates();
             WireTicks.enqueue(world, pos, tile.snapshot(), true);
         }
@@ -118,7 +119,7 @@ public final class FaceBlock extends Block {
         FaceTile tile = FaceTile.at(world,pos);
         if (tile == null) return false;
         for (FaceSnapshot.Slot slot : tile.snapshot().slots())
-            if (slot.part().gate() == GateLogic.COMPARATOR) return true;
+            if (slot.part().gate() == GateLogic.COMPARATOR || slot.part().gate() == GateLogic.TRANSMITTER) return true;
         return false;
     }
 
@@ -131,7 +132,7 @@ public final class FaceBlock extends Block {
         if (tile == null) return;
         for (FaceSnapshot.Slot slot : tile.snapshot().slots()) {
             FacePart part = slot.part();
-            if (part.gate() != GateLogic.COMPARATOR) continue;
+            if (part.gate() != GateLogic.COMPARATOR && part.gate() != GateLogic.TRANSMITTER) continue;
             int r = FaceRules.absolute(2,part.rotation());
             EnumFacing rear = EnumFacing.byIndex(FaceRules.tangent(slot.face().getIndex(),r));
             if (pos.offset(rear).equals(neighbor) || pos.offset(rear,2).equals(neighbor)) {
@@ -244,6 +245,25 @@ public final class FaceBlock extends Block {
         if (face == null) return false;
         FaceTile tile = FaceTile.at(world, pos);
         if (tile == null || tile.get(face) == null) return false;
+        if (tile.get(face).wireless()) {
+            FacePart part = tile.get(face);
+            if (part.gate() == GateLogic.TRANSMITTER && held.getItem() == SlimGates.GATE
+                    && held.getMetadata() == GateLogic.RECEIVER.id) {
+                if (!world.isRemote) WirelessLink.bindHeld(player, hand, part.frequency());
+                return true;
+            }
+            if (held.getItem() == SlimGates.SCREWDRIVER) {
+                if (part.gate() == GateLogic.TRANSMITTER && player.isSneaking()) {
+                    if (!world.isRemote) WirelessLink.writeFrequency(held, part.frequency());
+                    return true;
+                }
+                int frequency = WirelessLink.readFrequency(held);
+                if (part.gate() == GateLogic.RECEIVER && !player.isSneaking() && frequency >= 0) {
+                    if (!world.isRemote) tile.linkReceiver(face, frequency);
+                    return true;
+                }
+            }
+        }
         if (tile.get(face).gate() != null) {
             if (held.getItem() != SlimGates.SCREWDRIVER) {
                 GateLogic gate = tile.get(face).gate();
@@ -259,7 +279,7 @@ public final class FaceBlock extends Block {
                 return true;
             }
             if (!world.isRemote) {
-                tile.configure(face, player.isSneaking());
+                tile.configure(face, tile.get(face).wireless() ? false : player.isSneaking());
                 held.damageItem(1, player);
             }
             return true;
@@ -276,7 +296,14 @@ public final class FaceBlock extends Block {
             return true;
         }
         if (!held.isEmpty()) return false;
-        if (!world.isRemote) player.sendStatusMessage(new TextComponentString(face.getName()), true);
+        if (!world.isRemote) {
+            FacePart part = tile.get(face);
+            if (part.wireless()) {
+                player.sendStatusMessage(part.frequency() < 0
+                        ? new net.minecraft.util.text.TextComponentTranslation("message.slimgates.unlinked")
+                        : new net.minecraft.util.text.TextComponentTranslation("message.slimgates.frequency", part.frequency()), true);
+            } else player.sendStatusMessage(new TextComponentString(face.getName()), true);
+        }
         return true;
     }
 
